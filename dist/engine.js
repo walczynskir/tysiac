@@ -272,6 +272,33 @@ function controlledTrumpPlan(hand, players) {
   return best;
 }
 
+function openingMeldPlan(state) {
+  const hand = new Set(state.hands[state.turn]);
+  const unavailable = new Set([...state.buried, ...state.tricks.flatMap(trick => trick.cards.map(play => play.card))]);
+  const opposingValues = deck.filter(card => !hand.has(card) && !unavailable.has(card)).map(value).sort((a, b) => a - b);
+  let best = null;
+  for (const meldSuit of suits) {
+    if (!hand.has('K' + meldSuit) || !hand.has('Q' + meldSuit)) continue;
+    const winners = [];
+    for (const suit of suits) {
+      for (let rank = ranks.length - 1; rank >= 0; rank--) {
+        const card = ranks[rank] + suit;
+        if (unavailable.has(card)) continue;
+        // Before there is trump, each uninterrupted run from the top wins
+        // on lead. Stop before spending either card of the planned marriage.
+        if (!hand.has(card) || (suit === meldSuit && ['K', 'Q'].includes(ranks[rank]))) break;
+        winners.push(card);
+      }
+    }
+    const ownPoints = winners.reduce((sum, card) => sum + value(card), 0);
+    // Every trick won before the marriage also captures one opposing card.
+    const opposingPoints = opposingValues.slice(0, winners.length).reduce((sum, points) => sum + points, 0);
+    const points = state.roundPoints[state.turn] + ownPoints + opposingPoints + marriages[meldSuit];
+    if (!best || points > best.points) best = { suit: meldSuit, points, winners };
+  }
+  return best;
+}
+
 export function computerAction(state, random = Math.random, bombMode = 'off', difficulty = 'medium') {
   const actions = legalActions(state, bombMode);
   const hand = state.hands[state.turn];
@@ -289,9 +316,11 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
   if (state.turn === state.bidder) {
     if (state.phase === 'contract') {
       const plan = controlledTrumpPlan(hand, state.players);
-      if (plan && actions[0].amount <= plan.points) {
+      const opening = state.players === 2 ? openingMeldPlan(state) : null;
+      const securePoints = Math.max(plan?.points ?? 0, opening?.points ?? 0);
+      if (actions[0].amount <= securePoints) {
         const needed = 1000 - state.scores[state.turn];
-        const safe = actions.filter(action => action.amount <= plan.points);
+        const safe = actions.filter(action => action.amount <= securePoints);
         const winning = safe.find(action => action.amount >= needed);
         if (winning) return winning;
         const guaranteed = safe.at(-1);
@@ -319,6 +348,14 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
           if (cash) return cash;
           const secondMeld = actions.find(action => action.meld && suitOf(action.card) === plan.laterMeld);
           if (secondMeld) return secondMeld;
+        }
+      }
+      if (state.players === 2 && !state.trump) {
+        const opening = openingMeldPlan(state);
+        if (opening && opening.points >= state.contract) {
+          const winner = opening.winners[0];
+          return actions.find(action => winner ? action.card === winner && !action.meld :
+            action.meld && suitOf(action.card) === opening.suit);
         }
       }
     }

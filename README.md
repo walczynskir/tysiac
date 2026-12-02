@@ -1,6 +1,6 @@
 # Tysiąc
 
-Wydanie 0.18.5. Stół dla dwóch lub trzech osób oznacza grę z jednym lub dwoma komputerami. Pierwszy rozdający jest losowy. Po każdym rozdaniu kolejka przechodzi na następne miejsce, także przy rozpoczęciu następnej partii.
+Wydanie 0.18.6. Stół dla dwóch lub trzech osób oznacza grę z jednym lub dwoma komputerami. Pierwszy rozdający jest losowy. Po każdym rozdaniu kolejka przechodzi na następne miejsce, także przy rozpoczęciu następnej partii.
 
 - We troje po 7 kart i jeden trzykartowy musik. Rozgrywający bierze musik i oddaje po jednej karcie każdemu obrońcy.
 - We dwoje po 10 kart i dwa dwukartowe musiki. Rozgrywający wybiera jeden i odkłada dwie karty. Punkty z obu stosów poza rękami zabiera zwycięzca ostatniej lewy.

@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.18.6
+
+- Przy stole dwuosobowym komputer uwzględnia po musiku pewne lewy, które może wziąć przed pierwszym meldunkiem.
+
 ## 0.18.5
 
 - Opcje pokazują poziom trudności bieżącej partii obok ustawienia stosowanego od następnej partii.

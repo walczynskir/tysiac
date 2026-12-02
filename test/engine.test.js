@@ -123,6 +123,30 @@ test('hard can declare 140 with a diamond marriage and three aces after the kitt
   assert.deepEqual(computerAction(game, random, 'off', 'hard'), { type: 'contract', amount: 140 });
 });
 
+test('medium secures 150 by cashing five winners before announcing hearts', () => {
+  const hand = ['K♠', 'A♠', 'K♣', '10♣', 'A♣', 'Q♦', 'A♦', 'J♥', 'Q♥', 'K♥'];
+  const opponent = ['J♠', 'Q♠', '10♠', 'J♣', 'Q♣', '9♦', 'J♦', '10♦', '10♥', 'A♥'];
+  const missing = deck.filter(card => !hand.includes(card) && !opponent.includes(card));
+  let game = { ...startMatch(2), phase: 'contract', turn: 1, bidder: 1, bid: 100,
+    hands: [opponent, hand], buried: missing.slice(0, 2), musiks: [missing.slice(2)], scores: [500, 480] };
+  const declaration = computerAction(game);
+  assert.deepEqual(declaration, { type: 'contract', amount: 150 });
+  game = applyAction(applyAction(game, declaration), { type: 'start-play' });
+  for (const card of ['A♠', 'A♣', '10♣', 'K♣', 'A♦']) {
+    const lead = computerAction(game);
+    assert.deepEqual(lead, { type: 'play', card, meld: false });
+    game = applyAction(game, lead);
+    game = applyAction(game, legalActions(game)[0]);
+    game = applyAction(game, { type: 'collect' });
+    assert.equal(game.turn, 1);
+  }
+  const meld = computerAction(game);
+  assert.equal(meld.meld, true);
+  game = applyAction(game, meld);
+  assert.equal(game.trump, '♥');
+  assert.ok(game.roundPoints[1] >= 150);
+});
+
 test('computer can raise the contract by ten with a heart marriage, its ace and a side ten', () => {
   const game = { ...startMatch(3), phase: 'contract', turn: 0, bidder: 0, bid: 100,
     hands: [['A♥', 'K♥', 'Q♥', '10♣', 'J♣', 'J♠', '9♠', '9♦'], [], []] };

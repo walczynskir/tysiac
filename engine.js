@@ -262,8 +262,12 @@ function controlledTrumpPlan(hand, players) {
     // At a two-player table the missing trumps may be in the kitty or discards.
     const trumpPoints = ranks.reduce((total, rank) =>
       total + (players === 3 || hand.includes(rank + suit) ? value(rank + suit) : 0), 0);
-    const points = marriages[suit] + sidePoints + trumpPoints;
-    if (!best || points > best.points) best = { suit, points };
+    // Keep a second marriage intact until the first trump and the side winners
+    // have been cashed. The last announcement scores even if it loses the lead.
+    const laterMeld = suits.filter(side => side !== suit && canMeld(hand, 'K' + side))
+      .sort((a, b) => marriages[b] - marriages[a])[0];
+    const points = marriages[suit] + sidePoints + trumpPoints + (marriages[laterMeld] ?? 0);
+    if (!best || points > best.points) best = { suit, points, laterMeld };
   }
   return best;
 }
@@ -313,6 +317,8 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
           const cash = actions.find(({ card }) => rankOf(card) === 'A' ||
             (rankOf(card) === '10' && played.some(play => play.card === 'A' + suitOf(card))));
           if (cash) return cash;
+          const secondMeld = actions.find(action => action.meld && suitOf(action.card) === plan.laterMeld);
+          if (secondMeld) return secondMeld;
         }
       }
     }

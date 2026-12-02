@@ -1,5 +1,10 @@
 # Zmiany w Tysiącu
 
+## 0.18.2
+
+- Po odkryciu musika przez przeciwnika stół zaprasza do kontynuowania rozdania.
+- W grze dwuosobowej Średni i Trudny uwzględniają pewne punkty przy silnym układzie atutowym po musiku.
+
 ## 0.18.1
 
 - Dopasowano stół, przyciski licytacji i rękę do wysokości ekranu w pełnym widoku. W poziomie ręka i sterowanie są obok stołu.

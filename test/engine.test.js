@@ -61,6 +61,24 @@ test('four top diamonds and ace-ten of hearts secure a contract of 130', () => {
   }
 });
 
+test('medium two-player declarer bids 130 with four top diamonds and two side aces', () => {
+  const hand = ['A♦', '10♦', 'K♦', 'Q♦', 'A♥', 'Q♥', '9♥', 'A♠', 'J♠', 'J♣'];
+  const unseen = deck.filter(card => !hand.includes(card) && card !== 'J♦' && card !== '9♦');
+  // Neither missing trump is guaranteed to be in the opponent's hand.
+  for (const pagat of [false, true]) {
+    let game = { ...startMatch(2), pagat, phase: 'contract', turn: 1, bidder: 1, bid: 100,
+      hands: [unseen.slice(0, 10), hand], buried: pagat ? ['J♦'] : ['J♦', '9♦'],
+      musiks: [pagat ? ['9♦', ...unseen.slice(10)] : unseen.slice(10)] };
+    const declaration = computerAction(game);
+    assert.deepEqual(declaration, { type: 'contract', amount: 130 });
+    game = applyAction(applyAction(game, declaration), { type: 'start-play' });
+    for (let step = 0; step < 30 && game.roundPoints[1] < 130; step++) {
+      game = applyAction(game, game.turn === 1 ? computerAction(game) : legalActions(game)[0]);
+    }
+    assert.ok(game.roundPoints[1] >= 130);
+  }
+});
+
 test('computer can raise the contract by ten with a heart marriage, its ace and a side ten', () => {
   const game = { ...startMatch(3), phase: 'contract', turn: 0, bidder: 0, bid: 100,
     hands: [['A♥', 'K♥', 'Q♥', '10♣', 'J♣', 'J♠', '9♠', '9♦'], [], []] };

@@ -251,7 +251,7 @@ function exchangeChoice(hand) {
   return hand.reduce((best, card) => cost(card) < cost(best) ? card : best);
 }
 
-function controlledTrumpPlan(hand) {
+function controlledTrumpPlan(hand, players) {
   let best = null;
   for (const suit of suits) {
     if (!['A', '10', 'K', 'Q'].every(rank => hand.includes(rank + suit))) continue;
@@ -259,8 +259,10 @@ function controlledTrumpPlan(hand) {
       if (side === suit || !hand.includes('A' + side)) return total;
       return total + 11 + (hand.includes('10' + side) ? 10 : 0);
     }, 0);
-    // All six trumps are taken in tricks in the three-player game.
-    const points = marriages[suit] + sidePoints + ranks.reduce((total, rank) => total + value(rank + suit), 0);
+    // At a two-player table the missing trumps may be in the kitty or discards.
+    const trumpPoints = ranks.reduce((total, rank) =>
+      total + (players === 3 || hand.includes(rank + suit) ? value(rank + suit) : 0), 0);
+    const points = marriages[suit] + sidePoints + trumpPoints;
     if (!best || points > best.points) best = { suit, points };
   }
   return best;
@@ -280,9 +282,9 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
     }
     if (state.phase === 'contract') return actions[0];
   }
-  if (state.players === 3 && state.turn === state.bidder) {
+  if (state.turn === state.bidder) {
     if (state.phase === 'contract') {
-      const plan = controlledTrumpPlan(hand);
+      const plan = controlledTrumpPlan(hand, state.players);
       if (plan && actions[0].amount <= plan.points) {
         const needed = 1000 - state.scores[state.turn];
         const safe = actions.filter(action => action.amount <= plan.points);
@@ -290,7 +292,8 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
       }
     } else if (state.phase === 'play' && !state.trick.length && state.roundPoints[state.turn] < state.contract) {
       const played = state.tricks.flatMap(trick => trick.cards);
-      const plan = controlledTrumpPlan([...hand, ...played.filter(play => play.player === state.turn).map(play => play.card)]);
+      const ownCards = [...hand, ...played.filter(play => play.player === state.turn).map(play => play.card)];
+      const plan = controlledTrumpPlan(ownCards, state.players);
       if (plan && plan.points >= state.contract) {
         if (!state.trump && !played.length) {
           return actions.find(action => action.meld && suitOf(action.card) === plan.suit);

@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.18.4
+
+- Przy pewnym pierwszym atucie komputer uwzględnia w deklaracji drugi meldunek i zachowuje go do zagrania po wzięciu pewnych lew.
+
 ## 0.18.3
 
 - W grze dwuosobowej poziom Trudny ponownie porównuje pewną deklarację z wyższymi w symulacji.

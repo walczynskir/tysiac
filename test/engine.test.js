@@ -88,6 +88,27 @@ test('medium two-player declarer bids 130 with four top diamonds and two side ac
   }
 });
 
+test('medium counts a second marriage after cashing the spades and side aces', () => {
+  const hand = ['A♦', 'Q♦', 'K♦', 'J♦', 'A♠', 'K♠', 'Q♠', 'J♠', '10♠', 'A♣'];
+  const opponent = ['A♥', '10♥', 'K♥', 'J♥', '10♣', 'K♣', 'J♣', '9♠', '9♦', '10♦'];
+  const missing = deck.filter(card => !hand.includes(card) && !opponent.includes(card));
+  let game = { ...startMatch(2), phase: 'contract', turn: 1, bidder: 1, bid: 110,
+    hands: [opponent, hand], buried: missing.slice(0, 2), musiks: [missing.slice(2)] };
+  const declaration = computerAction(game);
+  assert.deepEqual(declaration, { type: 'contract', amount: 170 });
+  game = applyAction(applyAction(game, declaration), { type: 'start-play' });
+  while (game.phase !== 'round') {
+    const options = legalActions(game);
+    const action = game.turn === 1 ? computerAction(game) :
+      options.find(option => option.card !== '10♦') ?? options[0];
+    game = applyAction(game, action);
+  }
+  const melds = game.tricks.flatMap(trick => trick.cards).filter(play => play.meld);
+  assert.deepEqual(melds.map(play => play.card.at(-1)), ['♠', '♦']);
+  assert.ok(game.roundPoints[1] >= 170);
+  assert.equal(game.history.at(-1).changes[1], 170);
+});
+
 test('computer can raise the contract by ten with a heart marriage, its ace and a side ten', () => {
   const game = { ...startMatch(3), phase: 'contract', turn: 0, bidder: 0, bid: 100,
     hands: [['A♥', 'K♥', 'Q♥', '10♣', 'J♣', 'J♠', '9♠', '9♦'], [], []] };

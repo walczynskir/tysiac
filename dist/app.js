@@ -26,6 +26,7 @@ const copy = {
   settingsSaved: ['Zmiany zapisują się automatycznie.', 'Changes are saved automatically.'],
   saveError: ['Nie udało się zapisać ustawienia.', 'Could not save this setting.'],
   difficulty: ['Poziom trudności', 'Difficulty'], easy: ['Łatwy', 'Easy'], medium: ['Średni', 'Medium'], hard: ['Trudny', 'Hard'],
+  activeDifficulty: ['W tej partii: {level}', 'Current match: {level}'],
   helpDifficulty: ['Łatwy licytuje ostrożnie i gra według prostych reguł. Średni ocenia karty, meldunki i szanse na lewy. Trudny dodatkowo symuluje możliwe ręce rywali przy ustalaniu deklaracji i zagrywaniu kart.',
     'Easy bids conservatively and follows simple rules. Medium weighs cards, marriages and potential tricks. Hard also simulates possible opponent hands when setting the contract and playing cards.'],
   undo: ['Cofnij', 'Undo'], redo: ['Przywróć', 'Redo'],
@@ -525,6 +526,8 @@ function render() {
   $('theme').value = prefs.theme;
   $('threshold').value = prefs.threshold;
   $('difficulty').value = prefs.difficulty;
+  const activeDifficulty = t('activeDifficulty').replace('{level}', t(game.difficulty ?? 'medium'));
+  if ($('active-difficulty').textContent !== activeDifficulty) $('active-difficulty').textContent = activeDifficulty;
   $('must-trump').checked = prefs.mustTrump;
   $('must-overtake').checked = prefs.mustOvertake;
   $('history-enabled').checked = prefs.undoRedo;

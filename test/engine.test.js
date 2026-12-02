@@ -109,6 +109,20 @@ test('medium counts a second marriage after cashing the spades and side aces', (
   assert.equal(game.history.at(-1).changes[1], 170);
 });
 
+test('hard can declare 140 with a diamond marriage and three aces after the kitty', () => {
+  const hand = ['K♠', '10♣', 'K♣', 'A♣', 'J♦', 'Q♦', 'K♦', 'A♦', 'K♥', 'A♥'];
+  const opponent = ['9♠', 'Q♠', 'A♠', '9♣', 'J♣', 'Q♣', '9♦', '10♦', 'Q♥', '10♥'];
+  const missing = deck.filter(card => !hand.includes(card) && !opponent.includes(card));
+  const game = { ...startMatch(2), phase: 'contract', turn: 1, bidder: 1, bid: 100,
+    hands: [opponent, hand], buried: missing.slice(0, 2), musiks: [missing.slice(2)], scores: [440, 380] };
+  let seed = 1;
+  const random = () => {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  assert.deepEqual(computerAction(game, random, 'off', 'hard'), { type: 'contract', amount: 140 });
+});
+
 test('computer can raise the contract by ten with a heart marriage, its ace and a side ten', () => {
   const game = { ...startMatch(3), phase: 'contract', turn: 0, bidder: 0, bid: 100,
     hands: [['A♥', 'K♥', 'Q♥', '10♣', 'J♣', 'J♠', '9♠', '9♦'], [], []] };

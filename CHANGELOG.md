@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.18.5
+
+- Opcje pokazują poziom trudności bieżącej partii obok ustawienia stosowanego od następnej partii.
+
 ## 0.18.4
 
 - Przy pewnym pierwszym atucie komputer uwzględnia w deklaracji drugi meldunek i zachowuje go do zagrania po wzięciu pewnych lew.

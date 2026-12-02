@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.18.3
+
+- W grze dwuosobowej poziom Trudny ponownie porównuje pewną deklarację z wyższymi w symulacji.
+
 ## 0.18.2
 
 - Po odkryciu musika przez przeciwnika stół zaprasza do kontynuowania rozdania.

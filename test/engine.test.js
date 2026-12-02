@@ -71,6 +71,15 @@ test('medium two-player declarer bids 130 with four top diamonds and two side ac
       musiks: [pagat ? ['9♦', ...unseen.slice(10)] : unseen.slice(10)] };
     const declaration = computerAction(game);
     assert.deepEqual(declaration, { type: 'contract', amount: 130 });
+    let seed = 5;
+    const random = () => {
+      seed = (1664525 * seed + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    assert.deepEqual(computerAction(game, random, 'off', 'hard'),
+      { type: 'contract', amount: pagat ? 135 : 140 });
+    assert.deepEqual(computerAction({ ...game, scores: [0, 875] }, random, 'off', 'hard'),
+      { type: 'contract', amount: pagat ? 125 : 130 });
     game = applyAction(applyAction(game, declaration), { type: 'start-play' });
     for (let step = 0; step < 30 && game.roundPoints[1] < 130; step++) {
       game = applyAction(game, game.turn === 1 ? computerAction(game) : legalActions(game)[0]);

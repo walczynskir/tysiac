@@ -288,7 +288,15 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
       if (plan && actions[0].amount <= plan.points) {
         const needed = 1000 - state.scores[state.turn];
         const safe = actions.filter(action => action.amount <= plan.points);
-        return safe.find(action => action.amount >= needed) ?? safe.at(-1);
+        const winning = safe.find(action => action.amount >= needed);
+        if (winning) return winning;
+        const guaranteed = safe.at(-1);
+        if (state.players === 2 && difficulty === 'hard') {
+          // Compare higher contracts against the best guaranteed declaration.
+          const candidates = actions.slice(safe.length - 1);
+          if (candidates.length > 1) return sampleAction(state, candidates, random);
+        }
+        return guaranteed;
       }
     } else if (state.phase === 'play' && !state.trick.length && state.roundPoints[state.turn] < state.contract) {
       const played = state.tricks.flatMap(trick => trick.cards);

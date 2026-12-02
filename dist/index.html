@@ -16,12 +16,12 @@
 <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
 <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=0.18.0"><link rel="stylesheet" href="shared-theme-components.css">
+<link rel="stylesheet" href="tysiac.css?v=0.18.1"><link rel="stylesheet" href="shared-theme-components.css">
 <script defer src="shared-footer.js"></script>
 <link rel="stylesheet" href="shared-victory.css">
 <script defer src="shared-victory.js"></script>
 <script defer src="games-chest-menu.js" data-game="tysiac"></script>
-<script type="module" src="app.js?v=0.18.0"></script>
+<script type="module" src="app.js?v=0.18.1"></script>
 </head>
 <body>
 <header class="masthead gc-theme-header">
@@ -33,40 +33,42 @@
   </div>
 </header>
 <main>
-  <nav class="game-toolbar" data-label="controls">
-    <div class="new-game-buttons">
-      <button id="new" class="primary gc-theme-action" data-label="new" aria-controls="new-dialog">＋</button>
-      <button id="new-options" type="button" data-label="newOptions" aria-haspopup="dialog" aria-controls="new-dialog"><span aria-hidden="true"></span></button>
-    </div>
-    <div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no">
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="toolbar-label">Inne gry</span></button>
+  <div class="play-area">
+    <nav class="game-toolbar" data-label="controls">
+      <div class="new-game-buttons">
+        <button id="new" class="primary gc-theme-action" data-label="new" aria-controls="new-dialog">＋</button>
+        <button id="new-options" type="button" data-label="newOptions" aria-haspopup="dialog" aria-controls="new-dialog"><span aria-hidden="true"></span></button>
+      </div>
+      <div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="toolbar-label">Inne gry</span></button>
 
-      <button id="undo" type="button" data-label="undo" hidden disabled><span aria-hidden="true" class="history-icon">↶</span><span class="history-label" data-copy="undo"></span></button>
-      <button id="redo" type="button" data-label="redo" hidden disabled><span aria-hidden="true" class="history-icon">↷</span><span class="history-label" data-copy="redo"></span></button>
-      <button id="fullscreen" data-label="fullscreen" aria-pressed="false">⛶</button>
-      <button id="help-button" data-label="help" aria-haspopup="dialog" aria-controls="help">?</button>
-      <button id="settings-button" class="shared-settings-button" data-label="settings" aria-haspopup="dialog" aria-controls="settings"></button>
+        <button id="undo" type="button" data-label="undo" hidden disabled><span aria-hidden="true" class="history-icon">↶</span><span class="history-label" data-copy="undo"></span></button>
+        <button id="redo" type="button" data-label="redo" hidden disabled><span aria-hidden="true" class="history-icon">↷</span><span class="history-label" data-copy="redo"></span></button>
+        <button id="fullscreen" data-label="fullscreen" aria-pressed="false">⛶</button>
+        <button id="help-button" data-label="help" aria-haspopup="dialog" aria-controls="help">?</button>
+        <button id="settings-button" class="shared-settings-button" data-label="settings" aria-haspopup="dialog" aria-controls="settings"></button>
+      </div>
+    </nav>
+    <div class="round-header">
+      <div id="round-info"></div>
+      <p id="status" role="status"></p>
+      <p id="received-card" role="status" hidden></p>
     </div>
-  </nav>
-  <div class="round-header">
-    <div id="round-info"></div>
-    <p id="status" role="status"></p>
-    <p id="received-card" role="status" hidden></p>
+    <section id="table" class="table gc-theme-table" data-label="table">
+      <button id="table-action" type="button" hidden></button>
+      <div id="opponents" class="opponents"></div>
+      <div class="trick-felt gc-theme-panel">
+        <ol id="bid-log" data-label="auctionLog" tabindex="0" hidden></ol>
+        <div id="trick" class="trick"></div>
+      </div>
+      <div id="human"></div>
+      <p id="table-hint" class="gc-theme-panel" role="status"></p>
+    </section>
+    <section class="hand-panel" data-label="hand">
+      <div id="actions" class="actions"></div>
+      <div id="hand" class="hand"></div>
+    </section>
   </div>
-  <section id="table" class="table gc-theme-table" data-label="table">
-    <button id="table-action" type="button" hidden></button>
-    <div id="opponents" class="opponents"></div>
-    <div class="trick-felt gc-theme-panel">
-      <ol id="bid-log" data-label="auctionLog" tabindex="0" hidden></ol>
-      <div id="trick" class="trick"></div>
-    </div>
-    <div id="human"></div>
-    <p id="table-hint" class="gc-theme-panel" role="status"></p>
-  </section>
-  <section class="hand-panel" data-label="hand">
-    <div id="actions" class="actions"></div>
-    <div id="hand" class="hand"></div>
-  </section>
   <details id="score"><summary data-copy="score"></summary><div id="scores"></div></details>
   <details id="trick-history" hidden>
     <summary data-copy="trickHistory"></summary>
@@ -201,7 +203,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.18.0</span>
+    <span id="footer-version" translate="no">v0.18.1</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

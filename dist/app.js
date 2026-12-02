@@ -543,11 +543,18 @@ function render() {
     symbol.classList.toggle('red', ['♥', '♦'].includes(game.trump));
     trump.append(t('trump') + ' · ', symbol, ' ' + t(game.trump));
   }
+  const dealer = make('span', null, 'round-dealer');
+  dealer.append(t('dealer') + ' · ', make('bdi', name(game.dealer)));
+  const contract = make('span', null, 'round-contract');
+  const bidder = make('bdi', name(game.bidder));
+  if (game.contract == null) {
+    contract.append(t(game.phase === 'bid' ? 'bid' : 'winningBid') + ' · ', bidder, ' ' + game.bid);
+  } else {
+    contract.append(t('contract') + ' ' + game.contract + ' · ', bidder);
+  }
   $('round-info').replaceChildren(
     make('strong', `${t('round')} ${game.round}${game.pagat ? ' · Pagat' : ''}`), trump,
-    make('span', `${t('dealer')} · ${name(game.dealer)}`, 'round-dealer'),
-    make('span', game.contract == null ? `${t(game.phase === 'bid' ? 'bid' : 'winningBid')} · ${name(game.bidder)} ${game.bid}` :
-      `${t('contract')} ${game.contract} · ${name(game.bidder)}`, 'round-contract')
+    dealer, contract
   );
   $('trick').classList.toggle('trick-wheel', game.trick.length > 0);
   $('trick').replaceChildren(...game.trick.map(play => {

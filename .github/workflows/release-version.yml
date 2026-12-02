@@ -1,0 +1,14 @@
+name: Sprawdzenie wersji wydania
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  release-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/release-version.mjs --check
+      - run: npm test

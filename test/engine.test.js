@@ -1,0 +1,260 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { applyAction, computerAction, deck, legalActions, legalCards, startMatch } from '../dist/engine.js';
+
+test('Pagat uses nine-card hands, five-point bids and a discard followed by a transfer', () => {
+  let game = startMatch(2, 900, () => .9, true, true, 'medium', undefined, true);
+  assert.deepEqual(game.hands.map(hand => hand.length), [9, 9]);
+  assert.deepEqual(game.musiks.map(pile => pile.length), [3, 3]);
+  assert.equal(legalActions(game)[1].amount, 90);
+  for (const action of [{ type: 'pass' }, { type: 'musik', index: 0 }, { type: 'take-musik' }]) {
+    game = applyAction(game, action);
+  }
+  assert.equal(game.bid, 85);
+  assert.ok(!legalActions(game).some(action => action.type === 'bomb'));
+  game = applyAction(game, legalActions(game)[0]);
+  assert.equal(game.buried.length, 1);
+  game = applyAction(game, legalActions(game)[0]);
+  assert.deepEqual(game.hands.map(hand => hand.length), [10, 10]);
+  const excluded = [...game.buried, ...game.musiks[0]];
+  while (game.phase !== 'round') game = applyAction(game, computerAction(game));
+  assert.equal(game.tricks.length, 10);
+  assert.ok(game.tricks.every(trick => trick.cards.every(({ card }) => !excluded.includes(card))));
+  const points = { 9: 0, J: 2, Q: 3, K: 4, 10: 10, A: 11 };
+  const captured = game.tricks.flatMap(trick => trick.cards);
+  const meldPoints = { '♥': 100, '♦': 80, '♣': 60, '♠': 40 };
+  assert.equal(game.roundPoints.reduce((a, b) => a + b, 0), captured.reduce((total, { card, meld }) =>
+    total + points[card.slice(0, -1)] + (meld ? meldPoints[card.at(-1)] : 0), 0));
+});
+
+test('opening ace can draw the opposing ten before the diamond marriage', () => {
+  let game = { ...startMatch(3), phase: 'play', contract: 100, turn: 1, bidder: 1,
+    hands: [['10♦', 'A♥'], ['A♦', 'K♦', 'Q♦', '9♦'], ['J♣', 'K♥']] };
+  const ace = { type: 'play', card: 'A♦', meld: false };
+  assert.deepEqual(computerAction(game), ace);
+  assert.deepEqual(computerAction(game, Math.random, 'off', 'hard'), ace);
+  game = applyAction(game, ace);
+  for (let i = 0; i < 3; i++) game = applyAction(game, legalActions(game)[0]);
+  assert.equal(game.roundPoints[1], 23);
+  assert.equal(computerAction(game).meld, true);
+});
+
+test('four top diamonds and ace-ten of hearts secure a contract of 130', () => {
+  const hand = ['A♦', '10♦', 'K♦', 'Q♦', 'A♥', '10♥', 'Q♥', '10♣'];
+  const unseen = deck.filter(card => !hand.includes(card));
+  // Check layouts with the two enemy trumps together and split.
+  for (const shift of [0, 5, 6, 8]) {
+    const cards = [...unseen.slice(shift), ...unseen.slice(0, shift)];
+    let game = { ...startMatch(3), phase: 'contract', turn: 1, bidder: 1, bid: 100,
+      hands: [cards.slice(0, 8), hand, cards.slice(8)], musiks: [] };
+    assert.deepEqual(computerAction(game, Math.random, 'off', 'hard'), { type: 'contract', amount: 130 });
+    game = applyAction(game, computerAction(game));
+    assert.equal(game.contract, 130);
+    game = applyAction(game, { type: 'start-play' });
+    const opening = computerAction(game);
+    assert.equal(opening.meld, true);
+    assert.ok(opening.card.endsWith('♦'));
+    for (let step = 0; game.roundPoints[1] < 130 && step < 32; step++) {
+      game = applyAction(game, game.turn === 1 ? computerAction(game) : legalActions(game)[0]);
+    }
+    assert.ok(game.roundPoints[1] >= 131);
+  }
+});
+
+test('computer can raise the contract by ten with a heart marriage, its ace and a side ten', () => {
+  const game = { ...startMatch(3), phase: 'contract', turn: 0, bidder: 0, bid: 100,
+    hands: [['A♥', 'K♥', 'Q♥', '10♣', 'J♣', 'J♠', '9♠', '9♦'], [], []] };
+  assert.deepEqual(computerAction(game), { type: 'contract', amount: 110 });
+  game.hands[0][0] = 'A♠';
+  assert.deepEqual(computerAction(game), { type: 'contract', amount: 100 });
+});
+
+test('computer uses a free bomb with a club marriage and little strength outside trump', () => {
+  const game = { ...startMatch(3), phase: 'exchange', turn: 1, bidder: 1, exchanged: 0,
+    hands: [[], ['K♣', 'Q♣', '10♣', 'J♣', 'K♠', 'Q♥', '10♦', 'J♦', '9♠', '9♦'], []] };
+  assert.deepEqual(computerAction(game, Math.random, 'first-free'), { type: 'bomb' });
+  assert.equal(computerAction(game, Math.random, 'single-paid').type, 'exchange');
+  assert.equal(computerAction(game, Math.random, 'off').type, 'exchange');
+});
+
+test('declarer preserves three boss trumps to ruff when their card points cannot secure the contract', () => {
+  const game = { ...startMatch(3), phase: 'play', turn: 1, bidder: 1, contract: 100, trump: '♣',
+    roundPoints: [0, 60, 0], hands: [[], ['10♣', 'K♣', 'J♣', '9♦', 'K♦'], []],
+    tricks: [{ cards: [{ card: 'A♣' }, { card: 'Q♣' }, { card: '9♣' }] }] };
+  assert.deepEqual(computerAction(game), { type: 'play', card: '9♦', meld: false });
+});
+
+test('optional overtaking permits lower cards while preserving suit and trump obligations', () => {
+  const trick = [{ player: 1, card: 'K♣' }, { player: 2, card: 'J♥' }];
+  assert.deepEqual(legalCards(['9♣', 'A♣', 'A♥'], trick, null, true, false), ['9♣', 'A♣']);
+  assert.deepEqual(legalCards(['9♥', 'A♥', '9♠'], trick, '♥'), ['A♥']);
+  assert.deepEqual(legalCards(['9♥', 'A♥', '9♠'], trick, '♥', true, false), ['9♥', 'A♥']);
+  const game = { ...startMatch(3, 900, Math.random, true, false),
+    phase: 'play', turn: 0, bidder: 0, hands: [['9♣', 'A♣'], [], []],
+    trick: [{ player: 1, card: 'K♣' }] };
+  assert.equal(computerAction(game).card, 'A♣');
+});
+
+test('a lone queen does not inflate the computer’s bid or legal bidding limit', () => {
+  const game = { ...startMatch(3), phase: 'bid', turn: 0, bid: 100,
+    hands: [['Q♥', 'A♣', 'A♠', '10♣', '9♠', '9♦', 'J♦'], [], []] };
+  assert.deepEqual(computerAction(game), { type: 'pass' });
+  assert.equal(legalActions({ ...game, bid: 120 }).length, 1);
+});
+
+for (const players of [2, 3]) {
+  test(`${players} players complete a full deal and rotate the dealer`, () => {
+    let game = startMatch(players, 900, () => .42);
+    const dealer = game.dealer;
+    assert.deepEqual(game.musiks.map(pile => pile.length), players === 2 ? [2, 2] : [3]);
+    for (let steps = 0; game.phase !== 'round' && steps < 100; steps++) {
+      game = applyAction(game, computerAction(game, () => .2));
+    }
+    assert.equal(game.phase, 'round');
+    assert.ok(game.hands.every(hand => hand.length === 0));
+    assert.equal(game.tricks.length, players === 2 ? 10 : 8);
+    const meldPoints = game.tricks.flatMap(trick => trick.cards).filter(play => play.meld)
+      .reduce((sum, play) => sum + ({ '♠': 40, '♣': 60, '♦': 80, '♥': 100 })[play.card.at(-1)], 0);
+    assert.equal(game.roundPoints.reduce((a, b) => a + b, 0), 120 + meldPoints);
+    assert.deepEqual(game.scores, game.history[0].changes);
+    game = applyAction(game, { type: 'next' });
+    assert.equal(game.dealer, (dealer + 1) % players);
+    assert.equal(game.round, 2);
+  });
+}
+
+test('follow suit before trump, and head the trick when possible', () => {
+  const trick = [{ player: 0, card: 'K♠' }];
+  assert.deepEqual(legalCards(['Q♠', '10♠', 'A♥'], trick, '♥'), ['10♠']);
+  assert.deepEqual(legalCards(['K♣', '9♥'], trick, '♥'), ['9♥']);
+  assert.deepEqual(legalCards(['Q♠', 'A♥'], trick, '♥'), ['Q♠']);
+});
+
+test('optional trumping allows discards only when void in the led suit', () => {
+  const trick = [{ player: 1, card: 'K♠' }];
+  const game = { ...startMatch(2, 900, Math.random, false),
+    phase: 'play', turn: 0, trump: '♥', trick, hands: [['9♥', 'K♣'], []] };
+  assert.deepEqual(legalActions(game).map(action => action.card), ['9♥', 'K♣']);
+  assert.deepEqual(legalActions({ ...game, mustTrump: undefined }).map(action => action.card), ['9♥']);
+  assert.deepEqual(legalCards(['Q♠', '10♠', 'A♥'], trick, '♥', false), ['10♠']);
+});
+
+test('threshold is inclusive for defenders and failed contracts still deduct points', () => {
+  for (const threshold of [800, 900]) {
+    const game = {
+      ...startMatch(3, threshold, () => .1), phase: 'trick', turn: 1, bidder: 0, contract: 100,
+      hands: [[], [], []], scores: [threshold, threshold, threshold - 10], musiks: [], buried: [],
+      roundPoints: [70, 30, 0], trick: [{ player: 0, card: '9♣' }, { player: 1, card: 'A♣' }, { player: 2, card: 'J♣' }]
+    };
+    game.roundPoints[2] = 20;
+    const played = applyAction(game, { type: 'collect' });
+    assert.equal(played.scores[0], threshold - 100);
+    assert.equal(played.scores[1], threshold);
+    assert.equal(played.scores[2], threshold + 10);
+  }
+});
+
+test('melding is optional when leading and turns the suit into trump', () => {
+  const game = { ...startMatch(2), phase: 'play', turn: 0, hands: [['Q♥', 'K♥'], ['A♣', '9♥']] };
+  const action = { type: 'play', card: 'Q♥', meld: true };
+  assert.ok(legalActions(game).some(a => a.card === action.card && a.meld));
+  const played = applyAction(game, action);
+  assert.equal(played.trump, '♥');
+  assert.equal(played.roundPoints[0], 100);
+  assert.throws(() => applyAction(played, { ...action, card: '9♥' }), RangeError);
+});
+
+test('a successful contract has priority when several players finish at once', () => {
+  const game = { ...startMatch(2), phase: 'trick', turn: 0, bidder: 0, contract: 100,
+    hands: [[], []], scores: [900, 870], roundPoints: [100, 130], musiks: [], buried: [],
+    trick: [{ player: 0, card: 'A♠' }, { player: 1, card: '9♠' }] };
+  const played = applyAction(game, { type: 'collect' });
+  assert.equal(played.phase, 'finished');
+  assert.deepEqual(played.winners, [0]);
+});
+
+test('computer discounts extra marriages when it has no aces to regain the lead', () => {
+  const game = { ...startMatch(3), phase: 'bid', turn: 0, bid: 200,
+    hands: [['Q♥', 'K♥', 'Q♦', 'K♦', 'Q♣', 'K♣', '9♠'], [], []] };
+  assert.deepEqual(computerAction(game), { type: 'pass' });
+  assert.deepEqual(computerAction({ ...game, phase: 'contract', bid: 100 }),
+    { type: 'contract', amount: 100 });
+});
+
+test('computer bids with a usable marriage and preserves a winning minimum contract', () => {
+  const game = { ...startMatch(2), phase: 'bid', turn: 0, bid: 110,
+    hands: [['Q♥', 'K♥', 'A♣', '10♣', 'A♠', '9♠', '9♦', 'J♠', 'J♣', 'J♦'], []] };
+  assert.deepEqual(computerAction(game), { type: 'bid', amount: 120 });
+  assert.deepEqual(computerAction({ ...game, phase: 'contract', bid: 120, scores: [890, 0] }),
+    { type: 'contract', amount: 120 });
+});
+
+test('three-player bidding is cautious before the kitty and can raise with secured aces afterwards', () => {
+  const game = { ...startMatch(3), phase: 'bid', turn: 0, bid: 120,
+    hands: [['Q♥', 'K♥', 'A♣', '10♣', 'A♠', '9♠', 'J♦'], [], []] };
+  assert.deepEqual(computerAction(game), { type: 'pass' });
+  assert.deepEqual(computerAction({ ...game, phase: 'contract', bid: 100 }),
+    { type: 'contract', amount: 120 });
+  const strong = { ...game, phase: 'contract', bid: 100,
+    hands: [['Q♥', 'K♥', 'A♣', '10♣', 'A♠', '10♠', 'A♦', '10♦'], [], []] };
+  assert.deepEqual(computerAction(strong), { type: 'contract', amount: 120 });
+});
+
+test('declarer cashes two aces before announcing hearts with a contract of 120', () => {
+  let game = { ...startMatch(3), phase: 'contract', turn: 0, bidder: 0, bid: 100,
+    hands: [['A♣', 'A♠', 'Q♥', 'K♥', '10♦'], ['9♣', '9♠', 'A♥'], ['J♣', 'J♠', '10♥']] };
+  game = applyAction(game, computerAction(game));
+  assert.equal(game.contract, 120);
+  assert.equal(game.phase, 'contract-confirmed');
+  game = applyAction(game, { type: 'start-play' });
+  for (const card of ['A♣', 'A♠']) {
+    const lead = computerAction(game);
+    assert.deepEqual(lead, { type: 'play', card, meld: false });
+    game = applyAction(game, lead);
+    for (let i = 0; i < 3; i++) game = applyAction(game, legalActions(game)[0]);
+  }
+  assert.ok(game.roundPoints[0] >= 22);
+  const meld = computerAction(game);
+  assert.equal(meld.meld, true);
+  assert.equal(applyAction(game, meld).trump, '♥');
+});
+
+test('the highest bidder takes the kitty after the other players pass', () => {
+  const start = startMatch(3, 900, () => .8);
+  const eastLeads = applyAction(applyAction(start, { type: 'pass' }), { type: 'bid', amount: 110 });
+  const eastWins = applyAction(eastLeads, { type: 'pass' });
+  assert.equal(eastWins.phase, 'musik');
+  assert.equal(eastWins.turn, 2);
+  const humanWins = applyAction(applyAction(eastLeads, { type: 'bid', amount: 120 }), { type: 'pass' });
+  assert.equal(humanWins.phase, 'musik');
+  assert.equal(humanWins.turn, 0);
+  assert.equal(humanWins.bid, 120);
+});
+
+test('bombs are tracked per player across deals, and repeated bombs award defenders below the threshold', () => {
+  const game = { ...startMatch(3), phase: "exchange", exchanged: 0, turn: 0, bidder: 0, scores: [50, 890, 900] };
+  assert.throws(() => applyAction(game, { type: 'bomb' }, Math.random, 'off'), RangeError);
+  for (const state of [{ ...game, phase: 'musik' }, { ...game, exchanged: 1 }, { ...game, phase: 'contract' }]) {
+    assert.throws(() => applyAction(state, { type: 'bomb' }), RangeError);
+  }
+  const first = applyAction(game, { type: 'bomb' });
+  assert.deepEqual(first.scores, [50, 890, 900]);
+  assert.deepEqual(first.bombs, [1, 0, 0]);
+  assert.equal(first.history[0].bomb, true);
+  const next = applyAction(first, { type: 'next' });
+  assert.deepEqual(next.bombs, [1, 0, 0]);
+  const repeated = applyAction({ ...next, phase: "exchange", exchanged: 0, turn: 0, bidder: 0 }, { type: 'bomb' });
+  assert.deepEqual(repeated.bombs, [2, 0, 0]);
+  assert.deepEqual(repeated.scores, [50, 950, 900]);
+});
+
+test('single paid bomb awards points immediately and is limited per player', () => {
+  const game = { ...startMatch(3), phase: 'musik-revealed', turn: 0, bidder: 0, scores: [30, 60, 90] };
+  const bomb = { type: 'bomb' };
+  const first = applyAction(game, bomb, Math.random, 'single-paid');
+  assert.deepEqual(first.scores, [30, 120, 150]);
+  const next = { ...applyAction(first, { type: 'next' }), phase: 'musik-revealed' };
+  assert.throws(() => applyAction({ ...next, turn: 0, bidder: 0 }, bomb, Math.random, 'single-paid'), RangeError);
+  const secondPlayer = applyAction({ ...next, turn: 1, bidder: 1 }, bomb, Math.random, 'single-paid');
+  assert.deepEqual(secondPlayer.bombs, [1, 1, 0]);
+});

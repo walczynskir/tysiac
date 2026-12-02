@@ -1,0 +1,39 @@
+# Tysiąc
+
+Wydanie 0.18.0. Stół dla dwóch lub trzech osób oznacza grę z jednym lub dwoma komputerami. Pierwszy rozdający jest losowy. Po każdym rozdaniu kolejka przechodzi na następne miejsce, także przy rozpoczęciu następnej partii.
+
+- We troje po 7 kart i jeden trzykartowy musik. Rozgrywający bierze musik i oddaje po jednej karcie każdemu obrońcy.
+- We dwoje po 10 kart i dwa dwukartowe musiki. Rozgrywający wybiera jeden i odkłada dwie karty. Punkty z obu stosów poza rękami zabiera zwycięzca ostatniej lewy.
+- Licytacja od 100, podbicia o wielokrotność 10. Na etapie licytacji limit to 120 plus wartość meldunków w ręce. Deklaracja po wymianie kart wynosi co najmniej wylicytowaną kwotę.
+- Obowiązują dołożenie do koloru i przebicie, jeśli to możliwe. Bez koloru domyślnie zagrywa się atut, jeśli jest w ręce. Opcję obowiązku atu można wyłączyć od nowej partii. Na wyjściu damą lub królem z pary danego koloru można zameldować i zmienić atut.
+- W Opcjach próg 800 lub 900, domyślnie 900. Obowiązuje od nowej partii, także dla komputerów.
+- Dostępne są trzy poziomy komputerów oraz polski i angielski interfejs. Ponowne rozdanie za cztery dziewiątki pozostaje do rozważenia po testach.
+
+Wzorzec reguł: [Kurnik](https://www.kurnik.pl/tysiac/zasady.phtml). Opis pomocy napisano dla tej wersji gry.
+
+## Publikacja
+
+[Procedura wydania](docs/RELEASES.md). GitHub Pages publikuje zawartość `dist/` z głównego katalogu gałęzi `gh-pages`.
+
+## Uruchomienie
+
+W katalogu `tysiac` uruchom `python3 -m http.server 8873 --bind 0.0.0.0 --directory dist`. Testy silnika: `node --test`.
+
+Instalację i działanie offline można sprawdzić pod `http://localhost:8873/`. Na telefonie instalacja wymaga adresu HTTPS. Po zmianie plików publikacyjnych wygeneruj worker poleceniem `node scripts/build-offline.mjs`, a przed wydaniem sprawdź go przez `node scripts/build-offline.mjs --check`.
+
+Wspólny edytor graczy, dialog Opcji i komponenty motywów pochodzą z [szablonu Games Chest](../projekt/szablon-gry/README.md). Mechanika jest w `dist/engine.js`, a interfejs w `dist/app.js`.
+
+## Porównanie licytacji 0.2.1
+
+Po 10 000 rozdań dla każdej obsady i każdej strategii, z tymi samymi ziarnami losowania oraz przeciwnikami z wersji 0.2.0. Zmieniano strategię jednego miejsca. Saldo obejmuje udane i nieudane deklaracje komputera na tym miejscu, bez punktów zdobytych w obronie.
+
+| Obsada | Ugrane kontrakty 0.2.0 | Ugrane kontrakty 0.2.1 | Saldo kontraktów na 100 rozdań |
+| --- | ---: | ---: | ---: |
+| 2 | 361 / 4985 (7,2%) | 948 / 1733 (54,7%) | −11 026 → +148 |
+| 3 | 159 / 3272 (4,9%) | 325 / 834 (39,0%) | −6 951 → −304 |
+
+W 0.2.2 komputer wymaga zapasu przed podbiciem (12 pkt we dwoje, 20 we troje). Po musiku na ogół pozostaje przy wygranej kwocie lub podnosi ją o 10 pkt. Wyższe podbicie może służyć wygraniu całej partii. W porównaniu na 10 000 rozdań dla każdej obsady, tym razem przeciwko stałym botom 0.2.1, udział udanych dobrowolnych podbić deklaracji po musiku wzrósł z 54,0% do 68,1% we dwoje i z 38,4% do 48,8% we troje. Saldo wszystkich kontraktów na 100 rozdań zmieniło się z +617 na +1658 i z −629 na +73.
+
+W 0.13.0 poziom trudności wybiera się w Opcjach przed rozpoczęciem nowej partii. Łatwy ma prostszą licytację i zagrania, Średni zachowuje dotychczasową strategię, a Trudny losuje możliwe układy niewidocznych kart i rozgrywa symulacje przy wyborze deklaracji i karty. Poziomy Średni i Trudny używają tej samej licytacji przed musikiem.
+
+W porównaniu na 100 wspólnych rozdaniach na każdą obsadę przeciwko Średniemu saldo wszystkich rozdań Łatwego, Średniego i Trudnego wyniosło odpowiednio +1830, +4860 i +7480 we dwoje oraz −1150, +2390 i +3170 we troje. Bomby wyłączono w porównaniu.

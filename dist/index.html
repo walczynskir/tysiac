@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pl" data-theme="classic">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tysiąc</title>
+<meta name="theme-color" content="#174e3c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tysiąc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script defer src="pwa.js"></script>
+<script defer src="game-update.js"></script>
+<script defer src="game-install.js"></script>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
+<link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
+<link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css"><link rel="stylesheet" href="card-backs.css">
+<link rel="stylesheet" href="tysiac.css?v=0.18.0"><link rel="stylesheet" href="shared-theme-components.css">
+<script defer src="shared-footer.js"></script>
+<link rel="stylesheet" href="shared-victory.css">
+<script defer src="shared-victory.js"></script>
+<script defer src="games-chest-menu.js" data-game="tysiac"></script>
+<script type="module" src="app.js?v=0.18.0"></script>
+</head>
+<body>
+<header class="masthead gc-theme-header">
+  <h1><img src="logo.svg" width="36" height="36" alt=""><span data-copy="title"></span></h1>
+  <div class="accessibility"><button type="button" id="contrast" data-copy="contrast" aria-pressed="false"></button><label><input type="checkbox" id="large" data-label="large"> A+</label></div>
+  <div class="selectors gc-theme-preferences">
+    <select id="language" data-label="language"><option value="pl">Polski</option><option value="en">English</option></select>
+    <select id="theme" data-label="theme"><option value="classic" data-copy="classic"></option><option value="garden" data-copy="garden"></option><option value="tropics" data-copy="tropic"></option><option value="beach" data-copy="beach"></option><option value="ukraine" data-copy="ukraine"></option></select>
+  </div>
+</header>
+<main>
+  <nav class="game-toolbar" data-label="controls">
+    <div class="new-game-buttons">
+      <button id="new" class="primary gc-theme-action" data-label="new" aria-controls="new-dialog">＋</button>
+      <button id="new-options" type="button" data-label="newOptions" aria-haspopup="dialog" aria-controls="new-dialog"><span aria-hidden="true"></span></button>
+    </div>
+    <div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no">
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="toolbar-label">Inne gry</span></button>
+
+      <button id="undo" type="button" data-label="undo" hidden disabled><span aria-hidden="true" class="history-icon">↶</span><span class="history-label" data-copy="undo"></span></button>
+      <button id="redo" type="button" data-label="redo" hidden disabled><span aria-hidden="true" class="history-icon">↷</span><span class="history-label" data-copy="redo"></span></button>
+      <button id="fullscreen" data-label="fullscreen" aria-pressed="false">⛶</button>
+      <button id="help-button" data-label="help" aria-haspopup="dialog" aria-controls="help">?</button>
+      <button id="settings-button" class="shared-settings-button" data-label="settings" aria-haspopup="dialog" aria-controls="settings"></button>
+    </div>
+  </nav>
+  <div class="round-header">
+    <div id="round-info"></div>
+    <p id="status" role="status"></p>
+    <p id="received-card" role="status" hidden></p>
+  </div>
+  <section id="table" class="table gc-theme-table" data-label="table">
+    <button id="table-action" type="button" hidden></button>
+    <div id="opponents" class="opponents"></div>
+    <div class="trick-felt gc-theme-panel">
+      <ol id="bid-log" data-label="auctionLog" tabindex="0" hidden></ol>
+      <div id="trick" class="trick"></div>
+    </div>
+    <div id="human"></div>
+    <p id="table-hint" class="gc-theme-panel" role="status"></p>
+  </section>
+  <section class="hand-panel" data-label="hand">
+    <div id="actions" class="actions"></div>
+    <div id="hand" class="hand"></div>
+  </section>
+  <details id="score"><summary data-copy="score"></summary><div id="scores"></div></details>
+  <details id="trick-history" hidden>
+    <summary data-copy="trickHistory"></summary>
+    <p id="trick-history-empty" data-copy="emptyTrickHistory"></p>
+    <div id="trick-history-list"></div>
+  </details>
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form id="new-form" method="dialog">
+      <div class="dialog-heading"><h2 id="new-title" data-copy="new"></h2><button value="cancel" type="submit" data-label="close">×</button></div>
+      <fieldset class="player-options">
+        <legend data-copy="players"></legend>
+        <div>
+          <label><input type="radio" name="players" value="2" required><span data-copy="twoPlayers"></span></label>
+          <label><input type="radio" name="players" value="3" checked><span data-copy="threePlayers"></span></label>
+          <label class="pagat-option"><input type="radio" name="players" value="pagat"><span data-copy="pagatVariant"></span></label>
+        </div>
+      </fieldset>
+      <p id="restart-note" data-copy="restart"></p>
+      <div class="actions"><button value="cancel" data-copy="cancel"></button><button value="start" class="primary" data-copy="start"></button></div>
+    </form>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title">
+    <form method="dialog" class="dialog-heading"><h2 id="help-title" data-copy="help"></h2><button data-label="close">×</button></form>
+    <p data-copy="helpBid"></p><p data-copy="helpMusik"></p><p data-copy="helpPagat"></p><p data-copy="helpTrick"></p>
+    <p data-copy="helpPoints"></p><p data-copy="helpThreshold"></p><p data-copy="helpBomb"></p><p data-save-help></p>
+  </dialog>
+  <dialog id="bomb-dialog" aria-labelledby="bomb-title">
+    <form method="dialog">
+      <div class="dialog-heading"><h2 id="bomb-title" data-copy="bomb"></h2><button value="cancel" data-label="close">×</button></div>
+      <p id="bomb-warning"></p>
+      <div class="actions"><button value="cancel" data-copy="cancel" autofocus></button><button value="bomb" class="primary" data-copy="useBomb"></button></div>
+    </form>
+  </dialog>
+  <dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
+    <div class="settings-shell">
+      <header class="settings-header"><div class="settings-heading"><h2 id="settings-title" data-copy="settings"></h2><button class="settings-close" type="button" data-label="close" autofocus>×</button></div><p class="settings-summary" data-copy="settingsSaved"></p></header>
+      <div class="settings-body">
+        <div id="settings-save-error" class="settings-save-error" role="alert" data-copy="saveError" hidden></div>
+        <fieldset class="settings-section">
+          <legend data-copy="computer"></legend>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="difficulty"><span class="setting-caption"><span data-copy="difficulty"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
+            <select id="difficulty"><option value="easy" data-copy="easy"></option><option value="medium" data-copy="medium"></option><option value="hard" data-copy="hard"></option></select>
+            <button type="button" class="setting-info" aria-controls="difficulty-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="difficulty-note" class="setting-description" data-copy="helpDifficulty" hidden></p>
+          </div>
+        </fieldset>
+        <fieldset class="settings-section">
+          <legend data-copy="rules"></legend>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="bomb-mode"><span class="setting-caption"><span data-copy="bomb"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
+            <select id="bomb-mode">
+              <option value="first-free" data-copy="bombFirstFree"></option>
+              <option value="single-paid" data-copy="bombSinglePaid"></option>
+              <option value="off" data-copy="bombOff"></option>
+            </select>
+            <button type="button" class="setting-info" aria-controls="bomb-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="bomb-note" class="setting-description" data-copy="helpBomb" hidden></p>
+          </div>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="threshold"><span class="setting-caption"><span data-copy="threshold"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
+            <select id="threshold"><option value="800">800</option><option value="900">900</option></select>
+            <button type="button" class="setting-info" aria-controls="threshold-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="threshold-note" class="setting-description" data-copy="helpThreshold" hidden></p>
+          </div>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="must-trump"><input type="checkbox" id="must-trump"><span class="setting-caption"><span data-copy="mustTrump"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
+            <button type="button" class="setting-info" aria-controls="must-trump-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="must-trump-note" class="setting-description" data-copy="helpMustTrump" hidden></p>
+          </div>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="must-overtake"><input type="checkbox" id="must-overtake"><span class="setting-caption"><span data-copy="mustOvertake"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
+            <button type="button" class="setting-info" aria-controls="must-overtake-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="must-overtake-note" class="setting-description" data-copy="helpMustOvertake" hidden></p>
+          </div>
+        </fieldset>
+        <fieldset class="settings-section">
+          <legend data-copy="display"></legend>
+          <div class="setting-item">
+            <div class="setting-row">
+              <label for="newest-scores"><input type="checkbox" id="newest-scores"><span class="setting-caption"><span data-copy="newestScores"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
+              <button type="button" class="setting-info" aria-controls="newest-scores-note" aria-expanded="false" data-label="info">ⓘ</button>
+            </div>
+            <p id="newest-scores-note" class="setting-description" data-copy="helpNewestScores" hidden></p>
+          </div>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="history-enabled"><input type="checkbox" id="history-enabled"><span class="setting-caption"><span data-copy="undoRedo"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
+            <button type="button" class="setting-info" aria-controls="undo-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="undo-note" class="setting-description" data-copy="helpUndo" hidden></p>
+          </div>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="trick-history-enabled"><input type="checkbox" id="trick-history-enabled"><span class="setting-caption"><span data-copy="trickHistory"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
+            <button type="button" class="setting-info" aria-controls="trick-history-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="trick-history-note" class="setting-description" data-copy="helpTrickHistory" hidden></p>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </dialog>
+<dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
+  <div class="game-picker-header">
+    <h2 id="game-picker-title">Inne gry</h2>
+    <form method="dialog"><button id="game-picker-close" type="submit" aria-label="Zamknij" autofocus>×</button></form>
+  </div>
+  <ul id="game-picker-list" aria-labelledby="game-picker-title"></ul>
+  <a class="all-games game-picker-link" href="https://games-chest.com/">Wszystkie gry</a>
+</dialog>
+</main>
+<footer class="game-footer">
+  <section class="support-causes" aria-labelledby="support-title" translate="no">
+    <h2 id="support-title" data-footer-copy="title">Dobra gra może zrobić coś dobrego.</h2>
+    <p data-footer-copy="intro">Jeśli chcesz, wesprzyj pomoc osobom dotkniętym wojną w Ukrainie lub psom i kotom w Gdyni.</p>
+    <div class="support-links">
+      <a href="https://www.pah.org.pl/gdzie-dzialamy/ukraina/" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🇺🇦</b> <span data-footer-copy="ukraine">Pomoc Ukrainie · PAH</span> <b aria-hidden="true">↗</b></a>
+      <a href="https://ciapkowo.pl/" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🐾</b> <span data-footer-copy="shelter">Pomoc psom i kotom · Ciapkowo w Gdyni</span> <b aria-hidden="true">↗</b></a>
+    </div>
+    <p class="support-note" data-footer-copy="note">Linki prowadzą do oficjalnych stron organizacji. Nie zbieramy wpłat ani nie pobieramy prowizji.</p>
+  </section>
+  <div class="footer-details">
+    <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
+    <span id="footer-version" translate="no">v0.18.0</span>
+    <span id="save-note" role="status" translate="no"></span>
+  </div>
+</footer>
+</body></html>

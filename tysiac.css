@@ -268,5 +268,82 @@ dialog::backdrop { background: #061a16a0; }
 }
 .player-options label:has(:checked) { border-color: var(--accent); background: var(--wash); font-weight: 700; }
 .player-options input { flex: none; margin: 0; accent-color: var(--accent); }
-.focus-game :is(.masthead, .game-footer) { display: none; }
-.focus-game main { min-block-size: 100dvh; padding-block-start: env(safe-area-inset-top); }
+.focus-game :is(.masthead, .game-footer, .game-install) { display: none; }
+.focus-game main {
+  --screen-top: max(4px, env(safe-area-inset-top));
+  --screen-bottom: max(4px, env(safe-area-inset-bottom));
+  --score-space: calc(1.4em + 24px);
+  padding-block: var(--screen-top) var(--screen-bottom);
+}
+.focus-game main:has(#trick-history:not([hidden])) { --score-space: calc(2.8em + 48px); }
+.focus-game .play-area {
+  --card-width: clamp(32px, min(10vw, 5.4dvh), 56px);
+  --card-height: calc(var(--card-width) * 1.4);
+  display: grid;
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+  gap: 5px;
+  min-block-size: calc(100dvh - var(--screen-top) - var(--screen-bottom) - var(--score-space));
+}
+.focus-game:has(.game-update:not([hidden])) .play-area { min-block-size: 0; }
+.focus-game :is(.game-toolbar, .round-header, .hand-panel) { margin-block: 0; }
+.focus-game .round-header { padding: 4px 8px; }
+.focus-game #round-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.focus-game .round-dealer { grid-column: 1; }
+.focus-game .round-contract { grid-column: 2; text-align: end; }
+.focus-game :is(.round-dealer, .round-contract) {
+  display: flex; gap: .25em; font-size: .84em; white-space: nowrap;
+}
+.focus-game .round-contract { justify-content: end; }
+.focus-game #round-info bdi { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.focus-game #status { margin-block-start: 1px; min-block-size: 0; font-size: .9em; }
+.focus-game .table {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-block-size: 284px; padding: 6px 8px; gap: 2px;
+}
+.focus-game .opponents { margin-block-end: -26px; }
+.focus-game #human { margin-block-start: -24px; }
+.focus-game .seat { gap: 1px; }
+.focus-game .seat-data { display: flex; align-items: center; gap: 4px; }
+.focus-game .seat-bid { flex: none; margin: 0; }
+.focus-game .seat-cards { block-size: 28px; }
+.focus-game .trick-felt { min-block-size: 0; padding-block: 10px; }
+.focus-game .trick-wheel { grid-template-rows: repeat(2, calc(var(--card-height) * .75)); }
+.focus-game #bid-log { max-block-size: min(81px, 100%); }
+.focus-game .hand-panel { padding: 4px; }
+.focus-game .hand-panel #actions { min-block-size: 44px; margin-block-end: 2px; gap: 4px; }
+.focus-game .bid-spin input { inline-size: clamp(3rem, 11vw, 4.25rem); }
+.focus-game :is(#score, #trick-history) { margin-block: 6px 0; }
+
+@media (orientation: portrait) and (max-height: 660px) {
+  .focus-game .round-header { line-height: 1.25; }
+  .focus-game .table { min-block-size: 236px; }
+  .focus-game .opponents { margin-block-end: -32px; }
+  .focus-game #human { margin-block-start: -30px; }
+  .focus-game .seat-avatar { inline-size: 42px; block-size: 42px; }
+  .focus-game .seat-cards { block-size: 25px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .focus-game .play-area {
+    grid-template: "toolbar toolbar" auto "table round" auto "table hand" minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .focus-game .game-toolbar { grid-area: toolbar; }
+  .focus-game .round-header { grid-area: round; line-height: 1.2; }
+  .focus-game .table { grid-area: table; min-block-size: 212px; }
+  .focus-game .hand-panel { grid-area: hand; align-content: center; }
+  .focus-game .opponents { margin-block-end: -7px; }
+  .focus-game #human { margin-block-start: -7px; }
+  .focus-game .seat {
+    grid-template: "avatar name" auto "avatar cards" auto / auto minmax(0, 1fr);
+    align-items: center; justify-items: start; gap: 1px 5px;
+    inline-size: min(calc(50% - 3px), 145px);
+  }
+  .focus-game .seat-avatar { grid-area: avatar; }
+  .focus-game .seat-data { grid-area: name; }
+  .focus-game .seat-cards { grid-area: cards; }
+  .focus-game .seat-avatar { inline-size: 42px; block-size: 42px; }
+  .focus-game .seat-cards { block-size: 25px; }
+  .focus-game .trick-felt { padding-block: 4px; }
+  .focus-game .bid-spin input { inline-size: 3rem; }
+}

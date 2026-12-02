@@ -1,4 +1,4 @@
-import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.17.0';
+import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.18.2';
 import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 
@@ -72,7 +72,7 @@ const copy = {
   wonAuction: ['Wygrywasz licytację.', 'You won the auction.'],
   takeMusik: ['Odkryj musik.', 'Reveal the kitty.'],
   collectMusik: ['Kliknij stół, aby wziąć musik', 'Tap the table to take the kitty'],
-  giveMusik: ['Kliknij stół, aby przekazać musik', 'Tap the table to give the kitty to the declarer'],
+  continueAfterMusik: ['Kliknij stół, aby kontynuować rozdanie', 'Tap the table to continue the deal'],
   pickMusik: ['Wybierz jeden z dwóch musików.', 'Choose one of the two kitties.'],
   receivedCard: ['Karta od {player}', 'Card from {player}'],
   acknowledgeCard: ['Kliknij stół, aby potwierdzić otrzymanie karty', 'Tap the table to acknowledge the card'],
@@ -409,7 +409,7 @@ function tableHint() {
   if (game.phase === 'contract-confirmed') return t('startPlay');
   if (game.phase === 'received-card') return t('acknowledgeCard');
   if (game.phase === 'trick') return t(game.turn === 0 ? 'takeTrick' : 'giveTrick');
-  if (game.phase === 'musik-revealed') return t(game.turn === 0 ? 'collectMusik' : 'giveMusik');
+  if (game.phase === 'musik-revealed') return t(game.turn === 0 ? 'collectMusik' : 'continueAfterMusik');
   if (game.phase === 'round') return t('nextDealHint');
   if (game.turn !== 0) return '';
   if (game.phase === 'musik') return t(game.musiks.length === 1 ? 'takeMusik' : 'pickMusik');

@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.18.8
+
+- Po wyłożeniu ostatniej karty lewa czeka na osobne kliknięcie stołu. Stuknięcie podczas animacji nie zbiera lewy.
+
 ## 0.18.7
 
 - We dwoje Średni sprawdza możliwe odpowiedzi obrońcy po musiku przy dwóch meldunkach i długim, silnym kolorze. Podnosi deklarację, gdy symulacje wskazują zapas punktów.

@@ -12,8 +12,9 @@ export const sortHand = hand => hand.slice().sort((a, b) =>
 export const canMeld = (hand, card) => ['K', 'Q'].includes(rankOf(card)) &&
   hand.includes(card) &&
   hand.includes((rankOf(card) === 'K' ? 'Q' : 'K') + suitOf(card));
-const bidCeiling = hand => 120 + suits.reduce((sum, suit) =>
-  sum + (canMeld(hand, 'K' + suit) ? marriages[suit] : 0), 0);
+const baseBidCeiling = 120;
+const bidCeiling = (hand, limitBidding) => baseBidCeiling + suits.reduce((sum, suit) =>
+  sum + (limitBidding === false || canMeld(hand, 'K' + suit) ? marriages[suit] : 0), 0);
 
 function shuffle(random) {
   const cards = deck.slice();
@@ -24,12 +25,14 @@ function shuffle(random) {
   return cards;
 }
 
-export function startMatch(players = 3, threshold = 900, random = Math.random, mustTrump = true, mustOvertake = true, difficulty = 'medium', previousDealer, pagat = false) {
+export function startMatch(players = 3, threshold = 900, random = Math.random,
+  mustTrump = true, mustOvertake = true, difficulty = 'medium', previousDealer, pagat = false, limitBidding = true) {
   if (![2, 3].includes(players) || ![800, 900].includes(threshold)) throw new RangeError('Invalid variant');
   if (pagat && players !== 2) throw new RangeError('Pagat requires two players');
   const dealer = previousDealer == null ? Math.floor(random() * players) :
     previousDealer < players ? (previousDealer + 1) % players : 0;
-  return deal({ players, pagat, threshold, mustTrump, mustOvertake, difficulty, scores: Array(players).fill(0), round: 0, history: [] },
+  return deal({ players, pagat, threshold, mustTrump, mustOvertake, difficulty, limitBidding,
+    scores: Array(players).fill(0), round: 0, history: [] },
     dealer, random);
 }
 
@@ -72,7 +75,7 @@ export function legalActions(state, bombMode = 'first-free') {
   const canBomb = !state.pagat && (bombMode === 'first-free' || (bombMode === 'single-paid' && !state.bombs?.[turn]));
   const step = state.pagat ? 5 : 10;
   switch (phase) {
-    case 'bid': return [{ type: 'pass' }, ...bidOptions('bid', bid + step, bidCeiling(hand), step)];
+    case 'bid': return [{ type: 'pass' }, ...bidOptions('bid', bid + step, bidCeiling(hand, state.limitBidding), step)];
     case 'musik': return state.musiks.map((_, index) => ({ type: 'musik', index }));
     case 'musik-revealed': return canBomb ? [{ type: 'take-musik' }, { type: 'bomb' }] : [{ type: 'take-musik' }];
     case 'received-card': return [{ type: 'acknowledge-card' }];
@@ -81,7 +84,7 @@ export function legalActions(state, bombMode = 'first-free') {
       if (canBomb && state.exchanged === 0) options.push({ type: 'bomb' });
       return options;
     }
-    case 'contract': return bidOptions('contract', bid, Math.max(bid, bidCeiling(hand)), step);
+    case 'contract': return bidOptions('contract', bid, Math.max(bid, bidCeiling(hand, state.limitBidding)), step);
     case 'contract-confirmed': return [{ type: 'start-play' }];
     case 'play': return legalCards(hand, state.trick, state.trump, state.mustTrump, state.mustOvertake).flatMap(card => [
       { type: 'play', card, meld: false },
@@ -392,6 +395,10 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
     const riskMargin = state.players === 3 ? 20 : 12;
     if (state.phase === 'bid') {
       const nextBid = actions[1];
+      // When the leading bid can win the match, contest it at the base limit
+      // even with a weak hand. Above that limit, require the normal estimate.
+      if (difficulty === 'hard' && nextBid?.amount <= baseBidCeiling &&
+        state.scores[state.bidder] + state.bid >= 1000) return nextBid;
       return nextBid?.amount <= estimate - riskMargin ? nextBid : actions[0];
     }
     // Preserve a contract that can already win the match. A voluntary

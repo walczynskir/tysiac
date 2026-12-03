@@ -1,4 +1,4 @@
-import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.18.7';
+import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.19.0';
 import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 
@@ -43,8 +43,11 @@ const copy = {
   repeatedBomb: ['Rozdanie się zakończy. Każdy przeciwnik poniżej progu punktacji dostanie 60 pkt.', 'The deal will end. Each opponent below the scoring threshold gains 60 points.'],
   helpBomb: ['Rozgrywający może rzucić bombę po obejrzeniu musiku, przed oddaniem lub odłożeniem pierwszej karty. W ustawieniu „Pierwsza bezkarna” każdy gracz ma jedną bezkarną bombę w partii i może rzucać kolejne, karne. W ustawieniu „Jedna karna” każdy ma tylko jedną bombę i od razu obowiązuje kara. Za karną bombę każdy przeciwnik poniżej progu punktacji dostaje 60 pkt.',
     'The declarer can use a bomb after looking at the kitty, before passing or discarding the first card. With “First one free”, each player’s first bomb is free and subsequent bombs carry a penalty. With “One with penalty”, each player can only use one bomb in a match and it carries the penalty. A penalized bomb gives 60 points to each opponent below the scoring threshold.'],
-  helpBid: ['Cel to 1000 punktów. Licytacja startuje od 100, a przebija się wielokrotnościami 10. Powyżej 120 potrzebujesz meldunku. Zwycięzca licytacji bierze musik i ustala deklarację co najmniej równą wylicytowanej kwocie.',
-    'The goal is 1,000 points. Bidding starts at 100 and rises in multiples of 10. To bid above 120 you need a marriage. The highest bidder takes the kitty and declares at least their winning bid.'],
+  helpBid: ['Cel to 1000 punktów. Licytacja startuje od 100, a przebija się wielokrotnościami 10. Domyślny limit to 120 plus suma meldunków w ręce. Możesz go wyłączyć w Opcjach. Zwycięzca licytacji bierze musik i ustala deklarację co najmniej równą wylicytowanej kwocie.',
+    'The goal is 1,000 points. Bidding starts at 100 and rises in multiples of 10. By default, the limit is 120 plus the total value of marriages in your hand. You can turn it off in Settings. The highest bidder takes the kitty and declares at least their winning bid.'],
+  limitBidding: ['Limit licytacji według meldunków', 'Limit bids by marriages'],
+  helpLimitBidding: ['Domyślnie możesz licytować do 120 plus suma meldunków w ręce. Dama i król karo dają limit 200. Po musiku limit liczy się z nowej ręki, a wygrana stawka pozostaje minimum deklaracji. Po wyłączeniu opcji możesz licytować do 400 niezależnie od kart.',
+    'By default, you can bid up to 120 plus the total value of marriages in your hand. The diamond queen and king allow a bid of 200. After the kitty, the limit uses your new hand, with the winning bid as the minimum contract. Turn this off to allow bids up to 400 regardless of your cards.'],
   helpMusik: ['We troje musik ma trzy karty. Rozgrywający bierze je i daje każdemu przeciwnikowi po jednej karcie. We dwoje wybiera jeden z dwóch musików po dwie karty i odkłada dwie karty. W tym wariancie karty poza rękami punktują dla zwycięzcy ostatniej lewy.',
     'With three players the declarer takes the three-card kitty and gives one card to each opponent. With two players the declarer chooses one of two two-card kitties and discards two cards. The last trick winner collects the points from the cards left out of play.'],
   helpTrick: ['Dokładaj do koloru. Obowiązek zagrania atu i przebijania zależy od ustawień partii. Zaczynając lewę damą lub królem, możesz zameldować parę tego samego koloru. Meldunek daje punkty i zmienia atut: ♠ 40, ♣ 60, ♦ 80, ♥ 100.',
@@ -113,7 +116,7 @@ const save = (key, value) => {
 const prefsKey = 'games-chest-tysiac.prefs.v1';
 const gameKey = 'games-chest-tysiac.match.v1';
 const { bombEnabled, ...storedPrefs } = load(prefsKey, {});
-const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, difficulty: 'medium',
+const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, limitBidding: true, difficulty: 'medium',
   bombMode: bombEnabled === false ? 'off' : 'first-free', trickHistory: false, newestScores: true,
   names: ['', '', ''], ...storedPrefs };
 const t = key => copy[key]?.[prefs.language === 'en' ? 1 : 0] ?? key;
@@ -133,7 +136,8 @@ const button = (label, click, className) => {
 const defaultName = player => t((game.players === 2 ? ['you', 'north'] : ['you', 'west', 'east'])[player]);
 const name = player => prefs.names[player] || defaultName(player);
 const { past: savedPast = [], future: savedFuture = [], ...savedGame } = load(gameKey, null) ?? {};
-let game = savedGame.hands ? savedGame : startMatch(3, prefs.threshold, Math.random, prefs.mustTrump, prefs.mustOvertake, prefs.difficulty);
+let game = savedGame.hands ? savedGame : startMatch(3, prefs.threshold, Math.random,
+  prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, undefined, false, prefs.limitBidding);
 const past = savedPast;
 const future = savedFuture;
 const historyLimit = 40;
@@ -547,6 +551,7 @@ function render() {
   if ($('active-difficulty').textContent !== activeDifficulty) $('active-difficulty').textContent = activeDifficulty;
   $('must-trump').checked = prefs.mustTrump;
   $('must-overtake').checked = prefs.mustOvertake;
+  $('limit-bidding').checked = prefs.limitBidding;
   $('history-enabled').checked = prefs.undoRedo;
   $('bomb-mode').value = prefs.bombMode;
   $('trick-history-enabled').checked = prefs.trickHistory;
@@ -650,6 +655,7 @@ $('threshold').onchange = event => updatePref('threshold', Number(event.target.v
 $('difficulty').onchange = event => updatePref('difficulty', event.target.value);
 $('must-trump').onchange = event => updatePref('mustTrump', event.target.checked);
 $('must-overtake').onchange = event => updatePref('mustOvertake', event.target.checked);
+$('limit-bidding').onchange = event => updatePref('limitBidding', event.target.checked);
 $('history-enabled').onchange = event => updatePref('undoRedo', event.target.checked);
 $('bomb-mode').onchange = event => updatePref('bombMode', event.target.value);
 $('trick-history-enabled').onchange = event => updatePref('trickHistory', event.target.checked);
@@ -704,7 +710,8 @@ function openNewGame(choosePlayers) {
 function beginMatch(variant) {
   clearTimeout(timer);
   const pagat = variant === 'pagat';
-  game = startMatch(pagat ? 2 : Number(variant), prefs.threshold, Math.random, prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, game.dealer, pagat);
+  game = startMatch(pagat ? 2 : Number(variant), prefs.threshold, Math.random,
+    prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, game.dealer, pagat, prefs.limitBidding);
   chosen = null;
   past.length = future.length = 0;
   $('trick-history').open = false;

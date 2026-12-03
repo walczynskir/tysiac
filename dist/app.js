@@ -3,7 +3,7 @@ import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 
 import { languages, translate } from './locale.js';
-import { applyTheme, rewards, themes } from './themes.js';
+import { applyTheme, rewards, themes } from './themes.js?v=0.21.1';
 import { bindCollection } from './collection-ui.js';
 import { backupSchema, matchResult, mergeProgress, profileKey, progressCounts } from './profile.js';
 

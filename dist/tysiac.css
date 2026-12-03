@@ -352,7 +352,7 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .bid-spin input { inline-size: 3rem; }
 }
 
-:root { --muted: var(--palette-muted, #566860); }
+:root { --muted: var(--palette-muted, #566860); --radius: 12px; }
 :root[data-scenery] body:not(.theme-preview) > main {
   background: var(--gc-scene-display, none) center / cover no-repeat;
   border-radius: 16px;
@@ -370,13 +370,25 @@ dialog::backdrop { background: #061a16a0; }
 [dir="rtl"] :is(.trick-wheel, .hand, .opponents, .hand-fan, .bid-spin) { direction: ltr; }
 [dir="rtl"] .seat { direction: rtl; }
 [dir="rtl"] :is(.card, .mini-face, .progress-count) { direction: ltr; }
-[dir="rtl"] .progress-chevron { transform: scaleX(-1); }
 #confirm-import .actions, .settings-backup-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.table .seat-data strong {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--gc-theme-panel);
+  color: var(--gc-theme-panel-ink);
+  text-shadow: none;
+}
+.table .seat:is(.current, .winner) strong {
+  background: var(--paper);
+  color: var(--ink);
+  outline: 1px solid var(--gc-theme-current);
+}
 #theme-gallery button:disabled { cursor: default; }
 .theme-preview { padding: 10px 12px; }
 .theme-preview main { width: 100%; }
 .theme-preview .table { min-block-size: 314px; box-shadow: none; }
 .theme-preview .hand-panel { margin-block-start: 10px; }
-.theme-preview .hand { justify-content: center; min-block-size: 90px; }
+.theme-preview .hand { --gaps: 4; justify-content: center; min-block-size: 90px; }
+.theme-preview .hand .card { padding: 4px; }
 .theme-preview .mini-back { inline-size: 31px; block-size: 43px; }
 .theme-preview .opponents { margin-block-end: -35px; }

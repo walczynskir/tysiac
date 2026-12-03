@@ -210,6 +210,39 @@ test('computer uses a free bomb with a club marriage and little strength outside
   assert.equal(computerAction(game, Math.random, 'off').type, 'exchange');
 });
 
+test('hard can announce the spade marriage after taking the first trick with the ace', () => {
+  const game = {
+    ...startMatch(2), phase: 'play', turn: 1, bidder: 1, bid: 100, contract: 100,
+    hands: [
+      ['10♠', 'K♣', '10♣', '9♦', 'K♦', '10♦', '9♥', 'Q♥', 'A♥'],
+      ['Q♠', 'K♠', 'Q♣', 'A♣', 'J♦', 'Q♦', 'A♦', 'K♥', '10♥']
+    ],
+    buried: ['9♣', 'J♥'], musiks: [['9♠', 'J♣']], roundPoints: [0, 13],
+    tricksWon: [0, 1],
+    tricks: [{ winner: 1, cards: [
+      { player: 1, card: 'A♠', meld: false }, { player: 0, card: 'J♠', meld: false }
+    ] }]
+  };
+  const pick = position => {
+    let seed = 3;
+    return computerAction(position, () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    }, 'first-free', 'hard');
+  };
+  const meld = { type: 'play', card: 'Q♠', meld: true };
+  assert.deepEqual(pick(game), meld);
+  const after = applyAction(game, meld);
+  assert.equal(after.trump, '♠');
+  assert.equal(after.roundPoints[1], 53);
+  assert.deepEqual(legalActions(after), [{ type: 'play', card: '10♠', meld: false }]);
+
+  const differentHiddenCards = structuredClone(game);
+  differentHiddenCards.hands[0][8] = 'J♣';
+  differentHiddenCards.musiks[0][1] = 'A♥';
+  assert.deepEqual(pick(differentHiddenCards), meld);
+});
+
 test('declarer preserves three boss trumps to ruff when their card points cannot secure the contract', () => {
   const game = { ...startMatch(3), phase: 'play', turn: 1, bidder: 1, contract: 100, trump: '♣',
     roundPoints: [0, 60, 0], hands: [[], ['10♣', 'K♣', 'J♣', '9♦', 'K♦'], []],

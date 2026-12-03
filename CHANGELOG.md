@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.22.2
+
+- Na Trudnym we dwoje komputer przy rozgrywaniu kontraktu sprawdza także najlepsze odpowiedzi obrońcy zgodne z dotychczasowymi zagraniami. Pomaga to wybrać moment meldunku i uniknąć utraty pary.
+
 ## 0.22.1
 
 - Ikona z liczbą „1000” i tłem w odcieniu morskiej zieleni jest widoczna w nagłówku, na karcie i podczas instalacji.

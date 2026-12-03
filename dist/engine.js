@@ -523,6 +523,8 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
 
 function sampleAction(state, actions, random, { fallback, margin } = {}) {
   const { turn, bidder, phase } = state;
+  const solveContract = phase === 'play' && state.players === 2 && !state.pagat && turn === bidder &&
+    state.roundPoints[turn] < state.contract && state.hands[turn].length <= 9;
   const knownBuried = turn === bidder ? state.buried : [];
   const known = new Set([
     ...state.hands[turn], ...knownBuried, ...state.trick.map(play => play.card),
@@ -531,8 +533,10 @@ function sampleAction(state, actions, random, { fallback, margin } = {}) {
   const missing = deck.filter(card => !known.has(card));
   const totals = actions.map(() => 0);
   const risky = new Set();
+  let samples = 0;
   // Sample deals using only visible cards and the size of each hidden pile.
-  for (let sample = 0; sample < 12; sample++) {
+  for (let attempt = 0; samples < 12 && attempt < (solveContract ? 72 : 12); attempt++) {
+    if (!missing.length && samples) break;
     const unknown = shuffle(random).filter(card => !known.has(card));
     const hands = state.hands.map((hand, player) => player === turn ? hand : unknown.splice(0, hand.length));
     const buried = turn === bidder ? knownBuried : unknown.splice(0, state.buried.length);
@@ -540,7 +544,9 @@ function sampleAction(state, actions, random, { fallback, margin } = {}) {
     if (unknown.length || hands.reduce((total, hand) => total + hand.length, 0) !==
       state.hands.reduce((total, hand) => total + hand.length, 0)) return fallback ?? computerAction(state, random);
     const deal = { ...state, hands, buried, musiks, history: [] };
-    if (!missing.length && sample > 0) break;
+    if (solveContract && !consistentDuelDefense(deal)) continue;
+    samples++;
+    const solved = solveContract ? solveDuel(deal, actions) : null;
     actions.forEach((action, index) => {
       if (risky.has(action)) return;
       let simulated = applyAction(deal, action);
@@ -551,6 +557,13 @@ function sampleAction(state, actions, random, { fallback, margin } = {}) {
         if (simulated.roundPoints[turn] < action.amount + margin) risky.add(action);
         return;
       }
+      if (solveContract) {
+        const earned = simulated.roundPoints[turn];
+        // A completed search is stronger evidence than a single rollout.
+        const success = solved ? Number(solved[index]) : Number(earned >= state.contract) * .5;
+        totals[index] += success + earned / 10000;
+        return;
+      }
       const { changes } = simulated.history[0];
       totals[index] += changes[turn] - (turn === bidder
         ? Math.max(...changes.filter((_, player) => player !== turn))
@@ -559,9 +572,109 @@ function sampleAction(state, actions, random, { fallback, margin } = {}) {
     });
     if (risky.size === actions.length) return fallback;
   }
+  if (!samples) return fallback ?? computerAction(state, random);
   if (margin != null) {
     const safe = actions.filter(action => !risky.has(action));
     return safe.find(action => action.amount + state.scores[turn] >= 1000) ?? safe.at(-1) ?? fallback;
   }
   return actions[totals.indexOf(Math.max(...totals))];
+}
+
+function consistentDuelDefense(state) {
+  const defender = 1 - state.bidder;
+  const tricks = [...state.tricks.map(trick => trick.cards), state.trick];
+  const hand = [...state.hands[defender], ...tricks.flat()
+    .filter(play => play.player === defender).map(play => play.card)];
+  let trump = null;
+  for (const trick of tricks) {
+    for (const [index, play] of trick.entries()) {
+      if (play.player === defender) {
+        const legal = legalCards(hand, trick.slice(0, index), trump, state.mustTrump, state.mustOvertake);
+        if (!legal.includes(play.card) || play.meld && !canMeld(hand, play.card)) return false;
+        removeCard(hand, play.card);
+      }
+      if (play.meld) trump = suitOf(play.card);
+    }
+  }
+  return true;
+}
+
+function solveDuel(state, actions) {
+  const { bidder, mustTrump, mustOvertake } = state;
+  const talonPoints = state.pagat ? 0 : [...state.buried, ...state.musiks.flat()]
+    .reduce((sum, card) => sum + value(card), 0);
+  const memo = new Map();
+  // Search for a line that makes the contract against every legal reply.
+  // Limit work so that positions with many legal replies stay responsive.
+  let budget = 10000;
+
+  function canMake(hands, turn, trump, lead, needed, pointsLeft) {
+    if (needed <= 0) return true;
+    if (!hands[turn].length) return turn === bidder && talonPoints >= needed;
+    const key = `${hands[0]}|${hands[1]}|${turn}|${trump}|${lead?.card ?? ''}`;
+    const bounds = memo.get(key);
+    if (bounds) {
+      if (needed <= bounds.made) return true;
+      if (needed >= bounds.missed) return false;
+    }
+    if (pointsLeft < needed) {
+      const availableMelds = suits.reduce((sum, suit) =>
+        sum + (canMeld(hands[bidder], 'K' + suit) ? marriages[suit] : 0), 0);
+      if (pointsLeft + availableMelds < needed) return false;
+    }
+    if (budget-- <= 0) return null;
+
+    const attacking = turn === bidder;
+    const hand = hands[turn];
+    let result = !attacking;
+    const options = legalCards(hand, lead ? [lead] : [], trump, mustTrump, mustOvertake);
+    for (const card of options) {
+      const next = hands.slice();
+      next[turn] = hand.filter(held => held !== card);
+      const play = { player: turn, card };
+      let reply;
+      if (lead) {
+        const winner = winningPlay([lead, play], trump).player;
+        const trickPoints = value(lead.card) + value(card);
+        reply = canMake(next, winner, trump, null,
+          needed - (winner === bidder ? trickPoints : 0), pointsLeft - trickPoints);
+      } else {
+        if (canMeld(hand, card)) {
+          const suit = suitOf(card);
+          reply = canMake(next, 1 - turn, suit, play, needed - (attacking ? marriages[suit] : 0), pointsLeft);
+        }
+        if (reply !== null && reply !== attacking) {
+          reply = canMake(next, 1 - turn, trump, play, needed, pointsLeft);
+        }
+      }
+      if (reply === null) return null;
+      if (reply === attacking) {
+        result = reply;
+        break;
+      }
+    }
+
+    const record = bounds ?? { made: 0, missed: Infinity };
+    if (result) record.made = Math.max(record.made, needed);
+    else record.missed = Math.min(record.missed, needed);
+    memo.set(key, record);
+    return result;
+  }
+
+  const results = [];
+  for (const action of actions) {
+    let game = applyAction(state, action);
+    if (game.phase === 'trick') game = applyAction(game, { type: 'collect' });
+    const needed = game.contract - game.roundPoints[bidder];
+    if (game.phase !== 'play') {
+      results.push(needed <= 0);
+      continue;
+    }
+    const outstanding = game.hands.flat().reduce((sum, card) => sum + value(card), 0) +
+      (game.trick[0] ? value(game.trick[0].card) : 0) + talonPoints;
+    const makes = canMake(game.hands, game.turn, game.trump, game.trick[0], needed, outstanding);
+    if (makes === null) return null;
+    results.push(makes);
+  }
+  return results;
 }

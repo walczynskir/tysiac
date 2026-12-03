@@ -351,3 +351,32 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .trick-felt { padding-block: 4px; }
   .focus-game .bid-spin input { inline-size: 3rem; }
 }
+
+:root { --muted: var(--palette-muted, #566860); }
+:root[data-scenery] body:not(.theme-preview) > main {
+  background: var(--gc-scene-display, none) center / cover no-repeat;
+  border-radius: 16px;
+}
+:root[data-scenery] :is(main > .table, main .play-area > .table) {
+  border-color: var(--gc-theme-table-line, var(--line));
+}
+.focus-game #my-progress { display: none; }
+#my-progress { margin-block: 4px 8px; }
+.new-label { display: none; }
+@media (min-width: 700px) {
+  .new-label { display: inline; }
+  .new-icon { display: none; }
+}
+[dir="rtl"] :is(.trick-wheel, .hand, .opponents, .hand-fan, .bid-spin) { direction: ltr; }
+[dir="rtl"] .seat { direction: rtl; }
+[dir="rtl"] :is(.card, .mini-face, .progress-count) { direction: ltr; }
+[dir="rtl"] .progress-chevron { transform: scaleX(-1); }
+#confirm-import .actions, .settings-backup-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#theme-gallery button:disabled { cursor: default; }
+.theme-preview { padding: 10px 12px; }
+.theme-preview main { width: 100%; }
+.theme-preview .table { min-block-size: 314px; box-shadow: none; }
+.theme-preview .hand-panel { margin-block-start: 10px; }
+.theme-preview .hand { justify-content: center; min-block-size: 90px; }
+.theme-preview .mini-back { inline-size: 31px; block-size: 43px; }
+.theme-preview .opponents { margin-block-end: -35px; }

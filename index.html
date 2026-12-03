@@ -16,27 +16,35 @@
 <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
 <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=0.20.0"><link rel="stylesheet" href="shared-theme-components.css">
+<link rel="stylesheet" href="tysiac.css?v=0.21.0"><link rel="stylesheet" href="shared-theme-components.css">
 <script defer src="shared-footer.js"></script>
 <link rel="stylesheet" href="shared-victory.css">
 <script defer src="shared-victory.js"></script>
 <script defer src="games-chest-menu.js" data-game="tysiac"></script>
-<script type="module" src="app.js?v=0.20.2"></script>
+<link rel="stylesheet" href="progress-bar.css"><link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="theme-gallery.css">
+<script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
+<script defer src="preferences-strings.js"></script><script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
+<script type="module" src="app.js?v=0.21.0"></script>
 </head>
 <body>
 <header class="masthead gc-theme-header">
   <h1><img src="logo.svg" width="36" height="36" alt=""><span data-copy="title"></span></h1>
   <div class="accessibility"><button type="button" id="contrast" data-copy="contrast" aria-pressed="false"></button><label><input type="checkbox" id="large" data-label="large"> A+</label></div>
   <div class="selectors gc-theme-preferences">
-    <select id="language" data-label="language"><option value="pl">Polski</option><option value="en">English</option></select>
-    <select id="theme" data-label="theme"><option value="classic" data-copy="classic"></option><option value="garden" data-copy="garden"></option><option value="tropics" data-copy="tropic"></option><option value="beach" data-copy="beach"></option><option value="ukraine" data-copy="ukraine"></option></select>
+    <select id="language" data-label="language"><option value="de" lang="de" translate="no">Deutsch</option><option value="en" lang="en" translate="no">English</option><option value="es" lang="es" translate="no">Español</option><option value="fr" lang="fr" translate="no">Français</option><option value="it" lang="it" translate="no">Italiano</option><option value="pl" lang="pl" translate="no">Polski</option><option value="uk" lang="uk" translate="no">Українська</option><option value="ar" lang="ar" translate="no">العربية</option><option value="hi" lang="hi" translate="no">हिन्दी</option><option value="zh-Hans" lang="zh-Hans" translate="no">简体中文</option></select><select id="theme" data-label="theme"></select>
   </div>
 </header>
 <main>
+  <button id="my-progress" class="progress-bar" aria-haspopup="dialog" aria-controls="progress-dialog" translate="no">
+    <strong id="progress-name">Moje postępy</strong>
+    <span class="progress-count"><span aria-hidden="true">✓</span> <bdi id="progress-wins">0</bdi></span>
+    <span class="progress-count" id="progress-next" hidden><span aria-hidden="true">🎁</span> <bdi id="progress-next-count"></bdi></span>
+    <span class="progress-chevron" aria-hidden="true">›</span></button>
+
   <div class="play-area">
     <nav class="game-toolbar" data-label="controls">
       <div class="new-game-buttons">
-        <button id="new" class="primary gc-theme-action" data-label="new" aria-controls="new-dialog">＋</button>
+        <button id="new" class="primary gc-theme-action" data-label="new" aria-controls="new-dialog"><span class="new-icon" aria-hidden="true">＋</span><span class="new-label" data-copy="new"></span></button>
         <button id="new-options" type="button" data-label="newOptions" aria-haspopup="dialog" aria-controls="new-dialog"><span aria-hidden="true"></span></button>
       </div>
       <div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no">
@@ -54,7 +62,7 @@
       <p id="status" role="status"></p>
       <p id="received-card" role="status" hidden></p>
     </div>
-    <section id="table" class="table gc-theme-table" data-label="table">
+    <section id="table" class="table gc-theme-table gc-theme-scene-table" data-label="table">
       <button id="table-action" type="button" hidden></button>
       <div id="opponents" class="opponents"></div>
       <div class="trick-felt gc-theme-panel">
@@ -75,6 +83,15 @@
     <p id="trick-history-empty" data-copy="emptyTrickHistory"></p>
     <div id="trick-history-list"></div>
   </details>
+<dialog id="theme-gallery" aria-labelledby="gallery-title">
+  <form method="dialog"><div class="gallery-heading"><h2 id="gallery-title" data-copy="themes"></h2><button data-label="close" autofocus>×</button></div></form>
+  <ul class="theme-grid" id="gallery-ordinary"></ul>
+  <h3 data-copy="earnedThemes"></h3>
+  <ul class="theme-grid" id="gallery-rewards"></ul>
+</dialog>
+<dialog id="progress-dialog" class="progress-summary" aria-labelledby="progress-title">
+<div class="progress-heading"><h2 id="progress-title"></h2><form method="dialog"><button id="progress-close" class="progress-summary-close" autofocus>×</button></form></div>
+<dl id="progress-metrics"></dl><p id="progress-reward-detail" hidden></p></dialog>
   <dialog id="new-dialog" aria-labelledby="new-title">
     <form id="new-form" method="dialog">
       <div class="dialog-heading"><h2 id="new-title" data-copy="new"></h2><button value="cancel" type="submit" data-label="close">×</button></div>
@@ -187,9 +204,21 @@
           <p id="trick-history-note" class="setting-description" data-copy="helpTrickHistory" hidden></p>
           </div>
         </fieldset>
+      <section class="settings-section" aria-labelledby="backup-title">
+        <h3 id="backup-title"></h3>
+        <p id="backup-note" class="settings-file-scope"></p>
+        <div class="settings-backup-actions"><button id="export" type="button"></button><button id="import" type="button"></button></div>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden><p id="backup-status" role="status"></p>
+      </section>
       </div>
     </div>
   </dialog>
+<dialog id="confirm-import" aria-labelledby="import-title">
+  <form method="dialog">
+    <h2 id="import-title"></h2><p id="import-note"></p><p id="import-count"></p>
+    <div class="actions"><button value="cancel" data-copy="cancel" autofocus></button><button value="restore" class="primary" id="restore"></button></div>
+  </form>
+</dialog>
 <dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
   <div class="game-picker-header">
     <h2 id="game-picker-title">Inne gry</h2>
@@ -211,7 +240,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.20.2</span>
+    <span id="footer-version" translate="no">v0.21.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

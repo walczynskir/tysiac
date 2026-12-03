@@ -2,126 +2,29 @@ import { applyAction, computerAction, legalActions, marriages, startMatch, suitO
 import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 
-const copy = {
-  title: ['Tysiąc', 'Thousand'], contrast: ['Kontrast', 'Contrast'], large: ['Większy tekst', 'Larger text'],
-  language: ['Język', 'Language'], theme: ['Motyw', 'Theme'], classic: ['Klasyczny', 'Classic'],
-  garden: ['Ogród', 'Garden'], tropic: ['Tropiki', 'Tropics'], beach: ['Plaża', 'Beach'], ukraine: ['Ukraina', 'Ukraine'],
-  controls: ['Sterowanie grą', 'Game controls'], new: ['Nowa gra', 'New game'], fullscreen: ['Pełny ekran', 'Full screen'],
-  exitFullscreen: ['Wyjdź z pełnego ekranu', 'Exit full screen'], help: ['Jak grać?', 'How to play'],
-  settings: ['Opcje', 'Settings'], table: ['Stół', 'Table'], hand: ['Twoje karty', 'Your hand'], score: ['Punktacja', 'Scores'],
-  players: ['Liczba graczy', 'Number of players'], close: ['Zamknij', 'Close'], cancel: ['Anuluj', 'Cancel'], start: ['Rozpocznij', 'Start'],
-  twoPlayers: ['2 graczy', '2 players'], threePlayers: ['3 graczy', '3 players'],
-  pagatVariant: ['2 graczy · wariant Pagat', '2 players · Pagat variant'],
-  helpPagat: ['Wariant Pagat: po 9 kart i dwa musiki po 3. Licytacja od 85 co 5. Rozgrywający odkłada jedną kartę, a drugą przekazuje rywalowi. Karty poza grą nie punktują. W tym wariancie nie ma bomb ani progu punktacji.',
-    'Pagat variant: nine cards each and two three-card kitties. Bidding starts at 85 in steps of five. The declarer discards one card and passes one to the opponent. Unplayed cards do not score. This variant has no bombs or scoring threshold.'],
-  newOptions: ['Wybierz liczbę graczy', 'Choose the number of players'],
-  restart: ['Rozpoczęcie nowej gry zastąpi bieżącą partię.', 'Starting a new game replaces your current match.'],
-  threshold: ['Próg punktów tylko dla rozgrywającego', 'Declarer-only scoring threshold'],
-  nextMatch: ['Od nowej partii', 'Applies to the next match'], info: ['Informacje o opcji', 'About this setting'],
-  computer: ['Komputer', 'Computer'], rules: ['Zasady partii', 'Match rules'],
-  display: ['Wygląd i informacje', 'Display and information'],
-  newestScores: ['Punktacja od najnowszego rozdania', 'Show latest scores first'],
-  helpNewestScores: ['Domyślnie suma jest u góry, a wyniki rozdań zaczynają się od najnowszego. Podsumowanie „Ostatnie rozdanie” jest pod tabelą.',
-    'By default, the totals appear at the top and the newest deals come first. The last deal summary is below the table.'],
-  settingsSaved: ['Zmiany zapisują się automatycznie.', 'Changes are saved automatically.'],
-  saveError: ['Nie udało się zapisać ustawienia.', 'Could not save this setting.'],
-  difficulty: ['Poziom trudności', 'Difficulty'], easy: ['Łatwy', 'Easy'], medium: ['Średni', 'Medium'], hard: ['Trudny', 'Hard'],
-  activeDifficulty: ['W tej partii: {level}', 'Current match: {level}'],
-  helpDifficulty: ['Łatwy licytuje ostrożnie i gra według prostych reguł. Średni ocenia karty i meldunki. We dwoje ostrożnie sprawdza wyższą deklarację przy mocnych rękach z dwoma meldunkami. Trudny symuluje ręce rywali także przy wyborze zagrań.',
-    'Easy bids conservatively and follows simple rules. Medium weighs cards and marriages. In two-player games it cautiously tests higher contracts with strong two-marriage hands. Hard also simulates opponent hands when choosing cards to play.'],
-  undo: ['Cofnij', 'Undo'], redo: ['Przywróć', 'Redo'],
-  undoRedo: ['Cofnij i Przywróć', 'Undo and Redo'], immediate: ['Działa od razu', 'Applies immediately'],
-  helpUndo: ['Cofnij ostatnią swoją akcję wraz z późniejszymi ruchami komputerów. Przywróć odtwarza cofnięty przebieg. Historia obejmuje do 40 akcji bieżącej partii.',
-    'Undo your last action and any computer moves that followed. Redo restores the moves you undid. History holds up to 40 actions from the current match.'],
-  bomb: ['Bomba', 'Bomb'], useBomb: ['Rzuć bombę', 'Use bomb'],
-  bombFirstFree: ['Pierwsza bezkarna', 'First one free'],
-  bombSinglePaid: ['Jedna karna', 'One with penalty'],
-  bombOff: ['Wyłączona', 'Off'],
-  bombsUsed: ['Użyte bomby', 'Bombs used'],
-  bombThrown: ['Bomba', 'Bomb'],
-  firstBomb: ['Rozdanie się zakończy. Pierwsza bomba w partii jest bezkarna.', 'The deal will end. Your first bomb in a match has no penalty.'],
-  repeatedBomb: ['Rozdanie się zakończy. Każdy przeciwnik poniżej progu punktacji dostanie 60 pkt.', 'The deal will end. Each opponent below the scoring threshold gains 60 points.'],
-  helpBomb: ['Rozgrywający może rzucić bombę po obejrzeniu musiku, przed oddaniem lub odłożeniem pierwszej karty. W ustawieniu „Pierwsza bezkarna” każdy gracz ma jedną bezkarną bombę w partii i może rzucać kolejne, karne. W ustawieniu „Jedna karna” każdy ma tylko jedną bombę i od razu obowiązuje kara. Za karną bombę każdy przeciwnik poniżej progu punktacji dostaje 60 pkt.',
-    'The declarer can use a bomb after looking at the kitty, before passing or discarding the first card. With “First one free”, each player’s first bomb is free and subsequent bombs carry a penalty. With “One with penalty”, each player can only use one bomb in a match and it carries the penalty. A penalized bomb gives 60 points to each opponent below the scoring threshold.'],
-  helpBid: ['Cel to 1000 punktów. Licytacja startuje od 100, a przebija się wielokrotnościami 10. Domyślny limit to 120 plus suma meldunków w ręce. Możesz go wyłączyć w Opcjach. Zwycięzca licytacji bierze musik i ustala deklarację co najmniej równą wylicytowanej kwocie.',
-    'The goal is 1,000 points. Bidding starts at 100 and rises in multiples of 10. By default, the limit is 120 plus the total value of marriages in your hand. You can turn it off in Settings. The highest bidder takes the kitty and declares at least their winning bid.'],
-  limitBidding: ['Limit licytacji według meldunków', 'Limit bids by marriages'],
-  helpLimitBidding: ['Domyślnie możesz licytować do 120 plus suma meldunków w ręce. Dama i król karo dają limit 200. Po musiku limit liczy się z nowej ręki, a wygrana stawka pozostaje minimum deklaracji. Po wyłączeniu opcji możesz licytować do 400 niezależnie od kart.',
-    'By default, you can bid up to 120 plus the total value of marriages in your hand. The diamond queen and king allow a bid of 200. After the kitty, the limit uses your new hand, with the winning bid as the minimum contract. Turn this off to allow bids up to 400 regardless of your cards.'],
-  helpMusik: ['We troje musik ma trzy karty. Rozgrywający bierze je i daje każdemu przeciwnikowi po jednej karcie. We dwoje wybiera jeden z dwóch musików po dwie karty, zaznacza dwie karty z ręki i potwierdza ich odłożenie. W tym wariancie karty poza rękami punktują dla zwycięzcy ostatniej lewy.',
-    'With three players the declarer takes the three-card kitty and gives one card to each opponent. With two players the declarer chooses one of two two-card kitties, selects two cards from their hand, and confirms the discard. The last trick winner collects the points from the cards left out of play.'],
-  helpTrick: ['Dokładaj do koloru. Obowiązek zagrania atu i przebijania zależy od ustawień partii. Zaczynając lewę damą lub królem, możesz zameldować parę tego samego koloru. Meldunek daje punkty i zmienia atut: ♠ 40, ♣ 60, ♦ 80, ♥ 100.',
-    'Follow suit. Whether you must trump or head the trick depends on the match settings. When leading a queen or king, you may declare a marriage if you hold its partner. A marriage sets trump and is worth ♠ 40, ♣ 60, ♦ 80 or ♥ 100.'],
-  mustTrump: ['Obowiązek zagrania atu', 'Must play trump'],
-  helpMustTrump: ['Domyślnie, jeśli nie masz koloru wyjścia, musisz zagrać atu, gdy je masz. Po wyłączeniu możesz w tej sytuacji zagrać dowolną kartę.',
-    'By default, you must trump if you cannot follow suit and hold a trump. Turn this off to play any card when you cannot follow suit.'],
-  mustOvertake: ['Obowiązek przebijania', 'Must head the trick'],
-  helpMustOvertake: ['Domyślnie musisz przebić, jeśli pozwalają na to zasady dokładania. Po wyłączeniu możesz zagrać również niższą kartę w wymaganym kolorze, także niższe atu.',
-    'By default, you must head the trick if the following rules allow it. Turn this off to also play a lower card in the required suit, including a lower trump.'],
-  helpPoints: ['As to 11, dziesiątka 10, król 4, dama 3, walet 2, dziewiątka 0. Udana deklaracja dopisuje jej wartość. Nieudana ją odejmuje. Wyniki obrońców zaokrągla się do dziesiątek.',
-    'Ace scores 11, ten 10, king 4, queen 3, jack 2 and nine 0. The declarer gains the contract value on success and loses it on failure. Defenders round their scores to the nearest ten.'],
-  helpThreshold: ['Od wybranego progu włącznie punkty można dopisać tylko jako rozgrywający po udanej deklaracji. Nieudana deklaracja nadal obniża wynik.',
-    'At or above the chosen threshold, only a successful contract adds to your score. A failed contract still deducts points.'],
-  you: ['Ty', 'You'], north: ['Północ', 'North'], west: ['Zachód', 'West'], east: ['Wschód', 'East'],
-  tricks: ['Lewy', 'Tricks'], round: ['Rozdanie', 'Deal'], dealer: ['Rozdaje', 'Dealer'],
-  trick: ['Lewa', 'Trick'],
-  trickHistory: ['Historia lew', 'Trick history'],
-  emptyTrickHistory: ['Brak zapisanych lew w tej partii.', 'No recorded tricks in this match.'],
-  helpTrickHistory: ['Pokazuje pod punktacją zebrane lewy z bieżącej partii, pogrupowane według rozdań.',
-    'Shows collected tricks from the current match below the scores, grouped by deal.'],
-  bid: ['Prowadzi', 'Leading bid'], winningBid: ['Wygrana licytacja', 'Winning bid'],
-  contract: ['Deklaracja', 'Contract'], trump: ['Atut', 'Trump'],
-  pass: ['Pas', 'Pass'], bidAction: ['Licytuj', 'Bid'], confirm: ['Zatwierdź', 'Confirm'],
-  musik: ['Odkryj musik', 'Reveal kitty'],
-  wonAuction: ['Wygrywasz licytację.', 'You won the auction.'],
-  takeMusik: ['Odkryj musik.', 'Reveal the kitty.'],
-  collectMusik: ['Kliknij stół, aby wziąć musik', 'Tap the table to take the kitty'],
-  continueAfterMusik: ['Kliknij stół, aby kontynuować rozdanie', 'Tap the table to continue the deal'],
-  pickMusik: ['Wybierz jeden z dwóch musików.', 'Choose one of the two kitties.'],
-  receivedCard: ['Karta od {player}', 'Card from {player}'],
-  acknowledgeCard: ['Kliknij stół, aby potwierdzić otrzymanie karty', 'Tap the table to acknowledge the card'],
-  startPlay: ['Kliknij stół, aby rozpocząć pierwszą lewę', 'Tap the table to start the first trick'],
-  confirmedContract: ['{player} gra za {amount} pkt', '{player} plays for {amount} points'],
-  opponentMusik: ['{player} wygrywa licytację i odkrywa musik.', '{player} won the auction and reveals the kitty.'],
-  exchange: ['Wybierz kartę dla gracza', 'Choose a card for'], bury: ['Wybierz kartę do odłożenia.', 'Choose a card to discard.'],
-  chooseDiscards: ['Zaznacz dwie karty do odłożenia.', 'Select two cards to discard.'],
-  buryPair: ['Odłóż 2 karty', 'Discard 2 cards'],
-  declare: ['Ustal deklarację.', 'Set your contract.'], yourBid: ['Twoja kolej w licytacji.', 'Your turn to bid.'],
-  bidOrPass: ['Podbij stawkę albo spasuj.', 'Raise the bid or pass.'], mustPass: ['Spasuj.', 'Pass.'],
-  auctionLog: ['Przebieg licytacji', 'Auction history'],
-  bidderTurn: ['Licytuje {player}', '{player} to bid'],
-  yourTurn: ['Twój ruch', 'Your turn'],
-  nextDealHint: ['Kliknij stół, aby przejść do następnego rozdania', 'Tap the table to start the next deal'],
-  yourPlay: ['Wybierz kartę poniżej stołu.', 'Choose a card below the table.'], thinking: ['Gra', 'Playing'],
-  takeTrick: ['Kliknij stół, aby wziąć lewę', 'Tap the table to collect the trick'],
-  giveTrick: ['Kliknij stół, aby przekazać lewę', 'Tap the table to give the trick to its winner'],
-  trickWinner: ['Lewę bierze', 'Trick goes to'],
-  youWinTrick: ['Bierzesz lewę', 'You win the trick'],
-  endRound: ['Rozdanie zakończone.', 'Deal complete.'], endMatch: ['Wygrywa', 'Winner'], draw: ['Remis', 'Draw'],
-  youWinMatch: ['Wygrywasz partię!', 'You win the match!'],
-  plain: ['Zagraj', 'Play'], meld: ['Melduję', 'Declare marriage'], roundPoints: ['Punkty w rozdaniu', 'Deal points'],
-  lastDeal: ['Ostatnie rozdanie', 'Last deal'], declaredPoints: ['Zadeklarował', 'Declared'],
-  earnedPoints: ['Ugrał', 'Earned'],
-  total: ['Razem', 'Total'], shown: ['Odkryty musik', 'Revealed kitty'], amount: ['Kwota', 'Amount'],
-  decrease: ['Zmniejsz o {step} punktów', 'Decrease by {step} points'], increase: ['Zwiększ o {step} punktów', 'Increase by {step} points'],
-  noTrump: ['Bez atu', 'No trump'], '♠': ['Piki', 'Spades'], '♣': ['Trefle', 'Clubs'],
-  '♦': ['Kara', 'Diamonds'], '♥': ['Kiery', 'Hearts'],
-  'Zmień awatar': ['Zmień awatar', 'Change avatar'], 'Zmień imię gracza': ['Zmień imię gracza', 'Edit player name'],
-  'Zapisz': ['Zapisz', 'Save'], 'Anuluj': ['Anuluj', 'Cancel']
-};
+import { languages, translate } from './locale.js';
+import { applyTheme, rewards, themes } from './themes.js';
+import { bindCollection } from './collection-ui.js';
+import { backupSchema, matchResult, mergeProgress, profileKey, progressCounts } from './profile.js';
+
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 };
 const save = (key, value) => {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 };
-const prefsKey = 'games-chest-tysiac.prefs.v1';
 const gameKey = 'games-chest-tysiac.match.v1';
-const { bombEnabled, ...storedPrefs } = load(prefsKey, {});
+const legacyPrefs = load('games-chest-tysiac.prefs.v1', {});
+const { prefs: storedPrefs = legacyPrefs, progress: storedProgress } = load(profileKey, {});
+const { bombEnabled, ...settings } = storedPrefs;
 const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, limitBidding: true, difficulty: 'medium',
   bombMode: bombEnabled === false ? 'off' : 'first-free', trickHistory: false, newestScores: true,
-  names: ['', '', ''], ...storedPrefs };
-const t = key => copy[key]?.[prefs.language === 'en' ? 1 : 0] ?? key;
+  names: ['', '', ''], ...settings };
+if (!languages.includes(prefs.language)) prefs.language = 'pl';
+if (!themes.includes(prefs.theme)) prefs.theme = 'classic';
+const inheritedThemes = !storedProgress && Object.hasOwn(rewards, prefs.theme) ? [prefs.theme] : [];
+let progress = backupSchema.validProgress(storedProgress) ? storedProgress : { results: {}, unlocked: inheritedThemes };
+const t = key => translate(key, prefs.language);
 const $ = id => document.getElementById(id);
 const make = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -137,16 +40,43 @@ const button = (label, click, className) => {
 };
 const defaultName = player => t((game.players === 2 ? ['you', 'north'] : ['you', 'west', 'east'])[player]);
 const name = player => prefs.names[player] || defaultName(player);
-const { past: savedPast = [], future: savedFuture = [], ...savedGame } = load(gameKey, null) ?? {};
+const newId = () => crypto.randomUUID?.() ??
+  Array.from(crypto.getRandomValues(new Uint32Array(4)), word => word.toString(16).padStart(8, '0')).join('-');
+const { past: savedPast = [], future: savedFuture = [], matchId = newId(),
+  started, matchBombMode, ...savedGame } = load(gameKey, null) ?? {};
+let id = matchId;
+let hasStarted = started ?? Boolean(savedGame.hands && (savedGame.phase !== 'bid' ||
+  savedGame.round > 1 || savedGame.passed?.length || savedGame.bidLog?.length > 1 || savedPast.length || savedFuture.length));
+let bombMode = matchBombMode ?? prefs.bombMode;
 let game = savedGame.hands ? savedGame : startMatch(3, prefs.threshold, Math.random,
   prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, undefined, false, prefs.limitBidding);
 const past = savedPast;
 const future = savedFuture;
 const historyLimit = 40;
+let matchSaveFailed = false;
+let progressSaveFailed = false;
 function saveMatch() {
-  if (!save(gameKey, { ...game, past, future })) save(gameKey, game);
+  const match = { ...game, matchId: id, started: hasStarted, matchBombMode: bombMode };
+  matchSaveFailed = !save(gameKey, { ...match, past, future }) && !save(gameKey, match);
+  return !matchSaveFailed;
 }
-saveMatch();
+
+function saveProfile(settings = prefs, nextProgress = progress) {
+  const saved = load(profileKey, {}).progress;
+  const merged = mergeProgress(backupSchema.validProgress(saved) ? saved : progress, nextProgress);
+  if (!save(profileKey, { prefs: settings, progress: merged })) return false;
+  Object.assign(prefs, settings);
+  progress = merged;
+  return true;
+}
+
+function recordResult(outcome) {
+  if (!outcome || Object.hasOwn(progress.results, id)) return true;
+  progressSaveFailed = !saveProfile(prefs, {
+    results: { ...progress.results, [id]: outcome }, unlocked: progress.unlocked
+  });
+  return !progressSaveFailed;
+}
 let chosen = null;
 const discardSelection = new Set();
 let timer;
@@ -160,9 +90,7 @@ const avatar = createAvatarEditor({
   saveName(player, value) {
     const names = prefs.names.slice();
     names[player] = Array.from(value.trim()).slice(0, 16).join('');
-    if (!save(prefsKey, { ...prefs, names })) return false;
-    prefs.names = names;
-    return true;
+    return saveProfile({ ...prefs, names });
   },
   onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule
 });
@@ -173,7 +101,7 @@ function schedule() {
     const position = game;
     const delay = inAuction() ? 1250 : 550;
     timer = setTimeout(() => {
-      if (game === position) act(computerAction(position, Math.random, prefs.bombMode, position.difficulty), false);
+      if (game === position) act(computerAction(position, Math.random, bombMode, position.difficulty), false);
     }, delay);
   }
 }
@@ -185,13 +113,14 @@ function act(action, human = true) {
     ? [...$('hand').children].find(node => node.dataset.card === action.card)
     : $('opponents').children[player - 1]?.querySelector('.hand-fan'));
   const origin = source && source.getBoundingClientRect();
-  const next = applyAction(game, action, Math.random, prefs.bombMode);
+  const next = applyAction(game, action, Math.random, bombMode);
   if (human) {
     past.push(game);
     if (past.length > historyLimit) past.shift();
     future.length = 0;
   }
   game = next;
+  hasStarted = true;
   if (action.type === 'play' && game.phase === 'trick') {
     // Keep the table inert while the last card arrives, even if a tap lands
     // on the newly exposed table action as the layout changes.
@@ -204,7 +133,7 @@ function act(action, human = true) {
   }
   chosen = null;
   discardSelection.clear();
-  saveMatch();
+  if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
   if (game.phase === 'round' || game.phase === 'finished') $('score').open = true;
   if (action.type === 'next') $('score').open = false;
   // Keep the old positions before render replaces the current trick.
@@ -313,7 +242,10 @@ function seat(player) {
 }
 
 function cardLabel(card) {
-  return (prefs.language === 'pl' ? card.replace(/^J/, 'W').replace(/^Q/, 'D') : card);
+  const ranks = { pl: ['W', 'D', 'K', 'A'], de: ['B', 'D', 'K', 'A'], fr: ['V', 'D', 'R', 'A'],
+    uk: ['В', 'Д', 'К', 'Т'] };
+  const rank = ranks[prefs.language]?.['JQKA'.indexOf(card[0])];
+  return rank ? rank + card.slice(1) : card;
 }
 function cardNode(card, handler) {
   const node = handler ? button(cardLabel(card), handler, 'card') : make('span', cardLabel(card), 'card played');
@@ -333,7 +265,7 @@ function renderActions() {
     newGame.setAttribute('aria-controls', 'new-dialog');
     area.append(newGame);
   }
-  const actions = game.turn === 0 || ['trick', 'round'].includes(game.phase) ? legalActions(game, prefs.bombMode) : [];
+  const actions = game.turn === 0 || ['trick', 'round'].includes(game.phase) ? legalActions(game, bombMode) : [];
   const discardPairs = actions.filter(action => action.type === 'bury-pair');
   const choosingDiscards = discardPairs.length > 0;
   hand.replaceChildren(...cards.map((card, index) => {
@@ -408,7 +340,7 @@ function renderActions() {
   }
   if (actions.some(action => action.type === 'bomb')) {
     area.append(button(t('bomb'), () => {
-      $('bomb-warning').textContent = t(prefs.bombMode === 'single-paid' || game.bombs?.[0] ? 'repeatedBomb' : 'firstBomb');
+      $('bomb-warning').textContent = t(bombMode === 'single-paid' || game.bombs?.[0] ? 'repeatedBomb' : 'firstBomb');
       $('bomb-dialog').returnValue = '';
       $('bomb-dialog').showModal();
     }));
@@ -554,7 +486,8 @@ function renderTrickHistory() {
 function render() {
   const root = document.documentElement;
   root.lang = prefs.language;
-  root.dataset.theme = prefs.contrast ? 'contrast' : prefs.theme;
+  root.dir = prefs.language === 'ar' ? 'rtl' : 'ltr';
+  applyTheme(root, prefs.theme, prefs.contrast);
   document.title = t('title');
   document.body.classList.toggle('large', prefs.large);
   for (const node of document.querySelectorAll('[data-copy]')) node.textContent = t(node.dataset.copy);
@@ -562,7 +495,11 @@ function render() {
   $('contrast').setAttribute('aria-pressed', prefs.contrast);
   $('large').checked = prefs.large;
   $('language').value = prefs.language;
-  $('theme').value = prefs.theme;
+  renderThemeSelect();
+  renderProgress();
+  renderBackup();
+  $('credits-link').href = './credits.html?lang=' + prefs.language;
+  $('save-note').textContent = matchSaveFailed || progressSaveFailed ? t('saveMatchError') : '';
   $('threshold').value = prefs.threshold;
   $('difficulty').value = prefs.difficulty;
   const activeDifficulty = t('activeDifficulty').replace('{level}', t(game.difficulty ?? 'medium'));
@@ -660,15 +597,17 @@ function render() {
 }
 
 function updatePref(key, value) {
-  const saved = save(prefsKey, { ...prefs, [key]: value });
-  if (saved) prefs[key] = value;
+  const saved = saveProfile({ ...prefs, [key]: value });
+  if (saved && key === 'bombMode') {
+    bombMode = value;
+    saveMatch();
+  }
   $('settings-save-error').hidden = saved;
   render();
 }
 $('contrast').onclick = () => updatePref('contrast', !prefs.contrast);
 $('large').onchange = event => updatePref('large', event.target.checked);
 $('language').onchange = event => updatePref('language', event.target.value);
-$('theme').onchange = event => updatePref('theme', event.target.value);
 $('threshold').onchange = event => updatePref('threshold', Number(event.target.value));
 $('difficulty').onchange = event => updatePref('difficulty', event.target.value);
 $('must-trump').onchange = event => updatePref('mustTrump', event.target.checked);
@@ -721,13 +660,20 @@ function openNewGame(choosePlayers) {
   $('new-form').elements.players.value = game.pagat ? 'pagat' : String(game.players);
   $('new-form').querySelector('.player-options').hidden = !choosePlayers;
   $('new-dialog').returnValue = '';
-  $('restart-note').hidden = game.phase === 'finished';
+  $('restart-note').hidden = matchResult(game, hasStarted) !== 'abandoned';
   $('new-dialog').showModal();
 }
 
 function beginMatch(variant) {
   clearTimeout(timer);
+  if (!recordResult(matchResult(game, hasStarted))) {
+    render();
+    return;
+  }
   const pagat = variant === 'pagat';
+  id = newId();
+  hasStarted = false;
+  bombMode = prefs.bombMode;
   game = startMatch(pagat ? 2 : Number(variant), prefs.threshold, Math.random,
     prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, game.dealer, pagat, prefs.limitBidding);
   chosen = null;
@@ -739,7 +685,8 @@ function beginMatch(variant) {
   $('score').open = false;
   render();
 }
-$('new').onclick = () => game.phase === 'finished' ? beginMatch(game.pagat ? 'pagat' : game.players) : openNewGame(false);
+$('new').onclick = () => matchResult(game, hasStarted) === 'abandoned' ? openNewGame(false)
+  : beginMatch(game.pagat ? 'pagat' : game.players);
 $('new-options').onclick = () => openNewGame(true);
 $('new-dialog').addEventListener('close', schedule);
 $('new-form').addEventListener('submit', event => {
@@ -747,7 +694,12 @@ $('new-form').addEventListener('submit', event => {
   const variant = event.currentTarget.elements.players.value;
   $('new-dialog').addEventListener('close', () => beginMatch(variant), { once: true });
 });
+const { renderThemeSelect, renderProgress, renderBackup } = bindCollection({
+  prefs, t, getProgress: () => progress, saveProfile, updateTheme: value => updatePref('theme', value),
+  pause: () => clearTimeout(timer), resume: schedule, render
+});
 $('game-picker').addEventListener('close', schedule);
 $('game-picker-button').addEventListener('click', () => clearTimeout(timer));
 $('score').open = ['round', 'finished'].includes(game.phase);
+if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
 render();

@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.23.0
+
+- Menu „Inne gry” pobiera aktualną listę z katalogu Games Chest, zachowuje ostatnią kopię offline i mieści więcej kolumn w poziomie.
+
 ## 0.22.4
 
 - Zsynchronizowano menu „Inne gry” z katalogiem Games Chest.

@@ -392,3 +392,16 @@ dialog::backdrop { background: #061a16a0; }
 .theme-preview .hand .card { padding: 4px; }
 .theme-preview .mini-back { inline-size: 31px; block-size: 43px; }
 .theme-preview .opponents { margin-block-end: -35px; }
+
+#variant-stats { display: grid; gap: .65em; }
+.variant-stats-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5em .9em;
+  margin: 0;
+  padding: .65em .8em;
+  font-size: .88em;
+}
+.variant-stats-card dt { color: var(--muted); overflow-wrap: anywhere; }
+.variant-stats-card dd { margin: 0; font-weight: 700; }
+#variant-stats-note { color: var(--muted); font-size: .88em; }

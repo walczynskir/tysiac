@@ -1,5 +1,5 @@
 import { featuredThemes, rewardProgress, rewards, standardThemes, themes } from './themes.js';
-import { backupSchema, mergeProgress, progressCounts } from './profile.js';
+import { backupSchema, matchVariants, mergeProgress, progressCounts } from './profile.js?v=0.22.0';
 
 const $ = id => document.getElementById(id);
 const themeKey = theme => theme === 'tropics' ? 'tropic' : theme;
@@ -74,13 +74,58 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
   }
 
   function renderProgress() {
-    const { results, unlocked } = getProgress();
-    const counts = progressCounts(Object.fromEntries(reset.records(Object.entries(results))));
+    const { results, unlocked, variants = {} } = getProgress();
+    const entries = reset.records(Object.entries(results));
+    const counts = progressCounts(Object.fromEntries(entries));
     const rewardName = Object.keys(rewards).find(theme => !unlocked.includes(theme));
     const reward = rewardName && { ...rewardProgress(rewardName, results), name: t(themeKey(rewardName)) };
     GamesChestProgressBar(prefs.language, counts.matches, reward,
       () => Object.entries(counts).filter(([key, count]) => key !== 'abandoned' || count)
         .map(([key, count]) => [t(key), count]), true);
+    if (progressDialog.open) renderVariantStats(entries, variants);
+  }
+
+  function renderVariantStats(entries, variants) {
+    const groups = new Map(Object.keys(matchVariants).map(variant => [variant, []]));
+    const unassigned = [];
+    for (const entry of entries) {
+      const group = groups.get(variants[entry[0]]) ?? unassigned;
+      group.push(entry);
+    }
+
+    const numbers = new Intl.NumberFormat(prefs.language);
+    const cards = [];
+    for (const [variant, outcomes] of groups) {
+      cards.push(createVariantStatsCard(t(matchVariants[variant]), outcomes, numbers, variant === 'three-player'));
+    }
+    if (unassigned.length) {
+      cards.push(createVariantStatsCard(t('unknownVariant'), unassigned, numbers));
+    }
+    $('variant-stats').replaceChildren(...cards);
+    $('variant-stats-note').hidden = !unassigned.length;
+  }
+
+  function createVariantStatsCard(label, entries, numbers, showDraws = false) {
+    const card = document.createElement('section');
+    card.className = 'points-variant variant-stats-card';
+    const heading = document.createElement('h4');
+    heading.textContent = label;
+    const list = document.createElement('dl');
+    const counts = progressCounts(Object.fromEntries(entries));
+    const metrics = ['matches', 'wins', 'losses'];
+    if (showDraws || counts.draws) metrics.push('draws');
+    if (counts.abandoned) metrics.push('abandoned');
+    for (const key of metrics) {
+      const metric = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = t(key);
+      const value = document.createElement('dd');
+      value.textContent = numbers.format(counts[key]);
+      metric.append(term, value);
+      list.append(metric);
+    }
+    card.append(heading, list);
+    return card;
   }
 
   function renderBackup() {
@@ -92,7 +137,10 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     }
   }
 
-  $('my-progress').addEventListener('click', pause);
+  $('my-progress').addEventListener('click', () => {
+    pause();
+    renderProgress();
+  });
   progressDialog.addEventListener('close', resume);
   gallery.addEventListener('close', () => { selector.focus(); resume(); });
   selector.onchange = event => {

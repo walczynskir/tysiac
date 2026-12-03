@@ -6,6 +6,8 @@ const isObject = value => value !== null && typeof value === 'object' && !Array.
 const outcomes = ['win', 'loss', 'draw', 'abandoned'];
 
 export const profileKey = 'games-chest-tysiac.profile.v1';
+export const matchVariants = { 'three-player': 'threePlayers', 'two-player': 'twoPlayers', pagat: 'pagatVariant' };
+
 export const backupSchema = {
   game: 'tysiac',
   languages,
@@ -22,16 +24,29 @@ export const backupSchema = {
     names: value => Array.isArray(value) && value.length === 3 &&
       value.every(name => typeof name === 'string' && Array.from(name).length <= 16)
   },
-  validProgress: value => isObject(value) && Object.keys(value).length === 2 &&
+  validProgress: value => isObject(value) && Object.keys(value).length === (Object.hasOwn(value, 'variants') ? 3 : 2) &&
     isObject(value.results) && Object.entries(value.results).every(([id, outcome]) =>
       /^[a-z0-9][a-z0-9-]{15,63}$/.test(id) && outcomes.includes(outcome)) &&
     Array.isArray(value.unlocked) && value.unlocked.every(theme => Object.hasOwn(rewards, theme)) &&
-    new Set(value.unlocked).size === value.unlocked.length
+    new Set(value.unlocked).size === value.unlocked.length &&
+    (!Object.hasOwn(value, 'variants') || isObject(value.variants) &&
+      Object.entries(value.variants).every(([id, variant]) => Object.hasOwn(value.results, id) &&
+        typeof variant === 'string' && Object.hasOwn(matchVariants, variant)))
 };
 
 export function mergeProgress(current, incoming) {
   const results = { ...incoming.results, ...current.results };
-  return { results, unlocked: earnedThemes(results, [...current.unlocked, ...incoming.unlocked]) };
+  const variants = { ...current.variants };
+  for (const [id, variant] of Object.entries(incoming.variants ?? {})) {
+    if (!Object.hasOwn(variants, id) && results[id] === incoming.results[id]) variants[id] = variant;
+  }
+  const progress = { results, unlocked: earnedThemes(results, [...current.unlocked, ...incoming.unlocked]) };
+  if (Object.keys(variants).length) progress.variants = variants;
+  return progress;
+}
+
+export function matchVariant(game) {
+  return game.pagat ? 'pagat' : game.players === 2 ? 'two-player' : 'three-player';
 }
 
 export function matchResult(game, started) {

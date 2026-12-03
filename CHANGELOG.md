@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.22.0
+
+- „Moje postępy” pokazują wyniki osobno dla gry we troje, klasycznej gry we dwoje i wariantu Pagat. Kopie zapasowe zachowują wariant zapisanej partii.
+
 ## 0.21.1
 
 - Granat zachowuje jednolite tło. Miniatury motywów pokazują cały wachlarz kart, a imiona graczy mają czytelne tło.

@@ -2,10 +2,10 @@ import { applyAction, computerAction, legalActions, marriages, startMatch, suitO
 import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 
-import { languages, translate } from './locale.js';
+import { languages, translate } from './locale.js?v=0.22.0';
 import { applyTheme, rewards, themes } from './themes.js?v=0.21.1';
-import { bindCollection } from './collection-ui.js';
-import { backupSchema, matchResult, mergeProgress, profileKey, progressCounts } from './profile.js';
+import { bindCollection } from './collection-ui.js?v=0.22.0';
+import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=0.22.0';
 
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -71,9 +71,12 @@ function saveProfile(settings = prefs, nextProgress = progress) {
 }
 
 function recordResult(outcome) {
-  if (!outcome || Object.hasOwn(progress.results, id)) return true;
+  const previous = progress.results[id];
+  if (!outcome || previous && (previous !== outcome || progress.variants?.[id])) return true;
   progressSaveFailed = !saveProfile(prefs, {
-    results: { ...progress.results, [id]: outcome }, unlocked: progress.unlocked
+    results: { ...progress.results, [id]: outcome },
+    variants: { ...progress.variants, [id]: matchVariant(game) },
+    unlocked: progress.unlocked
   });
   return !progressSaveFailed;
 }

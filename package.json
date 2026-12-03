@@ -1,1 +1,1 @@
-{"name":"games-chest-tysiac","private":true,"type":"module","version":"0.20.1","scripts":{"test":"node --test"}}
+{"name":"games-chest-tysiac","private":true,"type":"module","version":"0.20.2","scripts":{"test":"node --test"}}

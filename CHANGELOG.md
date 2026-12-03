@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.20.2
+
+- Po zakończeniu partii przycisk pod stołem ma etykietę „Nowa gra”.
+
 ## 0.20.1
 
 - Trudny zachowuje wyższą kartę, gdy musi oddać lewę przeciwnikowi i może zrzucić niższą kartę tego samego koloru bez rozbijania meldunku.

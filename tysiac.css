@@ -131,15 +131,10 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
   #table-hint { font-size: .7rem; }
 }
 .trick-felt {
-  display: grid; place-items: center; position: relative; inline-size: min(100%, 520px);
+  display: grid; place-items: center; inline-size: min(100%, 520px);
   min-block-size: clamp(178px, 43vw, 212px); margin-inline: auto;
-  border: 1px solid var(--gc-theme-panel-line, #aac8b4);
   padding-block: 26px;
-  border-radius: 42% / 49%;
-  background-image: repeating-linear-gradient(45deg, #ffffff08 0 1px, transparent 1px 5px);
-  box-shadow: inset 0 0 0 5px #0003, inset 0 1px 3px #ffffff45;
 }
-.trick-felt::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--gc-theme-panel-line, #aac8b4); border-radius: inherit; opacity: .62; pointer-events: none; }
 #bid-log {
   position: relative; inline-size: min(70%, 17rem); max-block-size: 100px;
   overflow: auto; overscroll-behavior: contain; margin: 0; padding: 0 5px;

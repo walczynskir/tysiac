@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 1.0.0
+
+- Pierwsze wydanie Tysiąca po zakończeniu wersji beta. Zachowuje zgodność z dotychczasowymi zapisami i kopiami.
+
 ## 0.24.0
 
 - W klasycznych partiach można ograniczyć bombę do obowiązkowego 100 lub do 120 punktów. Domyślna opcja dopuszcza ją przy każdej wygranej stawce.

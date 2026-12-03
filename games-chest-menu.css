@@ -84,7 +84,7 @@
   box-shadow: 0 2px 6px #17291d26;
   object-fit: contain;
 }
-#game-picker img[src$="/sudoku-logo.svg"] { padding: 8px; }
+#game-picker a[data-game="sudoku"] > img { padding: 8px; }
 #game-picker > .all-games {
   display: flex;
   align-items: center;
@@ -101,6 +101,36 @@
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+@media (orientation: landscape) and (min-width: 400px) {
+  #game-picker { inline-size: min(38rem, calc(100% - 24px)); }
+  #game-picker ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (min-width: 540px) {
+  #game-picker ul:has(> li:nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  #game-picker { padding-block: 8px; }
+  #game-picker ul { margin-block-start: 4px; gap: 4px 8px; }
+  #game-picker li > .game-picker-link {
+    box-sizing: border-box;
+    gap: 4px;
+    padding-block: 2px 3px;
+  }
+  #game-picker .game-picker-link > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  #game-picker img {
+    inline-size: clamp(32px, 13svh, 52px);
+    block-size: clamp(32px, 13svh, 52px);
+  }
+  #game-picker a[data-game="sudoku"] > img { padding: 5px; }
+  #game-picker > .all-games { margin-block-start: 4px; }
+}
+
 .games-chest-menu img { border-radius: 6px; object-fit: contain; }
 
 html[data-theme] #play-launch.toolbar-picker-icon #game-picker-button,

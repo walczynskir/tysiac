@@ -2,9 +2,9 @@
   {
     "id": "sudoku",
     "url": "https://rsudoku.pl/",
-    "icon": "sudoku-logo.svg",
-    "pl": "Sudoku",
-    "en": "Sudoku"
+    "pl": "Sudoku (krok po kroku)",
+    "en": "Sudoku (step by step)",
+    "icon": "sudoku-logo.svg"
   },
   {
     "id": "domino",
@@ -30,9 +30,17 @@
   {
     "id": "piec-w-rzedzie",
     "url": "https://gomoku.games-chest.com/",
-    "icon": "gomoku-icon.png",
-    "pl": "Gomoku",
-    "en": "Gomoku"
+    "pl": "Pięć w rzędzie",
+    "en": "Five in a Row",
+    "es": "Cinco en raya",
+    "de": "Fünf in einer Reihe",
+    "zh-Hans": "五子棋",
+    "hi": "पाँच एक पंक्ति में",
+    "fr": "Cinq en ligne",
+    "ar": "خمسة على التوالي",
+    "it": "Cinque in fila",
+    "uk": "П’ять у ряд",
+    "icon": "gomoku-icon.png"
   },
   {
     "id": "kierki",

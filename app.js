@@ -98,7 +98,7 @@ const copy = {
   trickWinner: ['Lewę bierze', 'Trick goes to'],
   youWinTrick: ['Bierzesz lewę', 'You win the trick'],
   endRound: ['Rozdanie zakończone.', 'Deal complete.'], endMatch: ['Wygrywa', 'Winner'], draw: ['Remis', 'Draw'],
-  youWinMatch: ['Wygrywasz partię!', 'You win the match!'], nextMatchButton: ['Następna gra', 'Next game'],
+  youWinMatch: ['Wygrywasz partię!', 'You win the match!'],
   plain: ['Zagraj', 'Play'], meld: ['Melduję', 'Declare marriage'], roundPoints: ['Punkty w rozdaniu', 'Deal points'],
   lastDeal: ['Ostatnie rozdanie', 'Last deal'], declaredPoints: ['Zadeklarował', 'Declared'],
   earnedPoints: ['Ugrał', 'Earned'],
@@ -328,10 +328,10 @@ function renderActions() {
   hand.style.setProperty('--gaps', Math.max(1, cards.length - 1));
   area.replaceChildren();
   if (game.phase === 'finished') {
-    const next = button(t('nextMatchButton'), () => openNewGame(true), 'primary gc-theme-action');
-    next.setAttribute('aria-haspopup', 'dialog');
-    next.setAttribute('aria-controls', 'new-dialog');
-    area.append(next);
+    const newGame = button(t('new'), () => openNewGame(true), 'primary gc-theme-action');
+    newGame.setAttribute('aria-haspopup', 'dialog');
+    newGame.setAttribute('aria-controls', 'new-dialog');
+    area.append(newGame);
   }
   const actions = game.turn === 0 || ['trick', 'round'].includes(game.phase) ? legalActions(game, prefs.bombMode) : [];
   const discardPairs = actions.filter(action => action.type === 'bury-pair');

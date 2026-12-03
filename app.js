@@ -143,6 +143,10 @@ function saveMatch() {
 saveMatch();
 let chosen = null;
 let timer;
+const cardFlightDuration = 290;
+const tableAction = $('table-action');
+let revealingTrick = null;
+let tablePress = null;
 const avatar = createAvatarEditor({
   storageKey: 'games-chest-tysiac.avatar.v1', playerName: name, defaultName,
   language: () => prefs.language, translate: t, getName: player => prefs.names[player] ?? '',
@@ -158,9 +162,12 @@ const avatar = createAvatarEditor({
 
 function schedule() {
   clearTimeout(timer);
-  if (game.turn !== 0 && !['musik-revealed', 'received-card', 'contract-confirmed', 'trick', 'round', 'finished'].includes(game.phase) && !document.querySelector('dialog[open]')) {
+  if (game.turn !== 0 && ['bid', 'musik', 'exchange', 'contract', 'play'].includes(game.phase) && !document.querySelector('dialog[open]')) {
+    const position = game;
     const delay = inAuction() ? 1250 : 550;
-    timer = setTimeout(() => act(computerAction(game, Math.random, prefs.bombMode, game.difficulty), false), delay);
+    timer = setTimeout(() => {
+      if (game === position) act(computerAction(position, Math.random, prefs.bombMode, position.difficulty), false);
+    }, delay);
   }
 }
 
@@ -178,6 +185,16 @@ function act(action, human = true) {
     future.length = 0;
   }
   game = next;
+  if (action.type === 'play' && game.phase === 'trick') {
+    // Keep the table inert while the last card arrives, even if a tap lands
+    // on the newly exposed table action as the layout changes.
+    revealingTrick = next;
+    setTimeout(() => {
+      if (revealingTrick !== next) return;
+      revealingTrick = null;
+      if (game === next) tableAction.disabled = false;
+    }, cardFlightDuration);
+  }
   chosen = null;
   saveMatch();
   if (game.phase === 'round' || game.phase === 'finished') $('score').open = true;
@@ -214,7 +231,7 @@ function flyCard(node, start, end, collecting = false) {
   const frames = collecting
     ? [{ transform: 'none' }, { transform: `translate(${x}px,${y}px) scale(.38)`, opacity: .2 }]
     : [{ transform: `translate(${-x}px,${-y}px) scale(.55)` }, { transform: 'none' }];
-  const animation = node.animate(frames, { duration: 290, easing: 'cubic-bezier(.2,.75,.3,1)' });
+  const animation = node.animate(frames, { duration: cardFlightDuration, easing: 'cubic-bezier(.2,.75,.3,1)' });
   if (collecting) animation.finished.then(() => node.remove(), () => node.remove());
 }
 
@@ -601,8 +618,9 @@ function render() {
     }
   } else received.textContent = '';
   const hint = tableHint();
-  $('table-action').hidden = !['musik-revealed', 'received-card', 'contract-confirmed', 'trick', 'round'].includes(game.phase);
-  $('table-action').setAttribute('aria-label', hint);
+  tableAction.hidden = !['musik-revealed', 'received-card', 'contract-confirmed', 'trick', 'round'].includes(game.phase);
+  tableAction.disabled = game === revealingTrick;
+  tableAction.setAttribute('aria-label', hint);
   if ($('table-hint').textContent !== hint) $('table-hint').textContent = hint;
   renderActions();
   renderScores();
@@ -641,11 +659,17 @@ $('bomb-dialog').addEventListener('close', () => {
 });
 $('undo').onclick = () => restore(past, future);
 $('redo').onclick = () => restore(future, past);
-$('table-action').onclick = () => {
+tableAction.onpointerdown = () => {
+  tablePress = tableAction.disabled ? null : game;
+};
+tableAction.onpointercancel = () => { tablePress = null; };
+tableAction.onclick = event => {
+  const freshPress = tablePress === game;
+  tablePress = null;
   if (game.phase === 'musik-revealed') act({ type: 'take-musik' });
   else if (game.phase === 'received-card') act({ type: 'acknowledge-card' });
   else if (game.phase === 'contract-confirmed') act({ type: 'start-play' });
-  else if (game.phase === 'trick') act({ type: 'collect' });
+  else if (game.phase === 'trick' && !tableAction.disabled && (event.detail === 0 || freshPress)) act({ type: 'collect' });
   else if (game.phase === 'round') act({ type: 'next' });
 };
 

@@ -1,11 +1,11 @@
-import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.22.2';
+import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
 import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 
-import { languages, translate } from './locale.js?v=0.22.0';
+import { languages, translate } from './locale.js?v=0.24.0';
 import { applyTheme, rewards, themes } from './themes.js?v=0.21.1';
-import { bindCollection } from './collection-ui.js?v=0.22.0';
-import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=0.22.0';
+import { bindCollection } from './collection-ui.js?v=0.24.0';
+import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=0.24.0';
 
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -18,10 +18,11 @@ const legacyPrefs = load('games-chest-tysiac.prefs.v1', {});
 const { prefs: storedPrefs = legacyPrefs, progress: storedProgress } = load(profileKey, {});
 const { bombEnabled, ...settings } = storedPrefs;
 const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, limitBidding: true, difficulty: 'medium',
-  bombMode: bombEnabled === false ? 'off' : 'first-free', trickHistory: false, newestScores: true,
+  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true,
   names: ['', '', ''], ...settings };
 if (!languages.includes(prefs.language)) prefs.language = 'pl';
 if (!themes.includes(prefs.theme)) prefs.theme = 'classic';
+if (!backupSchema.options.bombBidLimit(prefs.bombBidLimit)) prefs.bombBidLimit = null;
 const inheritedThemes = !storedProgress && Object.hasOwn(rewards, prefs.theme) ? [prefs.theme] : [];
 let progress = backupSchema.validProgress(storedProgress) ? storedProgress : { results: {}, unlocked: inheritedThemes };
 const t = key => translate(key, prefs.language);
@@ -49,7 +50,7 @@ let hasStarted = started ?? Boolean(savedGame.hands && (savedGame.phase !== 'bid
   savedGame.round > 1 || savedGame.passed?.length || savedGame.bidLog?.length > 1 || savedPast.length || savedFuture.length));
 let bombMode = matchBombMode ?? prefs.bombMode;
 let game = savedGame.hands ? savedGame : startMatch(3, prefs.threshold, Math.random,
-  prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, undefined, false, prefs.limitBidding);
+  prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, undefined, false, prefs.limitBidding, prefs.bombBidLimit);
 const past = savedPast;
 const future = savedFuture;
 const historyLimit = 40;
@@ -512,6 +513,7 @@ function render() {
   $('limit-bidding').checked = prefs.limitBidding;
   $('history-enabled').checked = prefs.undoRedo;
   $('bomb-mode').value = prefs.bombMode;
+  $('bomb-bid-limit').value = prefs.bombBidLimit ?? '';
   $('trick-history-enabled').checked = prefs.trickHistory;
   $('newest-scores').checked = prefs.newestScores;
   $('undo').hidden = $('redo').hidden = !prefs.undoRedo;
@@ -618,6 +620,7 @@ $('must-overtake').onchange = event => updatePref('mustOvertake', event.target.c
 $('limit-bidding').onchange = event => updatePref('limitBidding', event.target.checked);
 $('history-enabled').onchange = event => updatePref('undoRedo', event.target.checked);
 $('bomb-mode').onchange = event => updatePref('bombMode', event.target.value);
+$('bomb-bid-limit').onchange = event => updatePref('bombBidLimit', event.target.value === '' ? null : Number(event.target.value));
 $('trick-history-enabled').onchange = event => updatePref('trickHistory', event.target.checked);
 $('newest-scores').onchange = event => updatePref('newestScores', event.target.checked);
 $('bomb-dialog').addEventListener('close', () => {
@@ -678,7 +681,7 @@ function beginMatch(variant) {
   hasStarted = false;
   bombMode = prefs.bombMode;
   game = startMatch(pagat ? 2 : Number(variant), prefs.threshold, Math.random,
-    prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, game.dealer, pagat, prefs.limitBidding);
+    prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, game.dealer, pagat, prefs.limitBidding, prefs.bombBidLimit);
   chosen = null;
   discardSelection.clear();
   past.length = future.length = 0;

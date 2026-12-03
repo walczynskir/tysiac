@@ -208,6 +208,11 @@ test('computer uses a free bomb with a club marriage and little strength outside
   assert.deepEqual(computerAction(game, Math.random, 'first-free'), { type: 'bomb' });
   assert.equal(computerAction(game, Math.random, 'single-paid').type, 'exchange');
   assert.equal(computerAction(game, Math.random, 'off').type, 'exchange');
+  for (const difficulty of ['easy', 'medium', 'hard']) {
+    assert.equal(computerAction({ ...game, bid: 110, bombBidLimit: 100 }, Math.random, 'first-free', difficulty).type, 'exchange');
+    assert.equal(computerAction({ ...game, bid: 130, bombBidLimit: 120 }, Math.random, 'first-free', difficulty).type, 'exchange');
+    assert.deepEqual(computerAction({ ...game, bid: 120, bombBidLimit: 120 }, Math.random, 'first-free', difficulty), { type: 'bomb' });
+  }
 });
 
 test('hard can announce the spade marriage after taking the first trick with the ace', () => {
@@ -490,4 +495,37 @@ test('single paid bomb awards points immediately and is limited per player', () 
   assert.throws(() => applyAction({ ...next, turn: 0, bidder: 0 }, bomb, Math.random, 'single-paid'), RangeError);
   const secondPlayer = applyAction({ ...next, turn: 1, bidder: 1 }, bomb, Math.random, 'single-paid');
   assert.deepEqual(secondPlayer.bombs, [1, 1, 0]);
+});
+
+test('classic bomb limits use the winning bid both before and after taking the kitty', () => {
+  const bomb = { type: 'bomb' };
+  for (const players of [2, 3]) {
+    for (const limit of [null, 100, 120]) {
+      for (const bid of [100, 110, 120, 130]) {
+        let game = startMatch(players, 900, () => .5, true, true, 'medium', 0, false, false, limit);
+        if (bid > 100) game = applyAction(game, { type: 'bid', amount: bid });
+        while (game.phase === 'bid') game = applyAction(game, { type: 'pass' });
+        assert.equal(game.bid, bid);
+        assert.equal(game.turn, game.bidder);
+        assert.ok(!legalActions(game).some(action => action.type === 'bomb'));
+        const revealed = applyAction(game, { type: 'musik', index: 0 });
+        const taken = applyAction(revealed, { type: 'take-musik' });
+        for (const state of [revealed, taken]) {
+          const canBomb = limit === null || bid <= limit;
+          assert.equal(legalActions(state).some(action => action.type === 'bomb'), canBomb);
+          if (canBomb) {
+            const ended = applyAction(state, bomb);
+            assert.equal(ended.history.at(-1).bomb, true);
+            assert.equal(applyAction(ended, { type: 'next' }).bombBidLimit, limit);
+          } else assert.throws(() => applyAction(state, bomb), RangeError);
+        }
+      }
+    }
+  }
+});
+
+test('a saved match with no bomb limit keeps the unlimited rule', () => {
+  const game = { ...startMatch(3), phase: 'exchange', exchanged: 0, turn: 0, bidder: 0, bid: 130 };
+  delete game.bombBidLimit;
+  assert.ok(legalActions(game).some(action => action.type === 'bomb'));
 });

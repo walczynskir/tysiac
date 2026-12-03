@@ -26,12 +26,13 @@ function shuffle(random) {
 }
 
 export function startMatch(players = 3, threshold = 900, random = Math.random,
-  mustTrump = true, mustOvertake = true, difficulty = 'medium', previousDealer, pagat = false, limitBidding = true) {
+  mustTrump = true, mustOvertake = true, difficulty = 'medium', previousDealer, pagat = false, limitBidding = true,
+  bombBidLimit = null) {
   if (![2, 3].includes(players) || ![800, 900].includes(threshold)) throw new RangeError('Invalid variant');
   if (pagat && players !== 2) throw new RangeError('Pagat requires two players');
   const dealer = previousDealer == null ? Math.floor(random() * players) :
     previousDealer < players ? (previousDealer + 1) % players : 0;
-  return deal({ players, pagat, threshold, mustTrump, mustOvertake, difficulty, limitBidding,
+  return deal({ players, pagat, threshold, mustTrump, mustOvertake, difficulty, limitBidding, bombBidLimit,
     scores: Array(players).fill(0), round: 0, history: [] },
     dealer, random);
 }
@@ -72,7 +73,8 @@ export function legalCards(hand, trick, trump, mustTrump = true, mustOvertake = 
 export function legalActions(state, bombMode = 'first-free') {
   const { phase, turn, hands, bid } = state;
   const hand = hands[turn];
-  const canBomb = !state.pagat && (bombMode === 'first-free' || (bombMode === 'single-paid' && !state.bombs?.[turn]));
+  const canBomb = !state.pagat && bid <= (state.bombBidLimit ?? Infinity) &&
+    (bombMode === 'first-free' || (bombMode === 'single-paid' && !state.bombs?.[turn]));
   const step = state.pagat ? 5 : 10;
   switch (phase) {
     case 'bid': return [{ type: 'pass' }, ...bidOptions('bid', bid + step, bidCeiling(hand, state.limitBidding), step)];

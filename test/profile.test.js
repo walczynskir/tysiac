@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { backupSchema, matchResult, matchVariant, mergeProgress, progressCounts } from '../dist/profile.js';
+import { backupSchema, matchResult, matchVariant, mergeProgress, parseBackup, progressCounts } from '../dist/profile.js';
 import { rewardProgress } from '../dist/themes.js';
+import '../dist/shared-preferences.js';
+import '../dist/shared-progress-backup.js';
 
 const win = '11111111-2222-3333-4444-555555555555';
 const loss = '11111111-2222-3333-4444-555555555556';
@@ -49,4 +51,27 @@ test('variant metadata enriches old results without changing local outcomes or d
   assert.deepEqual(mergeProgress(merged, legacy), merged);
   assert.equal(backupSchema.validProgress({ ...legacy, variants: { [win]: 'other' } }), false);
   assert.equal(backupSchema.validProgress({ ...legacy, variants: { [abandoned]: 'pagat' } }), false);
+});
+
+test('backups without a bomb limit restore the default and new backups preserve the selected limit', () => {
+  const backup = globalThis.GamesChestBackup;
+  const exported = {
+    format: backup.format, version: backup.version, game: 'tysiac',
+    configuration: {
+      preferences: { language: 'pl', theme: 'classic', large: false, contrast: false },
+      options: {
+        threshold: 900, undoRedo: true, mustTrump: true, mustOvertake: true, limitBidding: true,
+        difficulty: 'hard', bombMode: 'single-paid', trickHistory: true, newestScores: true, names: ['', '', '']
+      }
+    },
+    progress: { results: { [win]: 'win' }, unlocked: [] }
+  };
+  const restored = parseBackup(JSON.stringify(exported), backup);
+  assert.equal(restored.preferences.bombBidLimit, null);
+  assert.equal(restored.preferences.bombMode, 'single-paid');
+  assert.deepEqual(restored.progress, exported.progress);
+  const newBackup = backup.stringify({ ...restored.preferences, bombBidLimit: 120 }, restored.progress, backupSchema);
+  assert.equal(parseBackup(newBackup, backup).preferences.bombBidLimit, 120);
+  exported.configuration.options.bombBidLimit = 110;
+  assert.throws(() => parseBackup(JSON.stringify(exported), backup), { code: 'invalid' });
 });

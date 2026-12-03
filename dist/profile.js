@@ -19,6 +19,7 @@ export const backupSchema = {
     limitBidding: isBoolean,
     difficulty: value => ['easy', 'medium', 'hard'].includes(value),
     bombMode: value => ['off', 'first-free', 'single-paid'].includes(value),
+    bombBidLimit: value => [null, 100, 120].includes(value),
     trickHistory: isBoolean,
     newestScores: isBoolean,
     names: value => Array.isArray(value) && value.length === 3 &&
@@ -33,6 +34,19 @@ export const backupSchema = {
       Object.entries(value.variants).every(([id, variant]) => Object.hasOwn(value.results, id) &&
         typeof variant === 'string' && Object.hasOwn(matchVariants, variant)))
 };
+
+const previousOptions = { ...backupSchema.options };
+delete previousOptions.bombBidLimit;
+
+export function parseBackup(text, backup) {
+  try {
+    return backup.parse(text, backupSchema);
+  } catch (error) {
+    if (error.code !== 'invalid') throw error;
+    const restored = backup.parse(text, { ...backupSchema, options: previousOptions });
+    return { ...restored, preferences: { ...restored.preferences, bombBidLimit: null } };
+  }
+}
 
 export function mergeProgress(current, incoming) {
   const results = { ...incoming.results, ...current.results };

@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.24.0
+
+- W klasycznych partiach można ograniczyć bombę do obowiązkowego 100 lub do 120 punktów. Domyślna opcja dopuszcza ją przy każdej wygranej stawce.
+
 ## 0.23.2
 
 - Dołączono liczenie wizyt w Umami Games Chest pod tagiem `tysiac`.

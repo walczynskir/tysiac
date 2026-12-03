@@ -7,6 +7,7 @@ Wydanie 0.20.2. Stół dla dwóch lub trzech osób oznacza grę z jednym lub dwo
 - Licytacja od 100, podbicia o wielokrotność 10. Domyślny limit to 120 plus suma meldunków w ręce. Po wyłączeniu limitu według meldunków w Opcjach można licytować do 400 od kolejnej partii. Deklaracja po wymianie kart wynosi co najmniej wylicytowaną kwotę. Na Trudnym komputer podbija do 120, jeśli rywal może wygrać partię z bieżącą stawką.
 - Obowiązują dołożenie do koloru i przebicie, jeśli to możliwe. Bez koloru domyślnie zagrywa się atut, jeśli jest w ręce. Opcję obowiązku atu można wyłączyć od nowej partii. Na wyjściu damą lub królem z pary danego koloru można zameldować i zmienić atut.
 - W Opcjach próg 800 lub 900, domyślnie 900. Obowiązuje od nowej partii, także dla komputerów.
+- Przy włączonych bombach zwycięzca licytacji może zrezygnować po obejrzeniu musika i przed oddaniem lub odłożeniem pierwszej karty. Od kolejnej partii można dopuścić bombę tylko przy obowiązkowym 100, do 120 włącznie albo przy każdej wygranej stawce. Domyślnie kwota jest dowolna. Tryb Pagat rozgrywa się bez bomb.
 - Dostępne są trzy poziomy komputerów oraz polski i angielski interfejs. Ponowne rozdanie za cztery dziewiątki pozostaje do rozważenia po testach.
 
 Wzorzec reguł: [Kurnik](https://www.kurnik.pl/tysiac/zasady.phtml). Opis pomocy napisano dla tej wersji gry.

@@ -209,6 +209,43 @@ test('a lone queen does not inflate the computer’s bid or legal bidding limit'
   assert.equal(legalActions({ ...game, bid: 120 }).length, 1);
 });
 
+test('bidding limit follows the hand, with an optional 400 point ceiling', () => {
+  for (const [players, pagat, step] of [[2, false, 10], [3, false, 10], [2, true, 5]]) {
+    const game = { ...startMatch(players, 900, () => .5, true, true, 'medium', undefined, pagat),
+      phase: 'bid', turn: 0, bidder: 1, bid: 110 };
+    game.hands[0] = ['K♦', 'Q♦'];
+    assert.deepEqual(legalActions(game).at(-1), { type: 'bid', amount: 200 });
+    assert.throws(() => applyAction(game, { type: 'bid', amount: 200 + step }), /Illegal action/);
+    game.hands[0].push('K♠', 'Q♠');
+    assert.equal(legalActions(game).at(-1).amount, 240);
+    game.hands[0] = ['Q♦'];
+    assert.equal(legalActions(game).at(-1).amount, 120);
+    const open = { ...game, limitBidding: false };
+    assert.equal(legalActions(open)[1].amount, 110 + step);
+    assert.equal(legalActions(open).at(-1).amount, 400);
+    assert.equal(applyAction(open, { type: 'bid', amount: 400 }).bid, 400);
+    assert.throws(() => applyAction(open, { type: 'bid', amount: 400 + step }), /Illegal action/);
+    assert.equal(legalActions({ ...open, phase: 'contract' }).at(-1).amount, 400);
+    assert.deepEqual(legalActions({ ...game, phase: 'contract', bid: 200 }), [{ type: 'contract', amount: 200 }]);
+  }
+  const legacy = startMatch(2);
+  delete legacy.limitBidding;
+  assert.equal(legalActions({ ...legacy, phase: 'bid', turn: 0, hands: [['Q♦'], []], bid: 110 }).at(-1).amount, 120);
+  const unlimited = startMatch(2, 900, () => .5, true, true, 'medium', undefined, false, false);
+  assert.equal(applyAction({ ...unlimited, phase: 'round' }, { type: 'next' }).limitBidding, false);
+});
+
+test('hard contests a match-winning bid at 120 even with a weak hand', () => {
+  const game = { ...startMatch(2), phase: 'bid', turn: 1, bidder: 0, bid: 110,
+    hands: [[], ['9♠', '10♠', 'K♠', '9♣', 'K♣', '9♦', 'J♦', 'K♦', '9♥', 'J♥']], scores: [890, 750] };
+  assert.deepEqual(computerAction(game, Math.random, 'off', 'hard'), { type: 'bid', amount: 120 });
+  assert.deepEqual(computerAction(game), { type: 'pass' });
+  assert.deepEqual(computerAction({ ...game, scores: [880, 750] }, Math.random, 'off', 'hard'), { type: 'pass' });
+  assert.deepEqual(computerAction({ ...game, bid: 120, limitBidding: false }, Math.random, 'off', 'hard'), { type: 'pass' });
+  assert.deepEqual(computerAction({ ...game, bid: 110, pagat: true }, Math.random, 'off', 'hard'),
+    { type: 'bid', amount: 115 });
+});
+
 for (const players of [2, 3]) {
   test(`${players} players complete a full deal and rotate the dealer`, () => {
     let game = startMatch(players, 900, () => .42);

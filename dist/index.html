@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="shared-victory.css">
 <script defer src="shared-victory.js"></script>
 <script defer src="games-chest-menu.js" data-game="tysiac"></script>
-<script type="module" src="app.js?v=0.18.8"></script>
+<script type="module" src="app.js?v=0.19.0"></script>
 </head>
 <body>
 <header class="masthead gc-theme-header">
@@ -155,6 +155,13 @@
           </div>
           <p id="must-overtake-note" class="setting-description" data-copy="helpMustOvertake" hidden></p>
           </div>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="limit-bidding"><input type="checkbox" id="limit-bidding" checked><span class="setting-caption"><span data-copy="limitBidding"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
+            <button type="button" class="setting-info" aria-controls="limit-bidding-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="limit-bidding-note" class="setting-description" data-copy="helpLimitBidding" hidden></p>
+          </div>
         </fieldset>
         <fieldset class="settings-section">
           <legend data-copy="display"></legend>
@@ -204,7 +211,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.18.8</span>
+    <span id="footer-version" translate="no">v0.19.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

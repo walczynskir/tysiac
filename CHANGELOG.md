@@ -1,5 +1,10 @@
 # Zmiany w Tysiącu
 
+## 0.19.0
+
+- Dodano domyślnie włączoną opcję limitu 120 plus meldunki, stosowaną od nowej partii.
+- Trudny przebija stawkę, która może dać rywalowi zwycięstwo w partii, do 120 nawet przy słabszej ręce.
+
 ## 0.18.8
 
 - Po wyłożeniu ostatniej karty lewa czeka na osobne kliknięcie stołu. Stuknięcie podczas animacji nie zbiera lewy.

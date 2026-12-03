@@ -1,10 +1,10 @@
 # Tysiąc
 
-Wydanie 0.18.8. Stół dla dwóch lub trzech osób oznacza grę z jednym lub dwoma komputerami. Pierwszy rozdający jest losowy. Po każdym rozdaniu kolejka przechodzi na następne miejsce, także przy rozpoczęciu następnej partii.
+Wydanie 0.19.0. Stół dla dwóch lub trzech osób oznacza grę z jednym lub dwoma komputerami. Pierwszy rozdający jest losowy. Po każdym rozdaniu kolejka przechodzi na następne miejsce, także przy rozpoczęciu następnej partii.
 
 - We troje po 7 kart i jeden trzykartowy musik. Rozgrywający bierze musik i oddaje po jednej karcie każdemu obrońcy.
 - We dwoje po 10 kart i dwa dwukartowe musiki. Rozgrywający wybiera jeden i odkłada dwie karty. Punkty z obu stosów poza rękami zabiera zwycięzca ostatniej lewy.
-- Licytacja od 100, podbicia o wielokrotność 10. Na etapie licytacji limit to 120 plus wartość meldunków w ręce. Deklaracja po wymianie kart wynosi co najmniej wylicytowaną kwotę.
+- Licytacja od 100, podbicia o wielokrotność 10. Domyślny limit to 120 plus suma meldunków w ręce. Po wyłączeniu limitu według meldunków w Opcjach można licytować do 400 od kolejnej partii. Deklaracja po wymianie kart wynosi co najmniej wylicytowaną kwotę. Na Trudnym komputer podbija do 120, jeśli rywal może wygrać partię z bieżącą stawką.
 - Obowiązują dołożenie do koloru i przebicie, jeśli to możliwe. Bez koloru domyślnie zagrywa się atut, jeśli jest w ręce. Opcję obowiązku atu można wyłączyć od nowej partii. Na wyjściu damą lub królem z pary danego koloru można zameldować i zmienić atut.
 - W Opcjach próg 800 lub 900, domyślnie 900. Obowiązuje od nowej partii, także dla komputerów.
 - Dostępne są trzy poziomy komputerów oraz polski i angielski interfejs. Ponowne rozdanie za cztery dziewiątki pozostaje do rozważenia po testach.

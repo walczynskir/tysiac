@@ -323,6 +323,20 @@ function mediumContract(state, actions, fallback, random) {
   return raises.length ? sampleAction(state, raises, random, { fallback, margin: 15 }) : fallback;
 }
 
+function forcedLossDiscards(state, actions) {
+  if (state.trick.length !== state.players - 1) return actions;
+  const winner = winningPlay(state.trick, state.trump).player;
+  if (state.turn !== state.bidder && winner !== state.bidder) return actions;
+  if (actions.some(({ card }) => winningPlay([...state.trick, { card, player: state.turn }], state.trump).player === state.turn)) {
+    return actions;
+  }
+  // On an opponent's certain trick, keep the higher card in a suit if we can
+  // give a lower one without breaking a marriage or losing a chance to void it.
+  const hand = state.hands[state.turn];
+  return actions.filter(({ card }) => !actions.some(({ card: other }) =>
+    suitOf(other) === suitOf(card) && strength(other) < strength(card) && !canMeld(hand, other)));
+}
+
 export function computerAction(state, random = Math.random, bombMode = 'off', difficulty = 'medium') {
   const actions = legalActions(state, bombMode);
   const hand = state.hands[state.turn];
@@ -397,7 +411,8 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
     }
   }
   if (difficulty === 'hard' && actions.length > 1 && ['play', 'contract'].includes(state.phase)) {
-    return sampleAction(state, actions, random);
+    const candidates = state.phase === 'play' ? forcedLossDiscards(state, actions) : actions;
+    return candidates.length === 1 ? candidates[0] : sampleAction(state, candidates, random);
   }
   if (state.phase === 'bid' || state.phase === 'contract') {
     const estimate = estimateContract(hand, state.players);

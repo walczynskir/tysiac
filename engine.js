@@ -299,6 +299,18 @@ function openingMeldPlan(state) {
   return best;
 }
 
+function mediumContract(state, actions, fallback, random) {
+  if (state.players !== 2 || state.scores[state.turn] + fallback.amount >= 1000) return fallback;
+  const hand = state.hands[state.turn];
+  const pairs = suits.filter(suit => canMeld(hand, 'K' + suit));
+  // A second marriage is promising when the first can be backed by a long
+  // trump suit. Check the raise against possible defenses before committing.
+  if (pairs.length < 2 || !pairs.some(suit => hand.filter(card => suitOf(card) === suit).length >= 4 &&
+    (hand.includes('A' + suit) || hand.includes('10' + suit)))) return fallback;
+  const raises = actions.filter(action => action.amount > fallback.amount);
+  return raises.length ? sampleAction(state, raises, random, { fallback, margin: 15 }) : fallback;
+}
+
 export function computerAction(state, random = Math.random, bombMode = 'off', difficulty = 'medium') {
   const actions = legalActions(state, bombMode);
   const hand = state.hands[state.turn];
@@ -329,7 +341,7 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
           const candidates = actions.slice(safe.length - 1);
           if (candidates.length > 1) return sampleAction(state, candidates, random);
         }
-        return guaranteed;
+        return difficulty === 'medium' ? mediumContract(state, actions, guaranteed, random) : guaranteed;
       }
     } else if (state.phase === 'play' && !state.trick.length && state.roundPoints[state.turn] < state.contract) {
       const played = state.tricks.flatMap(trick => trick.cards);
@@ -392,7 +404,7 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
       hand.filter(card => rankOf(card) === 'A').length >= 2) {
       // With no trump yet, two aces led in succession secure at least 22.
       const target = Math.min(120, needed);
-      return actions.find(action => action.amount >= target);
+      return mediumContract(state, actions, actions.find(action => action.amount >= target), random);
     }
     // A marriage can be announced on the opening lead. Its own ace
     // provides a second route to the extra ten even if that lead loses.
@@ -400,7 +412,8 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
       marriages[suit] >= minimum.amount &&
       canMeld(hand, 'K' + suit) && hand.includes('A' + suit) &&
       hand.some(card => suitOf(card) !== suit && ['A', '10'].includes(rankOf(card))));
-    return safe.find(action => action.amount >= needed) ?? safe[1] ?? (supportedRaise ? actions[1] : minimum);
+    const fallback = safe.find(action => action.amount >= needed) ?? safe[1] ?? (supportedRaise ? actions[1] : minimum);
+    return mediumContract(state, actions, fallback, random);
   }
   if (state.phase === 'musik') return actions[Math.floor(random() * actions.length)];
   if (state.phase === 'exchange') {
@@ -470,7 +483,7 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
   return actions[0];
 }
 
-function sampleAction(state, actions, random) {
+function sampleAction(state, actions, random, { fallback, margin } = {}) {
   const { turn, bidder, phase } = state;
   const knownBuried = turn === bidder ? state.buried : [];
   const known = new Set([
@@ -479,6 +492,7 @@ function sampleAction(state, actions, random) {
   ]);
   const missing = deck.filter(card => !known.has(card));
   const totals = actions.map(() => 0);
+  const risky = new Set();
   // Sample deals using only visible cards and the size of each hidden pile.
   for (let sample = 0; sample < 12; sample++) {
     const unknown = shuffle(random).filter(card => !known.has(card));
@@ -486,13 +500,18 @@ function sampleAction(state, actions, random) {
     const buried = turn === bidder ? knownBuried : unknown.splice(0, state.buried.length);
     const musiks = state.musiks.map(pile => unknown.splice(0, pile.length));
     if (unknown.length || hands.reduce((total, hand) => total + hand.length, 0) !==
-      state.hands.reduce((total, hand) => total + hand.length, 0)) return computerAction(state, random);
+      state.hands.reduce((total, hand) => total + hand.length, 0)) return fallback ?? computerAction(state, random);
     const deal = { ...state, hands, buried, musiks, history: [] };
     if (!missing.length && sample > 0) break;
     actions.forEach((action, index) => {
+      if (risky.has(action)) return;
       let simulated = applyAction(deal, action);
       while (['contract-confirmed', 'play', 'trick'].includes(simulated.phase)) {
         simulated = applyAction(simulated, computerAction(simulated, random));
+      }
+      if (margin != null) {
+        if (simulated.roundPoints[turn] < action.amount + margin) risky.add(action);
+        return;
       }
       const { changes } = simulated.history[0];
       totals[index] += changes[turn] - (turn === bidder
@@ -500,6 +519,11 @@ function sampleAction(state, actions, random) {
         : changes[bidder]);
       if (phase === 'play') totals[index] += simulated.roundPoints[turn] / 1000;
     });
+    if (risky.size === actions.length) return fallback;
+  }
+  if (margin != null) {
+    const safe = actions.filter(action => !risky.has(action));
+    return safe.find(action => action.amount + state.scores[turn] >= 1000) ?? safe.at(-1) ?? fallback;
   }
   return actions[totals.indexOf(Math.max(...totals))];
 }

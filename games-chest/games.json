@@ -2,28 +2,16 @@
   {
     "id": "sudoku",
     "url": "https://rsudoku.pl/",
-    "pl": "Sudoku (krok po kroku)",
-    "en": "Sudoku (step by step)",
     "icon": "sudoku-logo.svg",
-    "de": "Sudoku (Schritt für Schritt)",
-    "es": "Sudoku (paso a paso)",
-    "fr": "Sudoku (pas à pas)",
-    "it": "Sudoku (passo dopo passo)",
-    "uk": "Судоку (крок за кроком)",
-    "ar": "سودوكو (خطوة بخطوة)",
-    "hi": "सुडोकू (कदम दर कदम)",
-    "zh-Hans": "数独（循序渐进）"
+    "pl": "Sudoku",
+    "en": "Sudoku"
   },
   {
     "id": "domino",
     "url": "https://domino.games-chest.com/",
     "pl": "Domino",
     "en": "Domino",
-    "icon": "domino-icon.png",
-    "uk": "Доміно",
-    "ar": "دومينو",
-    "hi": "डोमिनो",
-    "zh-Hans": "多米诺骨牌"
+    "icon": "domino-icon.png"
   },
   {
     "id": "eight-aces",
@@ -42,17 +30,9 @@
   {
     "id": "piec-w-rzedzie",
     "url": "https://gomoku.games-chest.com/",
-    "pl": "Pięć w rzędzie",
-    "en": "Five in a Row",
     "icon": "gomoku-icon.png",
-    "es": "Cinco en raya",
-    "de": "Fünf in einer Reihe",
-    "zh-Hans": "五子棋",
-    "hi": "पाँच एक पंक्ति में",
-    "fr": "Cinq en ligne",
-    "ar": "خمسة على التوالي",
-    "it": "Cinque in fila",
-    "uk": "П’ять у ряд"
+    "pl": "Gomoku",
+    "en": "Gomoku"
   },
   {
     "id": "kierki",
@@ -83,5 +63,20 @@
     "hi": "पान — पोलिश ताश का खेल",
     "zh-Hans": "潘 — 波兰纸牌游戏",
     "icon": "pan-icon.png"
+  },
+  {
+    "id": "tysiac",
+    "url": "https://thousand.games-chest.com/",
+    "pl": "Tysiąc",
+    "en": "Thousand",
+    "es": "Mil",
+    "de": "Tausend",
+    "fr": "Mille",
+    "it": "Mille",
+    "uk": "Тисяча",
+    "ar": "الألف",
+    "hi": "हज़ार",
+    "zh-Hans": "一千分",
+    "icon": "tysiac-icon.svg"
   }
 ]

@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.23.2
+
+- Dołączono liczenie wizyt w Umami Games Chest pod tagiem `tysiac`.
+
 ## 0.23.1
 
 - Zmniejszono odstępy w menu „Inne gry” na bardzo niskim ekranie poziomym.

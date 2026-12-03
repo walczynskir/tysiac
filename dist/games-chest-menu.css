@@ -84,7 +84,7 @@
   box-shadow: 0 2px 6px #17291d26;
   object-fit: contain;
 }
-#game-picker img[src$=".svg"] { padding: 8px; }
+#game-picker img[src$="/sudoku-logo.svg"] { padding: 8px; }
 #game-picker > .all-games {
   display: flex;
   align-items: center;
@@ -103,14 +103,20 @@
 }
 .games-chest-menu img { border-radius: 6px; object-fit: contain; }
 
+html[data-theme] #play-launch.toolbar-picker-icon #game-picker-button,
+body .solitaire .game-toolbar.toolbar-picker-icon #game-picker-button,
 body:is(.table-only, :not(.table-only)) .game-toolbar.toolbar-picker-icon #game-picker-button {
   width: 44px;
   height: 44px;
   padding: 0;
 }
+html[data-theme] #play-launch.toolbar-picker-icon #game-picker-button .toolbar-label,
+body .solitaire .game-toolbar.toolbar-picker-icon #game-picker-button .toolbar-label,
 body:is(.table-only, :not(.table-only)) .game-toolbar.toolbar-picker-icon #game-picker-button .toolbar-label {
   display: none;
 }
+html[data-theme] #play-launch.toolbar-overflow,
+body .solitaire .game-toolbar.toolbar-overflow,
 body:is(.table-only, :not(.table-only)) .game-toolbar.toolbar-overflow {
   overflow-x: auto;
 }

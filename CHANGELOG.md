@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.22.4
+
+- Zsynchronizowano menu „Inne gry” z katalogiem Games Chest.
+
 ## 0.22.3
 
 - Owalny stół i podglądy motywów korzystają z faktury sukna i podwójnej krawędzi jak w Panie.

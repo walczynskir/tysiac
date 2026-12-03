@@ -1,5 +1,11 @@
 # Zmiany w Tysiącu
 
+## 0.21.0
+
+- Pełny interfejs, instrukcja i ustawienia w dziesięciu językach Games Chest, w tym RTL w języku arabskim.
+- Galeria szesnastu motywów z podglądem stołu i sześcioma nagrodami za ukończone lub wygrane partie.
+- Moje postępy z trwałymi statystykami i eksport oraz import konfiguracji, wyników i odblokowanych motywów.
+
 ## 0.20.2
 
 - Po zakończeniu partii przycisk pod stołem ma etykietę „Nowa gra”.

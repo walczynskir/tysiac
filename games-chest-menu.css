@@ -130,6 +130,15 @@
   #game-picker a[data-game="sudoku"] > img { padding: 5px; }
   #game-picker > .all-games { margin-block-start: 4px; }
 }
+@media (orientation: landscape) and (max-height: 270px) {
+  #game-picker {
+    max-block-size: calc(100% - 12px);
+    padding-block: 6px;
+  }
+  #game-picker ul { margin-block-start: 2px; row-gap: 2px; }
+  #game-picker li > .game-picker-link { gap: 3px; padding-block: 0; }
+  #game-picker > .all-games { margin-block-start: 2px; }
+}
 
 .games-chest-menu img { border-radius: 6px; object-fit: contain; }
 

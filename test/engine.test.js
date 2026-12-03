@@ -217,6 +217,36 @@ test('declarer preserves three boss trumps to ruff when their card points cannot
   assert.deepEqual(computerAction(game), { type: 'play', card: '9♦', meld: false });
 });
 
+test('hard saves the ace when a lower heart can be discarded into the opponent’s trump trick', () => {
+  const game = { ...startMatch(2), phase: 'play', turn: 1, bidder: 0, trump: '♣', contract: 140,
+    hands: [['9♠', 'Q♠', 'K♠', '10♠', 'K♥', '10♥'], ['J♠', 'A♠', '9♦', '9♥', 'J♥', 'Q♥', 'A♥']],
+    tricks: [
+      { winner: 1, cards: [{ player: 0, card: 'Q♣', meld: true }, { player: 1, card: 'A♣' }] },
+      { winner: 0, cards: [{ player: 1, card: 'A♦' }, { player: 0, card: 'J♣' }] },
+      { winner: 0, cards: [{ player: 0, card: '10♣' }, { player: 1, card: '9♣' }] }
+    ],
+    trick: [{ player: 0, card: 'K♣' }], buried: ['J♦', 'Q♦'], musiks: [['K♦', '10♦']],
+    roundPoints: [83, 14], tricksWon: [2, 1], scores: [500, 500] };
+  let seed = 2;
+  const random = () => {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  assert.ok(legalActions(game).some(action => action.card === 'A♥'));
+  const discard = computerAction(game, random, 'off', 'hard');
+  assert.deepEqual(discard, { type: 'play', card: '9♥', meld: false });
+  let next = applyAction(applyAction(game, discard), { type: 'collect' });
+  next = applyAction(next, { type: 'play', card: '10♥', meld: false });
+  assert.deepEqual(legalActions(next).map(action => action.card), ['A♥']);
+});
+
+test('hard can still feed a teammate who has already won the trick', () => {
+  const game = { ...startMatch(3), phase: 'play', turn: 2, bidder: 0, trump: '♣', contract: 140,
+    hands: [[], [], ['9♥', 'A♥']],
+    trick: [{ player: 0, card: 'K♠' }, { player: 1, card: 'A♠' }] };
+  assert.equal(computerAction(game, Math.random, 'off', 'hard').card, 'A♥');
+});
+
 test('optional overtaking permits lower cards while preserving suit and trump obligations', () => {
   const trick = [{ player: 1, card: 'K♣' }, { player: 2, card: 'J♥' }];
   assert.deepEqual(legalCards(['9♣', 'A♣', 'A♥'], trick, null, true, false), ['9♣', 'A♣']);

@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.20.1
+
+- Trudny zachowuje wyższą kartę, gdy musi oddać lewę przeciwnikowi i może zrzucić niższą kartę tego samego koloru bez rozbijania meldunku.
+
 ## 0.20.0
 
 - W klasycznej grze dwuosobowej można zaznaczyć obie karty do odłożenia i potwierdzić je razem. Cofnięcie przywraca obie karty.

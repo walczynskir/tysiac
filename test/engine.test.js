@@ -93,11 +93,11 @@ test('medium counts a second marriage after cashing the spades and side aces', (
   const opponent = ['A♥', '10♥', 'K♥', 'J♥', '10♣', 'K♣', 'J♣', '9♠', '9♦', '10♦'];
   const missing = deck.filter(card => !hand.includes(card) && !opponent.includes(card));
   let game = { ...startMatch(2), phase: 'contract', turn: 1, bidder: 1, bid: 110,
-    hands: [opponent, hand], buried: missing.slice(0, 2), musiks: [missing.slice(2)] };
+    hands: [opponent, hand], buried: missing.slice(0, 2), musiks: [missing.slice(2)], scores: [0, 830] };
   const declaration = computerAction(game);
   assert.deepEqual(declaration, { type: 'contract', amount: 170 });
   game = applyAction(applyAction(game, declaration), { type: 'start-play' });
-  while (game.phase !== 'round') {
+  while (game.phase !== 'finished' && game.phase !== 'round') {
     const options = legalActions(game);
     const action = game.turn === 1 ? computerAction(game) :
       options.find(option => option.card !== '10♦') ?? options[0];
@@ -121,6 +121,27 @@ test('hard can declare 140 with a diamond marriage and three aces after the kitt
     return seed / 0x100000000;
   };
   assert.deepEqual(computerAction(game, random, 'off', 'hard'), { type: 'contract', amount: 140 });
+});
+
+test('medium raises a promising two-marriage contract after conservative simulations', () => {
+  const hand = ['10♠', 'K♠', 'Q♠', 'K♣', 'Q♦', 'A♦', 'J♥', 'Q♥', 'K♥', '10♥'];
+  const opponent = ['9♠', 'J♠', 'A♠', 'Q♣', '10♣', 'A♣', '9♦', '10♦', '9♥', 'A♥'];
+  const missing = deck.filter(card => !hand.includes(card) && !opponent.includes(card));
+  let game = { ...startMatch(2), phase: 'contract', turn: 1, bidder: 1, bid: 100,
+    hands: [opponent, hand], buried: missing.slice(0, 2), musiks: [missing.slice(2)], scores: [560, 600] };
+  let seed = 1;
+  const random = () => {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  const declaration = computerAction(game, random);
+  assert.deepEqual(declaration, { type: 'contract', amount: 170 });
+  game = applyAction(applyAction(game, declaration), { type: 'start-play' });
+  for (let step = 0; step < 30 && game.phase !== 'round'; step++) {
+    game = applyAction(game, computerAction(game, random));
+  }
+  assert.equal(game.history.at(-1).changes[1], 170);
+  assert.equal(game.tricks.flatMap(trick => trick.cards).filter(play => play.meld).length, 2);
 });
 
 test('medium secures 150 by cashing five winners before announcing hearts', () => {

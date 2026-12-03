@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.18.7
+
+- We dwoje Średni sprawdza możliwe odpowiedzi obrońcy po musiku przy dwóch meldunkach i długim, silnym kolorze. Podnosi deklarację, gdy symulacje wskazują zapas punktów.
+
 ## 0.18.6
 
 - Przy stole dwuosobowym komputer uwzględnia po musiku pewne lewy, które może wziąć przed pierwszym meldunkiem.

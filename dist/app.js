@@ -1,4 +1,4 @@
-import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.18.6';
+import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.18.7';
 import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 
@@ -27,8 +27,8 @@ const copy = {
   saveError: ['Nie udało się zapisać ustawienia.', 'Could not save this setting.'],
   difficulty: ['Poziom trudności', 'Difficulty'], easy: ['Łatwy', 'Easy'], medium: ['Średni', 'Medium'], hard: ['Trudny', 'Hard'],
   activeDifficulty: ['W tej partii: {level}', 'Current match: {level}'],
-  helpDifficulty: ['Łatwy licytuje ostrożnie i gra według prostych reguł. Średni ocenia karty, meldunki i szanse na lewy. Trudny dodatkowo symuluje możliwe ręce rywali przy ustalaniu deklaracji i zagrywaniu kart.',
-    'Easy bids conservatively and follows simple rules. Medium weighs cards, marriages and potential tricks. Hard also simulates possible opponent hands when setting the contract and playing cards.'],
+  helpDifficulty: ['Łatwy licytuje ostrożnie i gra według prostych reguł. Średni ocenia karty i meldunki. We dwoje ostrożnie sprawdza wyższą deklarację przy mocnych rękach z dwoma meldunkami. Trudny symuluje ręce rywali także przy wyborze zagrań.',
+    'Easy bids conservatively and follows simple rules. Medium weighs cards and marriages. In two-player games it cautiously tests higher contracts with strong two-marriage hands. Hard also simulates opponent hands when choosing cards to play.'],
   undo: ['Cofnij', 'Undo'], redo: ['Przywróć', 'Redo'],
   undoRedo: ['Cofnij i Przywróć', 'Undo and Redo'], immediate: ['Działa od razu', 'Applies immediately'],
   helpUndo: ['Cofnij ostatnią swoją akcję wraz z późniejszymi ruchami komputerów. Przywróć odtwarza cofnięty przebieg. Historia obejmuje do 40 akcji bieżącej partii.',

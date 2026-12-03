@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.22.1
+
+- Ikona z liczbą „1000” i tłem w odcieniu morskiej zieleni jest widoczna w nagłówku, na karcie i podczas instalacji.
+
 ## 0.22.0
 
 - „Moje postępy” pokazują wyniki osobno dla gry we troje, klasycznej gry we dwoje i wariantu Pagat. Kopie zapasowe zachowują wariant zapisanej partii.

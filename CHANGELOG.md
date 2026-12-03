@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.20.0
+
+- W klasycznej grze dwuosobowej można zaznaczyć obie karty do odłożenia i potwierdzić je razem. Cofnięcie przywraca obie karty.
+
 ## 0.19.0
 
 - Dodano domyślnie włączoną opcję limitu 120 plus meldunki, stosowaną od nowej partii.

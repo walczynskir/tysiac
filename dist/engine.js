@@ -80,7 +80,9 @@ export function legalActions(state, bombMode = 'first-free') {
     case 'musik-revealed': return canBomb ? [{ type: 'take-musik' }, { type: 'bomb' }] : [{ type: 'take-musik' }];
     case 'received-card': return [{ type: 'acknowledge-card' }];
     case 'exchange': {
-      const options = hand.map(card => ({ type: 'exchange', card }));
+      const options = state.players === 2 && !state.pagat && state.exchanged === 0
+        ? hand.flatMap((first, index) => hand.slice(index + 1).map(second => ({ type: 'bury-pair', first, second })))
+        : hand.map(card => ({ type: 'exchange', card }));
       if (canBomb && state.exchanged === 0) options.push({ type: 'bomb' });
       return options;
     }
@@ -138,6 +140,13 @@ export function applyAction(state, action, random = Math.random, bombMode = 'fir
       next.phase = 'exchange';
       break;
     }
+    case 'bury-pair':
+      removeCard(next.hands[turn], action.first);
+      removeCard(next.hands[turn], action.second);
+      next.buried.push(action.first, action.second);
+      next.exchanged = 2;
+      next.phase = 'contract';
+      break;
     case 'exchange': {
       removeCard(next.hands[turn], action.card);
       if (players === 2 && (!next.pagat || next.exchanged === 0)) next.buried.push(action.card);
@@ -426,9 +435,12 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
   if (state.phase === 'exchange') {
     const bomb = actions.find(action => action.type === 'bomb');
     const discard = exchangeChoice(hand);
-    if (bomb && !state.bombs?.[state.turn]) {
-      const retained = hand.filter(card => card !== discard);
-      removeCard(retained, exchangeChoice(retained));
+    const pair = actions[0]?.type === 'bury-pair';
+    const considersBomb = bomb && !state.bombs?.[state.turn];
+    const retained = hand.filter(card => card !== discard);
+    const secondDiscard = pair || considersBomb ? exchangeChoice(retained) : null;
+    if (considersBomb) {
+      removeCard(retained, secondDiscard);
       const melds = suits.filter(suit => canMeld(retained, 'K' + suit));
       const reliesOnTrump = state.players === 3 && melds.length === 1 &&
         !retained.some(card => rankOf(card) === 'A') &&
@@ -436,6 +448,10 @@ export function computerAction(state, random = Math.random, bombMode = 'off', di
       const margin = reliesOnTrump ? 10 : 35;
       const penalty = bombMode === 'single-paid' ? 60 : 0;
       if (estimateContract(retained, state.players) + margin + penalty < state.bid) return bomb;
+    }
+    if (pair) {
+      const picks = [discard, secondDiscard];
+      return actions.find(action => action.type === 'bury-pair' && picks.includes(action.first) && picks.includes(action.second));
     }
     return { type: 'exchange', card: discard };
   }

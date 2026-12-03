@@ -2,6 +2,32 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { applyAction, computerAction, deck, legalActions, legalCards, startMatch } from '../dist/engine.js';
 
+test('classic two-player game buries two distinct cards together and can resume a legacy partial discard', () => {
+  let game = startMatch(2, 900, () => .5);
+  for (const action of [{ type: 'pass' }, { type: 'musik', index: 0 }, { type: 'take-musik' }]) {
+    game = applyAction(game, action);
+  }
+  const { turn } = game;
+  const [first, second] = game.hands[turn];
+  assert.equal(legalActions(game).filter(action => action.type === 'bury-pair').length, 66);
+  assert.throws(() => applyAction(game, { type: 'bury-pair', first, second: first }), /Illegal action/);
+  assert.throws(() => applyAction(game, { type: 'bury-pair', first, second: game.hands[1 - turn][0] }), /Illegal action/);
+  const discarded = applyAction(game, { type: 'bury-pair', first, second });
+  assert.equal(discarded.phase, 'contract');
+  assert.equal(discarded.exchanged, 2);
+  assert.deepEqual(discarded.buried, [first, second]);
+  assert.deepEqual(discarded.hands[1 - turn], game.hands[1 - turn]);
+  assert.equal(discarded.hands[turn].length, 10);
+  assert.equal(game.hands[turn].length, 12);
+  assert.equal(applyAction(game, computerAction(game)).phase, 'contract');
+
+  const legacy = structuredClone(game);
+  legacy.hands[turn].shift();
+  legacy.buried.push(first);
+  legacy.exchanged = 1;
+  assert.deepEqual(applyAction(legacy, { type: 'exchange', card: second }), discarded);
+});
+
 test('Pagat uses nine-card hands, five-point bids and a discard followed by a transfer', () => {
   let game = startMatch(2, 900, () => .9, true, true, 'medium', undefined, true);
   assert.deepEqual(game.hands.map(hand => hand.length), [9, 9]);

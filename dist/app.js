@@ -1,4 +1,4 @@
-import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.19.0';
+import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.20.0';
 import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 
@@ -48,8 +48,8 @@ const copy = {
   limitBidding: ['Limit licytacji według meldunków', 'Limit bids by marriages'],
   helpLimitBidding: ['Domyślnie możesz licytować do 120 plus suma meldunków w ręce. Dama i król karo dają limit 200. Po musiku limit liczy się z nowej ręki, a wygrana stawka pozostaje minimum deklaracji. Po wyłączeniu opcji możesz licytować do 400 niezależnie od kart.',
     'By default, you can bid up to 120 plus the total value of marriages in your hand. The diamond queen and king allow a bid of 200. After the kitty, the limit uses your new hand, with the winning bid as the minimum contract. Turn this off to allow bids up to 400 regardless of your cards.'],
-  helpMusik: ['We troje musik ma trzy karty. Rozgrywający bierze je i daje każdemu przeciwnikowi po jednej karcie. We dwoje wybiera jeden z dwóch musików po dwie karty i odkłada dwie karty. W tym wariancie karty poza rękami punktują dla zwycięzcy ostatniej lewy.',
-    'With three players the declarer takes the three-card kitty and gives one card to each opponent. With two players the declarer chooses one of two two-card kitties and discards two cards. The last trick winner collects the points from the cards left out of play.'],
+  helpMusik: ['We troje musik ma trzy karty. Rozgrywający bierze je i daje każdemu przeciwnikowi po jednej karcie. We dwoje wybiera jeden z dwóch musików po dwie karty, zaznacza dwie karty z ręki i potwierdza ich odłożenie. W tym wariancie karty poza rękami punktują dla zwycięzcy ostatniej lewy.',
+    'With three players the declarer takes the three-card kitty and gives one card to each opponent. With two players the declarer chooses one of two two-card kitties, selects two cards from their hand, and confirms the discard. The last trick winner collects the points from the cards left out of play.'],
   helpTrick: ['Dokładaj do koloru. Obowiązek zagrania atu i przebijania zależy od ustawień partii. Zaczynając lewę damą lub królem, możesz zameldować parę tego samego koloru. Meldunek daje punkty i zmienia atut: ♠ 40, ♣ 60, ♦ 80, ♥ 100.',
     'Follow suit. Whether you must trump or head the trick depends on the match settings. When leading a queen or king, you may declare a marriage if you hold its partner. A marriage sets trump and is worth ♠ 40, ♣ 60, ♦ 80 or ♥ 100.'],
   mustTrump: ['Obowiązek zagrania atu', 'Must play trump'],
@@ -84,6 +84,8 @@ const copy = {
   confirmedContract: ['{player} gra za {amount} pkt', '{player} plays for {amount} points'],
   opponentMusik: ['{player} wygrywa licytację i odkrywa musik.', '{player} won the auction and reveals the kitty.'],
   exchange: ['Wybierz kartę dla gracza', 'Choose a card for'], bury: ['Wybierz kartę do odłożenia.', 'Choose a card to discard.'],
+  chooseDiscards: ['Zaznacz dwie karty do odłożenia.', 'Select two cards to discard.'],
+  buryPair: ['Odłóż 2 karty', 'Discard 2 cards'],
   declare: ['Ustal deklarację.', 'Set your contract.'], yourBid: ['Twoja kolej w licytacji.', 'Your turn to bid.'],
   bidOrPass: ['Podbij stawkę albo spasuj.', 'Raise the bid or pass.'], mustPass: ['Spasuj.', 'Pass.'],
   auctionLog: ['Przebieg licytacji', 'Auction history'],
@@ -146,6 +148,7 @@ function saveMatch() {
 }
 saveMatch();
 let chosen = null;
+const discardSelection = new Set();
 let timer;
 const cardFlightDuration = 290;
 const tableAction = $('table-action');
@@ -200,6 +203,7 @@ function act(action, human = true) {
     }, cardFlightDuration);
   }
   chosen = null;
+  discardSelection.clear();
   saveMatch();
   if (game.phase === 'round' || game.phase === 'finished') $('score').open = true;
   if (action.type === 'next') $('score').open = false;
@@ -245,6 +249,7 @@ function restore(from, to) {
   to.push(game);
   game = from.pop();
   chosen = null;
+  discardSelection.clear();
   $('score').open = ['round', 'finished'].includes(game.phase);
   saveMatch();
   render();
@@ -329,10 +334,16 @@ function renderActions() {
     area.append(next);
   }
   const actions = game.turn === 0 || ['trick', 'round'].includes(game.phase) ? legalActions(game, prefs.bombMode) : [];
+  const discardPairs = actions.filter(action => action.type === 'bury-pair');
+  const choosingDiscards = discardPairs.length > 0;
   hand.replaceChildren(...cards.map((card, index) => {
-    const options = actions.filter(action => action.card === card);
+    const options = choosingDiscards ? [] : actions.filter(action => action.card === card);
     const node = cardNode(card, () => {
-      if (options.length === 1) act(options[0]);
+      if (choosingDiscards) {
+        if (!discardSelection.delete(card) && discardSelection.size < 2) discardSelection.add(card);
+        renderActions();
+        hand.children[index].focus({ preventScroll: true });
+      } else if (options.length === 1) act(options[0]);
       else {
         chosen = chosen === card ? null : card;
         renderActions();
@@ -347,11 +358,17 @@ function renderActions() {
     node.style.setProperty('--drop', Math.abs(offset) ** 2 * 6 + 'px');
     node.dataset.card = card;
     node.classList.toggle('received-card', game.phase === 'received-card' && game.receivedCard === card);
-    node.disabled = !options.length;
+    node.disabled = choosingDiscards ? discardSelection.size === 2 && !discardSelection.has(card) : !options.length;
+    if (choosingDiscards) node.setAttribute('aria-pressed', String(discardSelection.has(card)));
     if (options.length > 1) node.setAttribute('aria-expanded', String(chosen === card));
     return node;
   }));
-  if (chosen) {
+  if (choosingDiscards) {
+    const pair = discardPairs.find(action => discardSelection.has(action.first) && discardSelection.has(action.second));
+    const discard = button(t('buryPair'), () => act(pair), 'primary gc-theme-action');
+    discard.disabled = !pair;
+    area.append(discard);
+  } else if (chosen) {
     area.append(...actions.filter(action => action.card === chosen)
       .map(action => button(action.meld ? `${t('meld')} ${marriages[suitOf(chosen)]}` : t('plain'),
         () => act(action), action.meld ? 'primary gc-theme-action' : '')));
@@ -437,6 +454,7 @@ function tableHint() {
   if (game.phase === 'musik') return t(game.musiks.length === 1 ? 'takeMusik' : 'pickMusik');
   if (game.phase === 'bid') return t(legalActions(game).length > 1 ? 'bidOrPass' : 'mustPass');
   if (game.phase === 'exchange') {
+    if (game.players === 2 && !game.pagat && game.exchanged === 0) return t('chooseDiscards');
     if (game.players === 2 && (!game.pagat || game.exchanged === 0)) return t('bury');
     return `${t('exchange')} · ${name(game.pagat ? 1 : (1 + game.exchanged) % game.players)}`;
   }
@@ -713,6 +731,7 @@ function beginMatch(variant) {
   game = startMatch(pagat ? 2 : Number(variant), prefs.threshold, Math.random,
     prefs.mustTrump, prefs.mustOvertake, prefs.difficulty, game.dealer, pagat, prefs.limitBidding);
   chosen = null;
+  discardSelection.clear();
   past.length = future.length = 0;
   $('trick-history').open = false;
   $('trick-history-list').replaceChildren();

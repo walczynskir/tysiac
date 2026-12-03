@@ -1,5 +1,5 @@
 import { featuredThemes, rewardProgress, rewards, standardThemes, themes } from './themes.js';
-import { backupSchema, matchVariants, mergeProgress, progressCounts } from './profile.js?v=0.22.0';
+import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=0.24.0';
 
 const $ = id => document.getElementById(id);
 const themeKey = theme => theme === 'tropics' ? 'tropic' : theme;
@@ -173,7 +173,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     let contents;
     try { contents = await file.text(); } catch { report(errors()[11]); return; }
     try {
-      pending = GamesChestBackup.parse(contents, backupSchema);
+      pending = parseBackup(contents, GamesChestBackup);
       const { results, unlocked } = pending.progress;
       $('import-count').textContent = [
         t('matches') + ' ' + format(progressCounts(results).matches),

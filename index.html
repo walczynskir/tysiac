@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
 <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=0.23.1"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=0.22.3"><link rel="stylesheet" href="shared-theme-components.css?v=0.22.3">
+<link rel="stylesheet" href="tysiac.css?v=0.24.0"><link rel="stylesheet" href="shared-theme-components.css?v=0.22.3">
 <script defer src="shared-footer.js"></script>
 <link rel="stylesheet" href="shared-victory.css">
 <script defer src="shared-victory.js"></script>
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="progress-bar.css"><link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="theme-gallery.css">
 <script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script><script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
-<script type="module" src="app.js?v=0.22.2"></script>
+<script type="module" src="app.js?v=0.24.0"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="thousand.games-chest.com,walczynskir.github.io" data-tag="tysiac" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 </head>
 <body>
@@ -115,7 +115,7 @@
   <dialog id="help" aria-labelledby="help-title">
     <form method="dialog" class="dialog-heading"><h2 id="help-title" data-copy="help"></h2><button data-label="close">×</button></form>
     <p data-copy="helpBid"></p><p data-copy="helpMusik"></p><p data-copy="helpPagat"></p><p data-copy="helpTrick"></p>
-    <p data-copy="helpPoints"></p><p data-copy="helpThreshold"></p><p data-copy="helpBomb"></p><p data-save-help></p>
+    <p data-copy="helpPoints"></p><p data-copy="helpThreshold"></p><p data-copy="helpBomb"></p><p data-copy="helpBombBidLimit"></p><p data-save-help></p>
   </dialog>
   <dialog id="bomb-dialog" aria-labelledby="bomb-title">
     <form method="dialog">
@@ -154,6 +154,18 @@
             <button type="button" class="setting-info" aria-controls="bomb-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="bomb-note" class="setting-description" data-copy="helpBomb" hidden></p>
+          </div>
+          <div class="setting-item">
+          <div class="setting-row">
+            <label for="bomb-bid-limit"><span class="setting-caption"><span data-copy="bombBidLimit"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
+            <select id="bomb-bid-limit">
+              <option value="" data-copy="bombAnyBid"></option>
+              <option value="100" data-copy="bombForced100"></option>
+              <option value="120" data-copy="bombUpTo120"></option>
+            </select>
+            <button type="button" class="setting-info" aria-controls="bomb-bid-limit-note" aria-expanded="false" data-label="info">ⓘ</button>
+          </div>
+          <p id="bomb-bid-limit-note" class="setting-description" data-copy="helpBombBidLimit" hidden></p>
           </div>
           <div class="setting-item">
           <div class="setting-row">
@@ -245,7 +257,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.23.2</span>
+    <span id="footer-version" translate="no">v0.24.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

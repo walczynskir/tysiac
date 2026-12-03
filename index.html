@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
 <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=0.21.1"><link rel="stylesheet" href="shared-theme-components.css">
+<link rel="stylesheet" href="tysiac.css?v=0.22.0"><link rel="stylesheet" href="shared-theme-components.css">
 <script defer src="shared-footer.js"></script>
 <link rel="stylesheet" href="shared-victory.css">
 <script defer src="shared-victory.js"></script>
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="progress-bar.css"><link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="theme-gallery.css">
 <script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script><script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
-<script type="module" src="app.js?v=0.21.1"></script>
+<script type="module" src="app.js?v=0.22.0"></script>
 </head>
 <body>
 <header class="masthead gc-theme-header">
@@ -91,7 +91,11 @@
 </dialog>
 <dialog id="progress-dialog" class="progress-summary" aria-labelledby="progress-title">
 <div class="progress-heading"><h2 id="progress-title"></h2><form method="dialog"><button id="progress-close" class="progress-summary-close" autofocus>×</button></form></div>
-<dl id="progress-metrics"></dl><p id="progress-reward-detail" hidden></p></dialog>
+<dl id="progress-metrics"></dl><p id="progress-reward-detail" hidden></p>
+<h3 id="points-title" data-copy="statsByVariant"></h3>
+<div id="variant-stats"></div>
+<p id="variant-stats-note" data-copy="unknownVariantNote" hidden></p>
+</dialog>
   <dialog id="new-dialog" aria-labelledby="new-title">
     <form id="new-form" method="dialog">
       <div class="dialog-heading"><h2 id="new-title" data-copy="new"></h2><button value="cancel" type="submit" data-label="close">×</button></div>
@@ -240,7 +244,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v0.21.1</span>
+    <span id="footer-version" translate="no">v0.22.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

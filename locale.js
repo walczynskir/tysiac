@@ -164,6 +164,9 @@ const copy = {
   "losses": ["Przegrane","Losses","Niederlagen","Derrotas","Défaites","Sconfitte","Поразки","الخسائر","हार","败局"],
   "draws": ["Remisy","Draws","Unentschieden","Empates","Égalités","Pareggi","Нічиї","التعادلات","ड्रॉ","平局"],
   "abandoned": ["W tym przerwane","Of which abandoned","Davon abgebrochen","De ellas, abandonadas","Dont abandons","Di cui abbandonate","З них перервано","منها مباريات متروكة","इनमें छोड़े गए मैच","其中放弃"],
+  "statsByVariant": ["Wyniki według wariantu","Results by variant","Ergebnisse nach Variante","Resultados por variante","Résultats par variante","Risultati per variante","Результати за варіантами","النتائج حسب الصيغة","प्रकार के अनुसार नतीजे","各变体战绩"],
+  "unknownVariant": ["Starsze wyniki bez wariantu","Older results without a variant","Ältere Ergebnisse ohne Variante","Resultados antiguos sin variante","Anciens résultats sans variante","Risultati precedenti senza variante","Старі результати без варіанта","نتائج سابقة بلا صيغة محددة","बिना प्रकार वाले पुराने नतीजे","未记录变体的旧战绩"],
+  "unknownVariantNote": ["Starsze wyniki wliczają się do sumy w Moich postępach.","Older results count towards your overall progress.","Ältere Ergebnisse zählen zum Gesamtfortschritt.","Los resultados antiguos cuentan para el progreso total.","Les anciens résultats comptent dans la progression globale.","I risultati precedenti contano per i progressi complessivi.","Старі результати враховано в загальному прогресі.","تُحتسب النتائج السابقة ضمن تقدّمك الإجمالي.","पुराने नतीजे आपकी कुल प्रगति में गिने जाते हैं।","旧战绩计入总进度。"],
   "saveMatchError": ["Nie udało się zapisać partii.","Could not save your match.","Spiel konnte nicht gespeichert werden.","No se pudo guardar la partida.","Impossible d’enregistrer la partie.","Impossibile salvare la partita.","Не вдалося зберегти партію.","تعذّر حفظ المباراة.","खेल सहेजा नहीं जा सका।","无法保存对局。"],
 };
 

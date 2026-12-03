@@ -1,4 +1,4 @@
-import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.20.1';
+import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.22.2';
 import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
 import { bindSettingsDialog } from './shared-settings.js';
 

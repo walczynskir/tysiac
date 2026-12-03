@@ -165,6 +165,30 @@
   color: var(--gc-theme-panel-ink);
   border-color: var(--gc-theme-panel-line);
 }
+/* The oval playing surface from Pan, layered over the shared panel palette. */
+.gc-theme-felt {
+  position: relative;
+  border: 1px solid var(--gc-theme-panel-line);
+  border-radius: 42% / 49%;
+}
+.gc-theme-felt::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--gc-theme-panel-line);
+  border-radius: inherit;
+  opacity: .62;
+  pointer-events: none;
+}
+:root[data-theme]:not([data-theme="contrast"]) .gc-theme-felt {
+  background-image: repeating-linear-gradient(45deg, #ffffff08 0 1px, transparent 1px 5px);
+  border-color: color-mix(in srgb, var(--gc-theme-panel-line) 65%, var(--gc-theme-panel));
+  box-shadow:
+    inset 0 1px 2px #ffffff45,
+    inset 0 0 0 6px color-mix(in srgb, var(--gc-theme-panel) 78%, black),
+    inset 0 0 9px 7px #0004,
+    0 2px 3px #0003;
+}
 :root[data-theme] :is(.gc-theme-panel.current, .current .gc-theme-panel) {
   border-color: var(--gc-theme-current);
 }

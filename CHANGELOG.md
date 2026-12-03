@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 0.22.3
+
+- Owalny stół i podglądy motywów korzystają z faktury sukna i podwójnej krawędzi jak w Panie.
+
 ## 0.22.2
 
 - Na Trudnym we dwoje komputer przy rozgrywaniu kontraktu sprawdza także najlepsze odpowiedzi obrońcy zgodne z dotychczasowymi zagraniami. Pomaga to wybrać moment meldunku i uniknąć utraty pary.

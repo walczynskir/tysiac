@@ -337,9 +337,8 @@ function renderActions() {
     if (actionType === 'bid') area.append(button(t('pass'), () => act({ type: 'pass' })));
     area.append(spin, accept);
   } else {
-    for (const action of actions) {
-      const label = { pass: t('pass'), musik: `${t('musik')}${game.musiks.length === 2 ? ' ' + (action.index + 1) : ''}` }[action.type];
-      if (label) area.append(button(label, () => act(action), 'primary gc-theme-action'));
+    if (actions.some(action => action.type === 'pass')) {
+      area.append(button(t('pass'), () => act({ type: 'pass' }), 'primary gc-theme-action'));
     }
   }
   if (actions.some(action => action.type === 'bomb')) {
@@ -369,7 +368,7 @@ function status() {
 
 function renderAuction() {
   const list = $('bid-log');
-  list.hidden = !inAuction();
+  list.hidden = game.phase !== 'bid';
   if (list.hidden) return;
   const entries = game.bidLog ?? [{ player: game.bidder, amount: game.bid }];
   list.replaceChildren(...entries.map(({ player, amount }) => {
@@ -378,6 +377,24 @@ function renderAuction() {
     return row;
   }));
   list.scrollTop = list.scrollHeight;
+}
+
+function musikStack(cards, index) {
+  const label = game.musiks.length === 1 ? t('musik') : `${t('musik')} ${index + 1}`;
+  const choose = () => {
+    act({ type: 'musik', index });
+    tableAction.focus({ preventScroll: true });
+  };
+  const stack = game.turn === 0 ? button(null, choose, 'musik-stack') : make('div', null, 'musik-stack');
+  const backs = make('span', null, 'musik-backs');
+  backs.setAttribute('aria-hidden', 'true');
+  for (let offset = cards.length - 1; offset >= 0; offset--) {
+    const back = make('span', null, 'mini-back');
+    back.style.setProperty('--stack-offset', `${offset * 3}px`);
+    backs.append(back);
+  }
+  stack.append(backs, label);
+  return stack;
 }
 
 function tableHint() {
@@ -562,6 +579,9 @@ function render() {
     const label = t('confirmedContract')
       .replace(/\{(player|amount)\}/g, (_, field) => field === 'player' ? name(game.bidder) : game.contract);
     $('trick').append(make('strong', label, 'contract-announcement'));
+  }
+  if (game.phase === 'musik') {
+    $('trick').append(...game.musiks.map(musikStack));
   }
   if (game.phase === 'musik-revealed') {
     $('trick').setAttribute('aria-label', t('shown'));

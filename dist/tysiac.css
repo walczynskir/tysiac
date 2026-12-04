@@ -285,7 +285,7 @@ dialog::backdrop { background: #061a16a0; }
 .player-options input { flex: none; margin: 0; accent-color: var(--accent); }
 .focus-game :is(.masthead, .game-footer, .game-install) { display: none; }
 .focus-game main {
-  --screen-top: max(4px, env(safe-area-inset-top));
+  --screen-top: max(8px, env(safe-area-inset-top));
   --screen-bottom: max(4px, env(safe-area-inset-bottom));
   --score-space: calc(1.4em + 24px);
   padding-block: var(--screen-top) var(--screen-bottom);
@@ -343,6 +343,10 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .seat-cards { block-size: 25px; }
 }
 
+@media (max-height: 660px) {
+  .focus-game .table:has(.trick-wheel, .musik-stack) { padding-block: 4px; }
+}
+
 @media (orientation: landscape) and (max-height: 520px) {
   .focus-game .game-panel {
     grid-template: "table round" auto "table hand" minmax(0, 1fr)
@@ -368,14 +372,9 @@ dialog::backdrop { background: #061a16a0; }
 }
 
 :root { --muted: var(--palette-muted, #566860); --radius: 12px; }
-:root[data-scenery] body:not(.theme-preview) > main {
-  background: var(--gc-scene-display, none) center / cover no-repeat;
-  border-radius: 16px;
-}
 :root[data-scenery] :is(main > .table, main .game-panel > .table) {
   border-color: var(--gc-theme-table-line, var(--line));
 }
-:root[data-scenic-reward] .game-panel { background: color-mix(in srgb, var(--paper) 83%, transparent); }
 .focus-game #my-progress { display: none; }
 #my-progress { margin-block: 4px 8px; }
 .new-label { display: none; }

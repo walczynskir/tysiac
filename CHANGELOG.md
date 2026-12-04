@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 1.1.1
+
+- Dopasowano obrazkowe tło wokół gry i górny odstęp paska do Kierek.
+
 ## 1.1.0
 
 - Musik wybiera się ze stosów na stole. W trójkę jest jeden stos, a w pojedynku są dwa.

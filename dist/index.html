@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
 <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=0.23.1"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=1.1.0"><link rel="stylesheet" href="shared-theme-components.css?v=1.1.0">
+<link rel="stylesheet" href="tysiac.css?v=1.1.1"><link rel="stylesheet" href="shared-theme-components.css?v=1.1.1">
 <script defer src="shared-footer.js"></script>
 <link rel="stylesheet" href="shared-victory.css?v=1.0.1">
 <script defer src="shared-victory.js?v=1.0.1"></script>
@@ -27,7 +27,7 @@
 <script type="module" src="app.js?v=1.1.0"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="thousand.games-chest.com,walczynskir.github.io" data-tag="tysiac" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 </head>
-<body>
+<body class="gc-theme-scene-page">
 <header class="masthead gc-theme-header">
   <h1><img src="logo.svg?v=0.22.1" width="36" height="36" alt=""><span data-copy="title"></span></h1>
   <div class="accessibility"><button type="button" id="contrast" data-copy="contrast" aria-pressed="false"></button><label><input type="checkbox" id="large" data-label="large"> A+</label></div>
@@ -58,7 +58,7 @@
         <button id="settings-button" class="shared-settings-button" data-label="settings" aria-haspopup="dialog" aria-controls="settings"></button>
       </div>
     </nav>
-    <div class="game-panel">
+    <div class="game-panel gc-theme-scene-shell">
       <div class="round-header">
         <div id="round-info"></div>
         <p id="status" role="status"></p>
@@ -259,7 +259,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.1.0</span>
+    <span id="footer-version" translate="no">v1.1.1</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

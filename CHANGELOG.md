@@ -1,5 +1,9 @@
 # Zmiany w Tysiącu
 
+## 1.0.1
+
+- Nowy wspólny puchar zwycięstwa pojawia się na środku planszy lub stołu.
+
 ## 1.0.0
 
 - Pierwsze wydanie Tysiąca po zakończeniu wersji beta. Zachowuje zgodność z dotychczasowymi zapisami i kopiami.

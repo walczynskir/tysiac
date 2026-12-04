@@ -594,7 +594,7 @@ function render() {
   const won = game.phase === 'finished' && game.winners.length === 1 && game.winners[0] === 0;
   if (!won) window.GameVictory?.(false);
   else if (!game.celebrated && window.GameVictory) {
-    window.GameVictory(true, t('youWinMatch'), $('table'));
+    window.GameVictory(true, t('youWinMatch'), document.querySelector('.trick-felt'));
     game.celebrated = true;
     saveMatch();
   }

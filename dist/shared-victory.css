@@ -22,9 +22,10 @@
   white-space: nowrap;
 }
 .shared-victory-caption svg {
+  display: block;
   width: clamp(116px, 18vmin, 168px);
   height: auto;
-  filter: drop-shadow(0 3px 5px #40200045);
+  filter: drop-shadow(0 4px 6px #21150e88);
 }
 .shared-victory > i {
   position: absolute;

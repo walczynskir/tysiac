@@ -1,5 +1,10 @@
 # Zmiany w Tysiącu
 
+## 1.1.0
+
+- Musik wybiera się ze stosów na stole. W trójkę jest jeden stos, a w pojedynku są dwa.
+- Karty gracza i przyciski pod stołem są częścią wspólnego panelu gry. Motyw Ogród ma zielone powierzchnie interfejsu.
+
 ## 1.0.1
 
 - Nowy wspólny puchar zwycięstwa pojawia się na środku planszy lub stołu.

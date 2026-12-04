@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="shared-palettes.css"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
 <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=0.23.1"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=0.24.0"><link rel="stylesheet" href="shared-theme-components.css?v=0.22.3">
+<link rel="stylesheet" href="tysiac.css?v=1.1.0"><link rel="stylesheet" href="shared-theme-components.css?v=1.1.0">
 <script defer src="shared-footer.js"></script>
 <link rel="stylesheet" href="shared-victory.css?v=1.0.1">
 <script defer src="shared-victory.js?v=1.0.1"></script>
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="progress-bar.css"><link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="theme-gallery.css">
 <script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script><script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
-<script type="module" src="app.js?v=1.0.1"></script>
+<script type="module" src="app.js?v=1.1.0"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="thousand.games-chest.com,walczynskir.github.io" data-tag="tysiac" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 </head>
 <body>
@@ -58,25 +58,27 @@
         <button id="settings-button" class="shared-settings-button" data-label="settings" aria-haspopup="dialog" aria-controls="settings"></button>
       </div>
     </nav>
-    <div class="round-header">
-      <div id="round-info"></div>
-      <p id="status" role="status"></p>
-      <p id="received-card" role="status" hidden></p>
-    </div>
-    <section id="table" class="table gc-theme-table gc-theme-scene-table" data-label="table">
-      <button id="table-action" type="button" hidden></button>
-      <div id="opponents" class="opponents"></div>
-      <div class="trick-felt gc-theme-panel gc-theme-felt">
-        <ol id="bid-log" data-label="auctionLog" tabindex="0" hidden></ol>
-        <div id="trick" class="trick"></div>
+    <div class="game-panel">
+      <div class="round-header">
+        <div id="round-info"></div>
+        <p id="status" role="status"></p>
+        <p id="received-card" role="status" hidden></p>
       </div>
-      <div id="human"></div>
-      <p id="table-hint" class="gc-theme-panel" role="status"></p>
-    </section>
-    <section class="hand-panel" data-label="hand">
-      <div id="actions" class="actions"></div>
-      <div id="hand" class="hand"></div>
-    </section>
+      <section id="table" class="table gc-theme-table gc-theme-scene-table" data-label="table">
+        <button id="table-action" type="button" hidden></button>
+        <div id="opponents" class="opponents"></div>
+        <div class="trick-felt gc-theme-panel gc-theme-felt">
+          <ol id="bid-log" data-label="auctionLog" tabindex="0" hidden></ol>
+          <div id="trick" class="trick"></div>
+        </div>
+        <div id="human"></div>
+        <p id="table-hint" class="gc-theme-panel" role="status"></p>
+      </section>
+      <section class="hand-panel" data-label="hand">
+        <div id="actions" class="actions"></div>
+        <div id="hand" class="hand"></div>
+      </section>
+    </div>
   </div>
   <details id="score"><summary data-copy="score"></summary><div id="scores"></div></details>
   <details id="trick-history" hidden>
@@ -257,7 +259,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.0.1</span>
+    <span id="footer-version" translate="no">v1.1.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

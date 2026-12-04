@@ -96,6 +96,12 @@
 
 /* These aliases distinguish illustrated rewards from similarly named solid palettes. */
 :root:is([data-theme="garden"], [data-scenery="garden"], [data-scenic-reward="garden"]) { --gc-scene-image: url("garden.webp"); }
+
+:root[data-scenery="garden"]:not([data-theme="contrast"]) {
+  --palette-paper: #dee9d7;
+  --palette-wash: #cfdfc5;
+}
+
 :root:is([data-scenery="tropics"], [data-scenic-reward="tropics"]) { --gc-scene-image: url("tropics.webp"); }
 :root:is([data-scenery="beach"], [data-scenic-reward="beach"]) { --gc-scene-image: url("beach.webp"); }
 :root:is([data-scenery="orange-grove"], [data-scenic-reward="orange-grove"], [data-illustration="orange-grove"]) {

@@ -1,3 +1,7 @@
+# 1.1.2
+
+- Podpisy i liczniki przy graczach mają skalę znaną z 3–5–8. Podpis gracza Ty jest obok awatara, a u rywali pod nim.
+
 # Zmiany w Tysiącu
 
 ## 1.1.1

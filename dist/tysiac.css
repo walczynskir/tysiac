@@ -72,7 +72,6 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 .opponents:has(.seat:nth-child(2)) { justify-content: space-between; }
 .seat { position: relative; display: grid; justify-items: center; gap: 3px; inline-size: min(40%, 145px); min-inline-size: 0; }
 .opponents .seat { inline-size: min(33%, 145px); }
-.opponents .seat-data { grid-row: 1; }
 .opponents .player-avatar-button, #human .player-avatar-button { pointer-events: auto; }
 #human { margin-block-start: -24px; z-index: 2; pointer-events: none; }
 #human .seat { margin-inline: auto; }
@@ -94,7 +93,7 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
   position: absolute; inset-inline-start: calc(100% - 8px); inset-block-start: 50%;
   transform: translateY(-50%); z-index: 2; padding: 2px 4px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink);
-  font-size: 1rem; font-weight: 700; line-height: 1.15; white-space: nowrap;
+  white-space: nowrap;
 }
 .trick-count {
   position: absolute; inset-inline-end: -5px; inset-block-end: -2px; z-index: 2;
@@ -387,11 +386,27 @@ dialog::backdrop { background: #061a16a0; }
 [dir="rtl"] :is(.card, .mini-face, .progress-count) { direction: ltr; }
 #confirm-import .actions, .settings-backup-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .table .seat-data strong {
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 1px 5px;
+  border-radius: 7px;
   background: var(--gc-theme-panel);
   color: var(--gc-theme-panel-ink);
   text-shadow: none;
+}
+@media (orientation: portrait) {
+  #human .seat {
+    inline-size: min(80%, 300px);
+    grid-template: "fan avatar name" auto / minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 7px;
+    align-items: center;
+  }
+  #human .seat-avatar { grid-area: avatar; }
+  #human .seat-data { grid-area: name; justify-self: start; }
+  #human .seat-cards { grid-area: fan; }
+  #human .bomb-badge {
+    inset-inline: auto calc(100% - 5px);
+    inset-block-start: 5px;
+    transform: none;
+  }
 }
 .table .seat:is(.current, .winner) strong {
   background: var(--paper);

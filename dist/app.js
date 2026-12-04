@@ -199,19 +199,19 @@ function seat(player) {
     else if (!['round', 'finished'].includes(game.phase)) node.classList.add('current');
   }
   const data = make('div', null, 'seat-data');
-  const heading = make('strong', name(player));
+  const heading = make('strong', name(player), 'gc-player-name');
   heading.dir = 'auto';
   data.append(heading);
   if (inAuction()) {
     const last = game.bidLog?.findLast(entry => entry.player === player);
     const label = game.passed.includes(player) ? t('pass') : last?.amount ?? (player === game.bidder ? game.bid : '–');
-    data.append(make('span', label, 'seat-bid'));
+    data.append(make('span', label, 'seat-bid gc-player-value'));
   }
   const avatarSlot = make('div', null, 'seat-avatar gc-theme-panel');
   avatarSlot.append(avatar.button(player));
   const bombs = game.bombs?.[player] ?? 0;
   if (bombs) {
-    const bombBadge = make('span', '💣 ' + bombs, 'bomb-badge');
+    const bombBadge = make('span', '💣 ' + bombs, 'bomb-badge gc-player-value');
     bombBadge.title = `${t('bombsUsed')}: ${bombs}`;
     bombBadge.setAttribute('role', 'img');
     bombBadge.setAttribute('aria-label', bombBadge.title);
@@ -237,7 +237,7 @@ function seat(player) {
       back.style.setProperty('--stack-offset', i * 2 + 'px');
       stack.append(back);
     }
-    stack.append(make('span', won, 'trick-count'));
+    stack.append(make('span', won, 'trick-count gc-player-value'));
   }
   const cards = make('div', null, 'seat-cards');
   cards.append(fan, stack);

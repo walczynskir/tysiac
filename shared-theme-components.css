@@ -124,6 +124,15 @@
   :root { --gc-scene-display: var(--gc-scene-image); }
 }
 
+/* Keep the scenery continuous around the game and underneath its controls. */
+:root:is([data-scenery="garden"], [data-scenery="tropics"], [data-scenery="beach"], [data-scenery="orange-grove"], [data-scenery="copper"], [data-scenery="night-sky"], [data-scenic-reward]):not([data-theme="contrast"]) .gc-theme-scene-page {
+  min-block-size: 100dvh;
+  background: var(--gc-scene-display, none) center / cover no-repeat var(--palette-bg);
+}
+:root:is([data-scenery="garden"], [data-scenery="tropics"], [data-scenery="beach"], [data-scenery="orange-grove"], [data-scenery="copper"], [data-scenery="night-sky"], [data-scenic-reward]):not([data-theme="contrast"]) .gc-theme-scene-shell {
+  background: color-mix(in srgb, var(--paper) 83%, transparent);
+}
+
 :root[data-theme] .gc-theme-header {
   background: var(--gc-theme-header-bg);
   color: var(--gc-theme-header-ink);

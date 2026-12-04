@@ -99,6 +99,8 @@ const avatar = createAvatarEditor({
   onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule
 });
 
+document.addEventListener('gc-welcome-open', () => clearTimeout(timer));
+document.addEventListener('gc-welcome-close', schedule);
 function schedule() {
   clearTimeout(timer);
   if (game.turn !== 0 && ['bid', 'musik', 'exchange', 'contract', 'play'].includes(game.phase) && !document.querySelector('dialog[open]')) {

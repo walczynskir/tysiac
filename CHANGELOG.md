@@ -1,3 +1,7 @@
+# 1.2.0
+
+- Krótkie wprowadzenie pokazuje zasady i sterowanie przy uruchomieniu. Zawiera pole „Nie wyświetlaj więcej” i można do niego wrócić z Ustawień.
+
 # 1.1.3
 
 - Nagłówek na telefonie sięga obu krawędzi ekranu, jak w Kierkach.

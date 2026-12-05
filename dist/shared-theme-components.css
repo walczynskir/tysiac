@@ -133,6 +133,14 @@
   background: color-mix(in srgb, var(--paper) 83%, transparent);
 }
 
+:root:is(.garden-theme, [data-theme="garden"], [data-scenery="garden"], [data-scenic-reward="garden"]):not([data-theme="contrast"]) .game-footer {
+  background: #dee9d7;
+  color: #263b36;
+}
+:root:is(.garden-theme, [data-theme="garden"], [data-scenery="garden"], [data-scenic-reward="garden"]):not([data-theme="contrast"]) .game-footer .support-note {
+  color: #44564a;
+}
+
 :root[data-theme] .gc-theme-header {
   inline-size: 100%;
   max-inline-size: 760px;

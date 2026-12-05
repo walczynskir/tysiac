@@ -412,7 +412,6 @@ dialog::backdrop { background: #061a16a0; }
   color: var(--ink);
   outline: 1px solid var(--gc-theme-current);
 }
-#theme-gallery button:disabled { cursor: default; }
 .theme-preview { padding: 10px 12px; }
 .theme-preview main { width: 100%; }
 .theme-preview .table { min-block-size: 314px; box-shadow: none; }

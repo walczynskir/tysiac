@@ -1,3 +1,7 @@
+# 1.2.1
+
+- Ujednolicono odstępy między nagłówkiem, postępami, paskiem przycisków i głównym panelem oraz zaokrąglenie panelu „Moje postępy”.
+
 # 1.2.0
 
 - Krótkie wprowadzenie pokazuje zasady i sterowanie przy uruchomieniu. Zawiera pole „Nie wyświetlaj więcej” i można do niego wrócić z Ustawień.

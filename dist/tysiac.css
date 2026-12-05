@@ -375,7 +375,6 @@ dialog::backdrop { background: #061a16a0; }
   border-color: var(--gc-theme-table-line, var(--line));
 }
 .focus-game #my-progress { display: none; }
-#my-progress { margin-block: 4px 8px; }
 .new-label { display: none; }
 @media (min-width: 700px) {
   .new-label { display: inline; }

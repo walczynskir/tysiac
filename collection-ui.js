@@ -1,4 +1,4 @@
-import { featuredThemes, rewardProgress, rewards, standardThemes, themes } from './themes.js';
+import { featuredThemes, rewardProgress, rewards, themes } from './themes.js';
 import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=0.24.0';
 
 const $ = id => document.getElementById(id);
@@ -13,7 +13,6 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     () => ({ ids: Object.keys(getProgress().results) }), renderProgress);
   const transfers = () => progressTransferStrings[prefs.language] ?? progressTransferStrings.en;
   const errors = () => preferencesTransferStrings[prefs.language] ?? preferencesTransferStrings.en;
-  const format = number => new Intl.NumberFormat(prefs.language).format(number);
   const themeAvailable = theme => themes.includes(theme) &&
     (!Object.hasOwn(rewards, theme) || getProgress().unlocked.includes(theme));
   let pending;
@@ -35,42 +34,19 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
 
   function openGallery() {
     const { results } = getProgress();
-    const tile = value => {
-      const row = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.disabled = !themeAvailable(value);
-      if (value === prefs.theme) button.setAttribute('aria-current', 'true');
-      const thumbnail = document.createElement('span');
-      thumbnail.className = 'theme-thumbnail';
-      thumbnail.setAttribute('aria-hidden', 'true');
-      const preview = document.createElement('iframe');
-      preview.tabIndex = -1;
-      preview.loading = 'lazy';
-      preview.title = t(themeKey(value));
-      preview.src = 'theme-preview.html?theme=' + value;
-      thumbnail.append(preview);
-      const label = document.createElement('strong');
-      label.textContent = t(themeKey(value));
-      button.append(thumbnail, label);
-      if (Object.hasOwn(rewards, value)) {
-        const detail = document.createElement('small');
-        const { count, goal, wins } = rewardProgress(value, results);
-        detail.textContent = [format(count) + '/' + format(goal), t(wins ? 'wins' : 'matches'),
-          t(button.disabled ? 'locked' : 'unlocked')].join(' · ');
-        button.append(detail);
-      }
-      button.onclick = () => {
-        updateTheme(value);
-        gallery.close();
-      };
-      row.append(button);
-      return row;
-    };
-    $('gallery-ordinary').replaceChildren(...standardThemes.map(tile));
-    $('gallery-rewards').replaceChildren(...Object.keys(rewards).map(tile));
     pause();
-    gallery.showModal();
+    GamesChestThemeGallery.open(gallery, {
+      entries: themes.map(id => {
+        const progress = Object.hasOwn(rewards, id) ? rewardProgress(id, results) : undefined;
+        return {
+          id, label: t(themeKey(id)), available: themeAvailable(id),
+          reward: progress && { ...progress, description: t(progress.wins ? 'wins' : 'matches') }
+        };
+      }),
+      featured: featuredThemes, current: prefs.theme, trigger: selector,
+      preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id, label),
+      choose: updateTheme, onClose: resume
+    });
   }
 
   function renderProgress() {
@@ -142,7 +118,6 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     renderProgress();
   });
   progressDialog.addEventListener('close', resume);
-  gallery.addEventListener('close', () => { selector.focus(); resume(); });
   selector.onchange = event => {
     const { value } = event.target;
     if (value === 'gallery') {

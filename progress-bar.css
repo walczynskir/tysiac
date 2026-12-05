@@ -23,3 +23,16 @@
 .game-toolbar { margin-block-start: 0; }
 
 .theme-thumbnail-page #my-progress { display: none; }
+
+/* Gaps between the header, progress, toolbar and main panel in card games. */
+.gc-card-game-layout #my-progress { border-radius: 10px; }
+body:not(.focus-game) .gc-card-game-layout:not(.game-fullscreen, .expanded) {
+  --gc-card-section-gap: 12px;
+  padding-block-start: var(--gc-card-section-gap);
+}
+body:not(.focus-game) .gc-card-game-layout:not(.game-fullscreen, .expanded) #my-progress {
+  margin-block: 0 var(--gc-card-section-gap);
+}
+body:not(.focus-game) .gc-card-game-layout:not(.game-fullscreen, .expanded) .game-toolbar {
+  margin-block: 0 var(--gc-card-section-gap);
+}

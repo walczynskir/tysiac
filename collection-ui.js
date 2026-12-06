@@ -16,20 +16,10 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
   const themeAvailable = theme => themes.includes(theme) &&
     (!Object.hasOwn(rewards, theme) || getProgress().unlocked.includes(theme));
   let pending;
-  let selectorSignature;
+  const updateThemeTrigger = GamesChestThemeGallery.mountTrigger(selector, { dialog: gallery, open: openGallery });
 
-  function renderThemeSelect() {
-    const values = [...new Set([...featuredThemes, prefs.theme]), 'gallery'];
-    const signature = JSON.stringify([prefs.language, values, getProgress().unlocked]);
-    if (signature !== selectorSignature) {
-      selector.replaceChildren(...values.map(value => {
-        const option = new Option(t(themeKey(value)), value);
-        option.disabled = value !== 'gallery' && !themeAvailable(value);
-        return option;
-      }));
-      selectorSignature = signature;
-    }
-    selector.value = prefs.theme;
+  function renderThemeControl() {
+    updateThemeTrigger(t(themeKey(prefs.theme)), t('theme'));
   }
 
   function openGallery() {
@@ -118,13 +108,6 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     renderProgress();
   });
   progressDialog.addEventListener('close', resume);
-  selector.onchange = event => {
-    const { value } = event.target;
-    if (value === 'gallery') {
-      selector.value = prefs.theme;
-      openGallery();
-    } else if (themeAvailable(value)) updateTheme(value);
-  };
 
   const report = message => { $('backup-status').textContent = message; };
   $('export').onclick = () => {
@@ -176,5 +159,5 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     resume();
   });
 
-  return { renderThemeSelect, renderProgress, renderBackup };
+  return { renderThemeControl, renderProgress, renderBackup };
 }

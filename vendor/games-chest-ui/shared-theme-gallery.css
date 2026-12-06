@@ -12,6 +12,7 @@ body:has(.gc-theme-gallery[open]) { overflow: hidden; }
   background: var(--palette-paper, var(--paper));
   color: var(--palette-ink, var(--ink));
   font-family: inherit;
+  font-size: inherit;
   font-weight: 600;
   line-height: 1.2;
   text-align: start;
@@ -27,6 +28,9 @@ body:has(.gc-theme-gallery[open]) { overflow: hidden; }
 }
 :root[data-theme="beach"] .gc-theme-swatch {
   background-image: linear-gradient(135deg, var(--card-back-color, #127272) 50%, #e3bf91 50%);
+}
+:root:is([data-theme="contrast"], [data-high-contrast]) .gc-theme-swatch {
+  background-image: linear-gradient(135deg, #111 50%, #fff 50%);
 }
 dialog.gc-theme-gallery {
   box-sizing: border-box;

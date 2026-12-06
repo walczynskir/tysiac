@@ -26,7 +26,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .accessibility, .selectors { display: flex; align-items: center; gap: 8px; }
 .accessibility label { white-space: nowrap; }
 .selectors { grid-column: 1 / -1; }
-.selectors select { flex: 1; min-inline-size: 0; }
+.selectors :is(select,.gc-theme-trigger) { flex: 1; min-inline-size: 0; }
 .game-toolbar, .game-tools { display: flex; align-items: center; gap: 6px; }
 .game-toolbar { justify-content: space-between; margin-block: 6px 10px; }
 .game-toolbar button { min-inline-size: 44px; }

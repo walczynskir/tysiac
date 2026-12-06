@@ -1,3 +1,7 @@
+# 1.4.0
+
+- Galeria pokazuje 10 motywów standardowych i 6 ilustrowanych nagród we wspólnej kolejności Games Chest. Domyślny jest Klasyczny.
+
 # 1.3.1
 
 - Poprawiono kontrast napisów i odnośników w stopce motywu Ogród.

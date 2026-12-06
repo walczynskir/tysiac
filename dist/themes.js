@@ -9,7 +9,7 @@ export const rewards = {
   copper: { goal: 5, wins: true },
   'starry-sky': { goal: 10, wins: true }
 };
-export const featuredThemes = ['classic', 'garden', 'tropics', 'beach', 'porcelain', 'ukraine'];
+export const featuredThemes = ['classic', 'porcelain', 'ink', 'ukraine'];
 export const themes = [...standardThemes, ...Object.keys(rewards)];
 
 const palettes = { garden: 'sage', herbal: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' };

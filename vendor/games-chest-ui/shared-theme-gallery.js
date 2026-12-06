@@ -110,7 +110,7 @@
     return view;
   }
 
-  function open(dialog, { entries, featured = [], current, trigger, preview, choose, onClose }) {
+  function open(dialog, { entries, featured = [], current, trigger, preview, choose, onClose, illustratedRewards = true }) {
     if (dialog.open) return;
     const view = mounted.get(dialog) ?? mount(dialog);
     Object.assign(view, { trigger, onClose });
@@ -122,13 +122,15 @@
     view.close.setAttribute('aria-label', close);
     const ordinary = new Map(entries.filter(entry => !entry.reward).map(entry => [entry.id, entry]));
     const standard = new Map([...ordinary.values()].map(entry => [catalogueSlot(entry, entries), entry]));
-    const earned = new Map(entries.filter(entry => entry.reward).map(entry => [catalogueSlot(entry, entries), entry]));
+    const rewardEntries = entries.filter(entry => entry.reward &&
+      (illustratedRewards || !scenicIds.includes(catalogueSlot(entry, entries))));
+    const earned = new Map(rewardEntries.map(entry => [catalogueSlot(entry, entries), entry]));
     const fullStandard = standardIds.every(id => standard.has(id));
     const fullScenic = scenicIds.every(id => earned.has(id));
     const ordered = fullStandard ? standardIds.map(id => standard.get(id)) :
       [...new Set([...featured, ...ordinary.keys()])].filter(id => ordinary.has(id)).map(id => ordinary.get(id));
     const rewards = fullScenic ? scenicIds.map(id => earned.get(id)) :
-      entries.filter(entry => entry.reward).sort((a, b) => a.reward.goal - b.reward.goal);
+      rewardEntries.sort((a, b) => a.reward.goal - b.reward.goal);
     const tile = entry => {
       const row = text('li');
       const button = text('button', '', 'gc-gallery-tile');

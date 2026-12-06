@@ -1,3 +1,7 @@
+# 1.4.2
+
+- Wspólny przycisk motywu pokazuje nazwę i próbkę kolorów oraz otwiera galerię bezpośrednio.
+
 # 1.4.1
 
 - Galeria, palety i ilustracje są generowane z przypiętego pakietu Games Chest UI.

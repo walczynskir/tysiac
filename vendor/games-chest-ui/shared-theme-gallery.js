@@ -83,7 +83,10 @@
     const title = text('h2');
     title.id = dialog.id + '-title';
     dialog.setAttribute('aria-labelledby', title.id);
-    const close = text('button', '×');
+    const close = text('button', '', 'gc-gallery-close');
+    const closeIcon = text('span', '', 'gc-gallery-close-icon');
+    closeIcon.setAttribute('aria-hidden', 'true');
+    close.append(closeIcon);
     close.autofocus = true;
     const form = text('form', '', 'gc-gallery-header');
     form.method = 'dialog';

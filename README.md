@@ -38,3 +38,7 @@ W 0.2.2 komputer wymaga zapasu przed podbiciem (12 pkt we dwoje, 20 we troje). P
 W 0.13.0 poziom trudności wybiera się w Opcjach przed rozpoczęciem nowej partii. Łatwy ma prostszą licytację i zagrania, Średni zachowuje dotychczasową strategię, a Trudny losuje możliwe układy niewidocznych kart i rozgrywa symulacje przy wyborze deklaracji i karty. Poziomy Średni i Trudny używają tej samej licytacji przed musikiem.
 
 W porównaniu na 100 wspólnych rozdaniach na każdą obsadę przeciwko Średniemu saldo wszystkich rozdań Łatwego, Średniego i Trudnego wyniosło odpowiednio +1830, +4860 i +7480 we dwoje oraz −1150, +2390 i +3170 we troje. Bomby wyłączono w porównaniu.
+
+## Wspólna galeria motywów
+
+Gotowa gra w `dist/` zawiera galerię, palety i ilustracje z pakietu `@games-chest/ui`. Komplet tych plików generuje `npm run sync:ui` do świeżego katalogu `dist/vendor/games-chest-ui`. Przypięty commit pakietu zapisują `package.json`, `package-lock.json` i manifest publikacji. Pobrany pakiet można sprawdzić poleceniem `npm run check:ui`. `npm run test:gallery` uruchamia test przeglądarkowy po zainstalowaniu przeglądarki poleceniem `npx playwright install chromium`.

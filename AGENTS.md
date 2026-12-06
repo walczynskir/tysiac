@@ -10,8 +10,10 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 
 - W Kierkach, Tysiącu, Panie i 3–5–8 stosuj wspólny arkusz `progress-bar.css` z szablonu gier. W zwykłym widoku oddziel nagłówek, panel „Moje postępy”, pasek przycisków i główny panel gry odstępami 12 px. Panel „Moje postępy” ma promień narożników 10 px.
 
-- Galeria motywów korzysta z `shared-theme-gallery.js` i `shared-theme-gallery.css` z szablonu Games Chest. Gra przekazuje miniatury, katalog i warunki odblokowania. Komponent obsługuje podział na motywy zwykłe i nagrody, postęp, wybór i fokus.
+- Gra przekazuje miniatury, katalog i warunki odblokowania. Komponent obsługuje podział na motywy zwykłe i nagrody, postęp, wybór i fokus.
 
 ## Wybór motywu i galeria
+
+- Galerię, wspólne palety i ilustracje generuj z przypiętego pakietu `@games-chest/ui` przez `npm run sync:ui`. Przed publikacją lub przekazaniem podglądu uruchom `npm run check:ui` i test galerii.
 
 - Galeria motywów we wszystkich grach ma dwie sekcje. **Standardowe** to dziesięć motywów bez ilustracji dostępnych od razu: Klasyczny, Porcelana, Atrament i papier, Ukraina, Szałwia, Pracownia, Forma, Energia, Mandarynka i Granat. Klasyczny jest pierwszy i domyślny. **Za osiągnięcia** zawiera sześć ilustrowanych motywów zawsze w tej kolejności: Ogród, Tropiki, Plaża, Pomarańczowy gaj, Miedź i patyna, Nocne niebo. Gra określa warunek każdej nagrody i chroni zapisane odblokowania. Wysoki kontrast pozostaje osobną opcją dostępności.

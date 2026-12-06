@@ -1,3 +1,7 @@
+# 1.4.1
+
+- Galeria, palety i ilustracje są generowane z przypiętego pakietu Games Chest UI.
+
 # 1.4.0
 
 - Galeria pokazuje 10 motywów standardowych i 6 ilustrowanych nagród we wspólnej kolejności Games Chest. Domyślny jest Klasyczny.

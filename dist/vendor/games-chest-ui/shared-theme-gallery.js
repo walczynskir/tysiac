@@ -182,7 +182,10 @@
       const rule = [...(sheet?.cssRules ?? [])].find(rule => rule.selectorText === ':root[data-theme="' + palette + '"]');
       if (rule) sample.style.cssText = rule.style.cssText;
     } catch { /* Local file previews can still display the sample. */ }
-    if (image) sample.style.backgroundImage = 'url("' + image + '")';
+    if (image) {
+      const source = Object.values(pictures).includes(image) ? new URL(image, assetUrl).href : image;
+      sample.style.backgroundImage = 'url("' + source + '")';
+    }
     if (columns) sample.style.setProperty('--columns', columns);
     for (const value of items) {
       const item = text('span', typeof value === 'string' ? value : '');

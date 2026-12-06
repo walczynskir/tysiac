@@ -14,6 +14,8 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 
 ## Wybór motywu i galeria
 
+- Przycisk zamykania galerii korzysta ze wspólnej okrągłej kontrolki z ikoną × i polem dotykowym 44 × 44 px. Jego wygląd definiuje biblioteka.
+
 - W nagłówku gry używaj przycisku `GamesChestThemeGallery.mountTrigger` z nazwą i próbką palety. Otwieraj galerię bezpośrednio i dopasuj wielkość tekstu do pola języka także z A+.
 
 - Galerię, wspólne palety i ilustracje generuj z przypiętego pakietu `@games-chest/ui` przez `npm run sync:ui`. Przed publikacją lub przekazaniem podglądu uruchom `npm run check:ui` i test galerii.

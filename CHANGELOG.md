@@ -1,3 +1,7 @@
+# 1.4.4
+
+- Galeria motywów korzysta ze wspólnego przycisku zamykania z wyraźnym symbolem × i polem dotykowym 44 × 44 px.
+
 # 1.4.3
 
 - Zaktualizowano wspólną bibliotekę Games Chest UI do wersji 0.6.0.

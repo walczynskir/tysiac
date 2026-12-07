@@ -1,4 +1,4 @@
-import { applyTheme, themes } from './themes.js?v=1.4.0';
+import { applyTheme, themes } from './themes.js?v=1.4.5';
 
 const theme = new URLSearchParams(location.search).get('theme');
 applyTheme(document.documentElement, themes.includes(theme) ? theme : 'classic');

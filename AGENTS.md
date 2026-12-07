@@ -14,6 +14,8 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 
 ## Wybór motywu i galeria
 
+- Palety motywów edytuj w `assets/base/shared-palettes.css` pakietu Games Chest UI. Rozgrywka i miniatury ustawiają `data-gc-palette` według katalogu. Style gry mapują wspólne zmienne na własne elementy planszy i stołu.
+
 - Przycisk zamykania galerii korzysta ze wspólnej okrągłej kontrolki z ikoną × i polem dotykowym 44 × 44 px. Jego wygląd definiuje biblioteka.
 
 - W nagłówku gry używaj przycisku `GamesChestThemeGallery.mountTrigger` z nazwą i próbką palety. Otwieraj galerię bezpośrednio i dopasuj wielkość tekstu do pola języka także z A+.

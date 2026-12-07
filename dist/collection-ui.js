@@ -1,4 +1,4 @@
-import { featuredThemes, rewardProgress, rewards, themes } from './themes.js';
+import { featuredThemes, rewardProgress, rewards, themes } from './themes.js?v=1.4.5';
 import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=0.24.0';
 
 const $ = id => document.getElementById(id);
@@ -34,7 +34,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
         };
       }),
       featured: featuredThemes, current: prefs.theme, trigger: selector,
-      preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id, label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.4.5', label),
       choose: updateTheme, onClose: resume
     });
   }

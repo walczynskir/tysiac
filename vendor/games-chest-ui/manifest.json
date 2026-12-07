@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.10.8",
-  "revision": "6e6885dcc17df5e9411fe5a28718a48c7bd24eb4",
+  "version": "0.10.9",
+  "revision": "0f00c27e0f132de1e579bda08f80c123378f4db4",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -18,7 +18,7 @@
     "orange-grove.webp": "2c6a514f00f3115d4cb44735ab49c962cb64660ffc90eb92c21a56a6cd6f69bb",
     "shared-palettes.css": "a3f7b0c840fa3c0cbbf84e03515c78fe0f716209f56bce503a8d196ed42c590c",
     "shared-theme-components.css": "79a3838097b4f5412eaa42377edbc672b6153023efd69ade0859c8718d5f77a2",
-    "shared-theme-gallery.css": "8860975899e22bc7aa12845bd2d9f31f3ca76dc23c72c95a49f79e36048d7ae5",
+    "shared-theme-gallery.css": "daabc42f500659bb45c4f48796fe90ebd153ba427942853fbf14856b2ffd7e32",
     "shared-theme-gallery.js": "26611abf2fd07699b3ada3debb9cd2135cd69cda54559081b14d2d1209534d99",
     "starry-sky.webp": "0e31bc4e08c29552ec0a8ad38c415de644986e1058dc320c860e094df352792f",
     "tropics.webp": "ab7eb54cb48351db5cd60eb44213585beacb22bb9ca61daca11e06f8f843389b",

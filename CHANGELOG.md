@@ -1,3 +1,7 @@
+# 1.6.4
+
+- Wspólny układ pól języka i motywu zachowuje pełne nazwy motywów także z A+.
+
 # 1.6.3
 
 - Ustawienia i okna dialogowe korzystają ze wspólnych stylów przycisków zależnych od motywu.

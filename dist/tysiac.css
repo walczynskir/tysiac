@@ -23,10 +23,9 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding-block: 10px; }
 .masthead h1 { display: flex; align-items: center; gap: 8px; margin: 0; font: bold clamp(1.45rem, 6vw, 2rem)/1 Georgia, serif; }
-.accessibility, .selectors { display: flex; align-items: center; gap: 8px; }
+.accessibility { display: flex; align-items: center; gap: 8px; }
 .accessibility label { white-space: nowrap; }
 .selectors { grid-column: 1 / -1; }
-.selectors :is(select,.gc-theme-trigger) { flex: 1; min-inline-size: 0; }
 .table {
   position: relative; isolation: isolate;
   display: grid; align-content: center; gap: 3px;

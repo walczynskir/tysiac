@@ -46,6 +46,61 @@ body:has(.gc-theme-gallery[open]) { overflow: hidden; }
     padding-inline: .4em;
   }
 }
+header .gc-theme-preferences.gc-preference-fields {
+  --gc-preference-text-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+:root:has(:is(#large, #large-text):checked) header .gc-preference-fields {
+  --gc-preference-text-size: 16px;
+}
+
+header .gc-preference-fields > :is(select, .gc-theme-trigger) {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  inline-size: auto;
+  min-inline-size: auto;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--gc-preference-text-size);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+header .gc-preference-fields > select {
+  padding-block: .4em;
+  padding-inline-start: .55em;
+  padding-inline-end: 32px;
+}
+
+header .gc-preference-fields > .gc-theme-trigger {
+  flex-wrap: nowrap;
+  padding: .4em .55em;
+}
+
+.gc-preference-fields .gc-theme-trigger-name {
+  white-space: nowrap;
+}
+
+.gc-preference-fields .gc-preference-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 280px) {
+  .gc-preference-fields .gc-theme-trigger-name { white-space: normal; }
+}
+
 .gc-theme-swatch {
   flex: none;
   inline-size: max(18px, 1.3em);

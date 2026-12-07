@@ -2,7 +2,7 @@ import { featuredThemes, rewardProgress, rewards, themes } from './themes.js?v=1
 import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=0.24.0';
 
 const $ = id => document.getElementById(id);
-const themeKey = theme => theme === 'tropics' ? 'tropic' : theme;
+const themeSlot = id => ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id;
 
 export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme, pause, resume, render }) {
   const selector = $('theme');
@@ -15,11 +15,12 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
   const errors = () => preferencesTransferStrings[prefs.language] ?? preferencesTransferStrings.en;
   const themeAvailable = theme => themes.includes(theme) &&
     (!Object.hasOwn(rewards, theme) || getProgress().unlocked.includes(theme));
+  const themeName = id => GamesChestThemeGallery.catalogue.name(themeSlot(id), prefs.language);
   let pending;
   const updateThemeTrigger = GamesChestThemeGallery.mountTrigger(selector, { dialog: gallery, open: openGallery });
 
   function renderThemeControl() {
-    updateThemeTrigger(t(themeKey(prefs.theme)), t('theme'));
+    updateThemeTrigger(themeName(prefs.theme), t('theme'));
   }
 
   function openGallery() {
@@ -29,7 +30,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
       entries: themes.map(id => {
         const progress = Object.hasOwn(rewards, id) ? rewardProgress(id, results) : undefined;
         return {
-          id, label: t(themeKey(id)), available: themeAvailable(id),
+          id, label: themeName(id), available: themeAvailable(id),
           reward: progress && { ...progress, description: t(progress.wins ? 'wins' : 'matches') }
         };
       }),
@@ -44,7 +45,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     const entries = reset.records(Object.entries(results));
     const counts = progressCounts(Object.fromEntries(entries));
     const rewardName = Object.keys(rewards).find(theme => !unlocked.includes(theme));
-    const reward = rewardName && { ...rewardProgress(rewardName, results), name: t(themeKey(rewardName)) };
+    const reward = rewardName && { ...rewardProgress(rewardName, results), name: themeName(rewardName) };
     GamesChestProgressBar(prefs.language, counts.matches, reward,
       () => Object.entries(counts).filter(([key, count]) => key !== 'abandoned' || count)
         .map(([key, count]) => [t(key), count]), true);

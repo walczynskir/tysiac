@@ -5,7 +5,7 @@
   --palette-primary-border: var(--palette-primary-bg);
   --palette-control-line: var(--palette-line);
   --palette-control-radius: 12px;
-  --palette-progress-radius: min(10px, var(--palette-control-radius));
+  --palette-progress-radius: var(--palette-control-radius);
   --palette-contrast-control-radius: 2px;
   --palette-header-bg: var(--palette-paper);
   --palette-header-ink: var(--palette-ink);

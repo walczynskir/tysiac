@@ -1,0 +1,68 @@
+.gc-new-game {
+  display: inline-flex;
+  flex: none;
+}
+
+.gc-new-game > button {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 44px;
+  margin: 0;
+  border-radius: var(--palette-control-radius, var(--control-radius, 12px));
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gc-new-game > button.gc-new-game__start {
+  min-inline-size: 44px;
+}
+
+.gc-new-game[data-compact] > button.gc-new-game__start {
+  inline-size: 44px;
+  padding-inline: 0;
+}
+
+.gc-new-game:has(> .gc-new-game__options) > .gc-new-game__start {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.gc-new-game > button.gc-new-game__options {
+  inline-size: 32px;
+  min-inline-size: 32px;
+  padding-inline: 0;
+  border-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  background: var(--control-wash, var(--wash, var(--palette-wash)));
+  border-color: var(--control-line, var(--line, var(--palette-line)));
+  color: var(--control-ink, var(--ink, var(--palette-ink)));
+}
+
+.gc-new-game__options::before {
+  content: '';
+  inline-size: 10px;
+  block-size: 10px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.gc-new-game > button:focus-visible {
+  z-index: 1;
+}
+
+.gc-new-game > button:active:not(:disabled) {
+  filter: brightness(.92);
+}
+
+.gc-new-game__plus,
+.gc-new-game[data-compact] .gc-new-game__label {
+  display: none;
+}
+
+.gc-new-game[data-compact] .gc-new-game__plus {
+  display: inline;
+  font-size: 1.375rem;
+  line-height: 1;
+}

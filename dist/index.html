@@ -16,7 +16,9 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.10.7"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
 <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=0.23.1"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=1.4.13"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.10.3">
+<link rel="stylesheet" href="tysiac.css?v=1.5.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.11.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.11.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.10.3">
 <script defer src="shared-footer.js"></script>
 <link rel="stylesheet" href="shared-victory.css?v=1.0.1">
 <script defer src="shared-victory.js?v=1.0.1"></script>
@@ -24,7 +26,9 @@
 <link rel="stylesheet" href="progress-bar.css?v=1.4.8"><link rel="stylesheet" href="progress-summary.css"><link rel="stylesheet" href="theme-gallery.css?v=shared-gallery-1">
 <script defer src="progress-bar.js"></script><script defer src="statistics-reset.js"></script>
 <script defer src="preferences-strings.js"></script><script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
-<script type="module" src="app.js?v=1.4.2"></script>
+<script defer src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
+<script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.11.0"></script>
+<script type="module" src="app.js?v=1.5.0"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="thousand.games-chest.com,walczynskir.github.io" data-tag="tysiac" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <link rel="stylesheet" href="shared-welcome.css?v=1.2.0">
 <script defer src="shared-welcome.js?v=1.2.0" data-game="tysiac"></script>
@@ -49,18 +53,15 @@
 
   <div class="play-area">
     <nav class="game-toolbar" data-label="controls">
-      <div class="new-game-buttons">
-        <button id="new" class="primary gc-theme-action" data-label="new" aria-controls="new-dialog"><span class="new-icon" aria-hidden="true">＋</span><span class="new-label" data-copy="new"></span></button>
-        <button id="new-options" type="button" data-label="newOptions" aria-haspopup="dialog" aria-controls="new-dialog"><span aria-hidden="true"></span></button>
-      </div>
-      <div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no">
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="toolbar-label">Inne gry</span></button>
+      <div id="new-game-controls" translate="no"></div>
+      <div class="game-tools"><button id="game-picker-button" type="button" aria-haspopup="dialog" aria-controls="game-picker" aria-label="Inne gry" translate="no" data-gc-action="games">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="toolbar-label" data-gc-toolbar-label>Inne gry</span></button>
 
-        <button id="undo" type="button" data-label="undo" hidden disabled><span aria-hidden="true" class="history-icon">↶</span><span class="history-label" data-copy="undo"></span></button>
-        <button id="redo" type="button" data-label="redo" hidden disabled><span aria-hidden="true" class="history-icon">↷</span><span class="history-label" data-copy="redo"></span></button>
-        <button id="fullscreen" data-label="fullscreen" aria-pressed="false">⛶</button>
-        <button id="help-button" data-label="help" aria-haspopup="dialog" aria-controls="help">?</button>
-        <button id="settings-button" class="shared-settings-button" data-label="settings" aria-haspopup="dialog" aria-controls="settings"></button>
+        <button id="undo" type="button" data-label="undo" hidden disabled data-gc-action="undo"><span data-gc-toolbar-icon aria-hidden="true" translate="no">↶</span><span data-gc-toolbar-label data-copy="undo"></span></button>
+        <button id="redo" type="button" data-label="redo" hidden disabled data-gc-action="redo"><span data-gc-toolbar-icon aria-hidden="true" translate="no">↷</span><span data-gc-toolbar-label data-copy="redo"></span></button>
+        <button id="fullscreen" data-label="fullscreen" aria-pressed="false" data-gc-action="fullscreen"><span data-gc-toolbar-icon aria-hidden="true" translate="no">⛶</span><span id="fullscreen-label" data-gc-toolbar-label>fullscreen</span></button>
+        <button id="help-button" data-label="help" aria-haspopup="dialog" aria-controls="help" data-gc-action="help"><span data-gc-toolbar-icon aria-hidden="true" translate="no">?</span><span data-gc-toolbar-label data-copy="help"></span></button>
+        <button id="settings-button" class="shared-settings-button" data-label="settings" aria-haspopup="dialog" aria-controls="settings" data-gc-action="settings"><span data-gc-toolbar-label data-copy="settings"></span></button>
       </div>
     </nav>
     <div class="game-panel gc-theme-scene-shell">
@@ -259,7 +260,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.4.15</span>
+    <span id="footer-version" translate="no">v1.5.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

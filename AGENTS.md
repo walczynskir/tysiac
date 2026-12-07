@@ -12,6 +12,8 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 
 - Gra przekazuje miniatury, katalog i warunki odblokowania. Komponent obsługuje podział na motywy zwykłe i nagrody, postęp, wybór i fokus.
 
+- Belkę gry i przycisk „Nowa gra” generuj z modułu `game-toolbar` pakietu `@games-chest/ui`. Gra podłącza akcje, zachowuje reguły rozpoczęcia partii i sprawdza powrót fokusu także po użyciu „Więcej opcji”.
+
 ## Wybór motywu i galeria
 
 - Palety motywów edytuj w `assets/base/shared-palettes.css` pakietu Games Chest UI. Rozgrywka i miniatury ustawiają `data-gc-palette` według katalogu. Style gry mapują wspólne zmienne na własne elementy planszy i stołu.

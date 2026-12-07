@@ -16,6 +16,14 @@
   flex-wrap: nowrap;
 }
 
+:root .gc-game-toolbar[data-gc-tight] {
+  column-gap: 4px;
+}
+
+.gc-game-toolbar[data-gc-tight] > .game-tools {
+  column-gap: 2px;
+}
+
 .gc-game-toolbar > .game-tools > button {
   display: inline-flex;
   align-items: center;

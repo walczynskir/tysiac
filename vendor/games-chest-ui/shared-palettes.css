@@ -5,6 +5,7 @@
   --palette-primary-border: var(--palette-primary-bg);
   --palette-control-line: var(--palette-line);
   --palette-control-radius: 12px;
+  --palette-toolbar-radius: initial;
   --palette-progress-radius: var(--palette-control-radius);
   --palette-contrast-control-radius: 2px;
   --palette-header-bg: var(--palette-paper);
@@ -27,6 +28,8 @@
 
 :root:not([data-gc-palette])[data-theme="classic"],
 [data-gc-palette="classic"] {
+  --palette-control-radius: 0px;
+  --palette-toolbar-radius: var(--palette-control-radius);
   --palette-bg: #e7eee5;
   --palette-paper: #f7f5eb;
   --palette-header-bg: #eff5ee;

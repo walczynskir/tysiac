@@ -124,7 +124,7 @@
   background-color: var(--palette-progress-bg, var(--paper));
   color: var(--palette-progress-ink, var(--ink));
   border: 1px solid var(--palette-progress-line, var(--muted));
-  border-radius: var(--palette-progress-radius, 10px);
+  border-radius: var(--palette-progress-radius, var(--palette-control-radius, 12px));
 }
 :root[data-theme] #my-progress:hover {
   background-color: var(--palette-progress-hover-bg, var(--wash));

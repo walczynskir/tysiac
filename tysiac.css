@@ -27,32 +27,6 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .accessibility label { white-space: nowrap; }
 .selectors { grid-column: 1 / -1; }
 .selectors :is(select,.gc-theme-trigger) { flex: 1; min-inline-size: 0; }
-.game-toolbar, .game-tools { display: flex; align-items: center; gap: 6px; }
-.game-toolbar { justify-content: space-between; margin-block: 6px 10px; }
-.game-toolbar button { min-inline-size: 44px; border-radius: var(--palette-toolbar-radius, 9px); }
-.new-game-buttons { display: flex; flex: none; }
-.new-game-buttons #new { border-start-end-radius: 0; border-end-end-radius: 0; }
-#new-options {
-  display: grid; place-items: center; padding-inline: 0; background: var(--wash);
-  border-start-start-radius: 0; border-end-start-radius: 0;
-}
-#new-options span {
-  width: 10px; height: 10px; border: solid currentColor; border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
-.game-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.game-tools button:disabled { opacity: .55; cursor: default; }
-.history-label { display: none; }
-@media (min-width: 600px) {
-  .history-icon { display: none; }
-  .history-label { display: inline; }
-}
-@media (max-width: 470px) { .toolbar-label { display: none; } }
-@media (max-width: 420px) {
-  .game-toolbar, .game-tools { gap: 3px; }
-  .game-toolbar button { inline-size: clamp(33px, 10.6vw, 44px); min-inline-size: 0; padding-inline: 0; }
-  .game-toolbar button.shared-settings-button { inline-size: clamp(33px, 10.6vw, 44px); min-inline-size: 0; }
-}
 .table {
   position: relative; isolation: isolate;
   display: grid; align-content: center; gap: 3px;
@@ -375,11 +349,6 @@ dialog::backdrop { background: #061a16a0; }
   border-color: var(--gc-theme-table-line, var(--line));
 }
 .focus-game #my-progress { display: none; }
-.new-label { display: none; }
-@media (min-width: 700px) {
-  .new-label { display: inline; }
-  .new-icon { display: none; }
-}
 [dir="rtl"] :is(.trick-wheel, .hand, .opponents, .hand-fan, .bid-spin) { direction: ltr; }
 [dir="rtl"] .seat { direction: rtl; }
 [dir="rtl"] :is(.card, .mini-face, .progress-count) { direction: ltr; }

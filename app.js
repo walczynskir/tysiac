@@ -27,6 +27,10 @@ const inheritedThemes = !storedProgress && Object.hasOwn(rewards, prefs.theme) ?
 let progress = backupSchema.validProgress(storedProgress) ? storedProgress : { results: {}, unlocked: inheritedThemes };
 const t = key => translate(key, prefs.language);
 const $ = id => document.getElementById(id);
+const updateNewGame = GamesChestNewGame.mount($('new-game-controls'), {
+  startId: 'new', dialog: $('new-dialog'), optionsId: 'new-options'
+});
+const refreshToolbar = GamesChestToolbar.mount(document.querySelector('.game-toolbar'));
 const make = (tag, text, className) => {
   const node = document.createElement(tag);
   if (text != null) node.textContent = text;
@@ -538,6 +542,10 @@ function render() {
   $('undo').hidden = $('redo').hidden = !prefs.undoRedo;
   $('undo').disabled = !past.length || game.phase === 'finished';
   $('redo').disabled = !future.length || game.phase === 'finished';
+  updateNewGame({
+    label: t('new'), optionsLabel: t('newOptions'),
+    confirmStart: matchResult(game, hasStarted) === 'abandoned'
+  });
   $('opponents').replaceChildren(...game.hands.slice(1).map((_, i) => seat(i + 1)));
   $('human').replaceChildren(seat(0));
   renderAuction();
@@ -667,7 +675,10 @@ tableAction.onclick = event => {
 function renderFullscreen() {
   const active = document.body.classList.contains('focus-game');
   $('fullscreen').setAttribute('aria-pressed', active);
-  $('fullscreen').setAttribute('aria-label', t(active ? 'exitFullscreen' : 'fullscreen'));
+  const label = t(active ? 'exitFullscreen' : 'fullscreen');
+  $('fullscreen').setAttribute('aria-label', label);
+  $('fullscreen-label').textContent = label;
+  refreshToolbar();
 }
 $('fullscreen').onclick = () => {
   document.body.classList.toggle('focus-game');
@@ -682,8 +693,13 @@ for (const [trigger, dialog] of [['help-button', 'help'], ['settings-button', 's
   $(dialog).addEventListener('close', schedule);
 }
 bindSettingsDialog($('settings'), $('settings-button'));
+$('settings').addEventListener('close', () => GamesChestToolbar.focus($('settings-button')));
+$('help').addEventListener('close', () => GamesChestToolbar.focus($('help-button')));
+$('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 
-function openNewGame(choosePlayers) {
+let newGameOpener;
+function openNewGame(choosePlayers, opener) {
+  newGameOpener = opener;
   clearTimeout(timer);
   $('new-form').elements.players.value = game.pagat ? 'pagat' : String(game.players);
   $('new-form').querySelector('.player-options').hidden = !choosePlayers;
@@ -713,10 +729,13 @@ function beginMatch(variant) {
   $('score').open = false;
   render();
 }
-$('new').onclick = () => matchResult(game, hasStarted) === 'abandoned' ? openNewGame(false)
+$('new').onclick = () => matchResult(game, hasStarted) === 'abandoned' ? openNewGame(false, $('new'))
   : beginMatch(game.pagat ? 'pagat' : game.players);
-$('new-options').onclick = () => openNewGame(true);
-$('new-dialog').addEventListener('close', schedule);
+$('new-options').onclick = () => openNewGame(true, $('new-options'));
+$('new-dialog').addEventListener('close', () => {
+  newGameOpener?.focus({ preventScroll: true });
+  schedule();
+});
 $('new-form').addEventListener('submit', event => {
   if (event.submitter?.value !== 'start') return;
   const variant = event.currentTarget.elements.players.value;

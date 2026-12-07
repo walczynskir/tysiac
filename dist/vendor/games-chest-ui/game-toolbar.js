@@ -94,15 +94,28 @@
       const foldable = [...options.keys()].filter(button => !button.hidden);
       for (const button of [newGame, ...visible]) button.setAttribute('data-compact', '');
 
+      toolbar.removeAttribute('data-gc-tight');
       const style = getComputedStyle(toolbar);
       const stacked = style.flexDirection.startsWith('column');
-      const capacity = toolbar.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
+      const capacity = widths(toolbar) - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd)
+        - parseFloat(style.borderInlineStartWidth) - parseFloat(style.borderInlineEndWidth);
       const target = parseFloat(style.getPropertyValue('--gc-toolbar-target'));
-      const toolsGap = gap(getComputedStyle(tools));
       const primary = widths(newGame);
-      const needed = count => primary + (count ? gap(style) + (target + toolsGap) * count - toolsGap : 0);
-      let move = stacked || needed(visible.length) <= capacity ? 0 : Math.min(2, foldable.length);
-      while (move && move < foldable.length && needed(visible.length - move + 1) > capacity) move++;
+      function needed(count) {
+        const toolsGap = gap(getComputedStyle(tools));
+        return primary + (count ? gap(style) + (target + toolsGap) * count - toolsGap : 0);
+      }
+
+      let move = 0;
+      if (!stacked && needed(visible.length) > capacity) {
+        // Try smaller gaps before moving any icons into the menu.
+        toolbar.setAttribute('data-gc-tight', '');
+        if (needed(visible.length) > capacity) {
+          toolbar.removeAttribute('data-gc-tight');
+          move = Math.min(2, foldable.length);
+          while (move && move < foldable.length && needed(visible.length - move + 1) > capacity) move++;
+        }
+      }
       const folded = new Set(foldable.slice(0, move));
 
       for (const [source, option] of options) {

@@ -30,7 +30,7 @@ body:has(.gc-theme-gallery[open]) { overflow: hidden; }
   padding: .35em .65em;
   border: 1px solid var(--gc-theme-header-line);
   border-radius: var(--palette-control-radius, 12px);
-  background: var(--palette-paper, var(--paper));
+  background: var(--palette-preferences-bg, var(--palette-paper, var(--paper)));
   color: var(--palette-ink, var(--ink));
   font-family: inherit;
   font-size: inherit;

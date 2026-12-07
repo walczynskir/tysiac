@@ -198,13 +198,11 @@
     return frame(url.href, label);
   }
 
-  function scene({ palette, image, layout, items, columns }) {
+  function scene({ theme, palette, image, layout, items, columns }) {
     const sample = text('span', '', 'gc-gallery-sample gc-gallery-' + layout);
-    const sheet = [...document.styleSheets].find(sheet => sheet.href?.includes('/shared-palettes.css'));
-    try {
-      const rule = [...(sheet?.cssRules ?? [])].find(rule => rule.selectorText === ':root[data-theme="' + palette + '"]');
-      if (rule) sample.style.cssText = rule.style.cssText;
-    } catch { /* Local file previews can still display the sample. */ }
+    const pictureTheme = Object.keys(pictures).find(id => pictures[id] === image);
+    sample.dataset.gcPalette = theme ?? pictureTheme ??
+      ({ herbal: 'sage', 'night-sky': 'navy' })[palette] ?? palette ?? 'classic';
     if (image) {
       const source = Object.values(pictures).includes(image) ? new URL(image, assetUrl).href : image;
       sample.style.backgroundImage = 'url("' + source + '")';

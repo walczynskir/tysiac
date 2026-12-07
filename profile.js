@@ -1,5 +1,5 @@
 import { languages } from './locale.js';
-import { earnedThemes, rewards } from './themes.js';
+import { earnedThemes, rewards } from './themes.js?v=1.4.5';
 
 const isBoolean = value => typeof value === 'boolean';
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);

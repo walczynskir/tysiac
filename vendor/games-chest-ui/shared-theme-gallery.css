@@ -24,10 +24,8 @@ body:has(.gc-theme-gallery[open]) { overflow: hidden; }
   aspect-ratio: 1;
   border: 1px solid currentColor;
   border-radius: 4px;
-  background: linear-gradient(135deg, var(--gc-theme-panel) 50%, var(--gc-theme-highlight) 50%);
-}
-:root[data-theme="beach"] .gc-theme-swatch {
-  background-image: linear-gradient(135deg, var(--card-back-color, #127272) 50%, #e3bf91 50%);
+  background: linear-gradient(135deg, var(--palette-swatch-accent, var(--gc-theme-highlight)) 50%,
+    var(--palette-swatch-paper, var(--gc-theme-panel)) 50%);
 }
 :root:is([data-theme="contrast"], [data-high-contrast]) .gc-theme-swatch {
   background-image: linear-gradient(135deg, #111 50%, #fff 50%);

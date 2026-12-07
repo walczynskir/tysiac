@@ -8,11 +8,7 @@
   margin-block-end: 8px;
   padding: .35em .7em;
   text-align: start;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--muted);
 }
-#my-progress:hover { background: var(--wash); }
 #progress-name { flex: 1; min-inline-size: 0; }
 .progress-count { white-space: nowrap; }
 .progress-chevron { font-size: 1.4em; line-height: 1; }

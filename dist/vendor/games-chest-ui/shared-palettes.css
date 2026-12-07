@@ -10,6 +10,11 @@
   --palette-header-bg: var(--palette-paper);
   --palette-header-ink: var(--palette-ink);
   --palette-header-line: var(--palette-line);
+  --palette-preferences-bg: var(--palette-paper);
+  --palette-progress-bg: var(--palette-paper);
+  --palette-progress-ink: var(--palette-ink);
+  --palette-progress-line: var(--palette-muted);
+  --palette-progress-hover-bg: var(--palette-wash);
   --palette-panel: color-mix(in srgb, var(--palette-accent) 48%, #15191c);
   --palette-felt: var(--palette-wash);
   --palette-swatch-accent: var(--palette-primary-bg);
@@ -22,6 +27,9 @@
 [data-gc-palette="classic"] {
   --palette-bg: #e7eee5;
   --palette-paper: #f7f5eb;
+  --palette-header-bg: #eff5ee;
+  --palette-preferences-bg: var(--palette-header-bg);
+  --palette-progress-bg: var(--palette-header-bg);
   --palette-ink: #182d20;
   --palette-muted: #496151;
   --palette-accent: #225e3b;
@@ -226,6 +234,11 @@
 :root:not([data-gc-palette])[data-theme="contrast"],
 [data-gc-palette="contrast"] {
   --palette-control-radius: var(--palette-contrast-control-radius);
+}
+
+:root[data-high-contrast] {
+  --palette-progress-ink: var(--ink, var(--palette-ink));
+  --palette-progress-line: var(--muted, var(--palette-muted));
 }
 
 :root:not([data-gc-palette])[data-theme="contrast"],

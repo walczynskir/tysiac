@@ -5,3 +5,7 @@
 .gc-theme-header [data-gc-contrast][aria-pressed="true"] {
   border-radius: var(--palette-contrast-control-radius);
 }
+
+:root[data-gc-palette="classic"] .gc-theme-header [data-gc-contrast][aria-pressed="false"] {
+  background-color: var(--palette-preferences-bg);
+}

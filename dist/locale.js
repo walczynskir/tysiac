@@ -158,7 +158,7 @@ const copy = {
   "energy": ["Energia","Energy","Energie","Energía","Énergie","Energia","Енергія","الطاقة","ऊर्जा","活力"],
   "tangerine": ["Mandarynka","Tangerine","Mandarine","Mandarina","Mandarine","Mandarino","Мандарин","يوسفي","कीनू","橘色"],
   "night-sky": ["Granat","Navy","Marineblau","Azul marino","Bleu marine","Blu navy","Темно-синій","أزرق داكن","गहरा नीला","藏青色"],
-  "orange-grove": ["Pomarańczowy gaj","Orange Grove","Orangenhain","Naranjal","Orangeraie","Aranceto","Апельсиновий гай","بستان البرتقال","संतरे का बाग","橙园"],
+  "orange-grove": ["Pomarańcze","Orange Grove","Orangenhain","Naranjal","Orangeraie","Aranceto","Апельсиновий гай","بستان البرتقال","संतरे का बाग","橙园"],
   "copper": ["Miedź i patyna","Copper & Patina","Kupfer und Patina","Cobre y pátina","Cuivre et patine","Rame e patina","Мідь і патина","النحاس والزنجار","तांबा और हरितिमा","铜与铜绿"],
   "starry-sky": ["Nocne niebo","Starry Sky","Nachthimmel","Cielo nocturno","Ciel nocturne","Cielo notturno","Нічне небо","سماء الليل","रात का आसमान","夜空"],
   "earnedThemes": ["Za osiągnięcia","Achievements","Für Erfolge","Por logros","Récompenses","Per obiettivi","За досягнення","مكافآت الإنجازات","उपलब्धि पुरस्कार","成就奖励"],

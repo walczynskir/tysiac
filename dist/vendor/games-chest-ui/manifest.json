@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.10.6",
-  "revision": "350075505a9f1dec2e72c520d74f7583dcded6e4",
+  "version": "0.10.7",
+  "revision": "cf5b7c5aba6d6a92de63dd6a7e979b735298f327",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -16,7 +16,7 @@
     "copper-table.webp": "164b006376b500f26c30eeaca14c4e4883c5dd9a28ffb8788b930df959ebfe76",
     "garden.webp": "ab8054dc6ce251f6faa46d7988d969493fdf5199d19be291b6a0f7e9f01abdd7",
     "orange-grove.webp": "2c6a514f00f3115d4cb44735ab49c962cb64660ffc90eb92c21a56a6cd6f69bb",
-    "shared-palettes.css": "876796bbc24fda9f683672ab4f59ba17baa22a3c475a6ca7080f21136b0500f6",
+    "shared-palettes.css": "a3f7b0c840fa3c0cbbf84e03515c78fe0f716209f56bce503a8d196ed42c590c",
     "shared-theme-components.css": "79a3838097b4f5412eaa42377edbc672b6153023efd69ade0859c8718d5f77a2",
     "shared-theme-gallery.css": "0111fccfa6d136e8afdaf2f406b7dde003ef680b715d3f774e7e28628990f69e",
     "shared-theme-gallery.js": "191ec56eb2e1d57e5a223e3f8dd65145cc67c7df58d23e7d8d90c5bce25316d5",

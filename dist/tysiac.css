@@ -29,7 +29,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .selectors :is(select,.gc-theme-trigger) { flex: 1; min-inline-size: 0; }
 .game-toolbar, .game-tools { display: flex; align-items: center; gap: 6px; }
 .game-toolbar { justify-content: space-between; margin-block: 6px 10px; }
-.game-toolbar button { min-inline-size: 44px; }
+.game-toolbar button { min-inline-size: 44px; border-radius: var(--palette-toolbar-radius, 9px); }
 .new-game-buttons { display: flex; flex: none; }
 .new-game-buttons #new { border-start-end-radius: 0; border-end-end-radius: 0; }
 #new-options {

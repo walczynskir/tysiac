@@ -4,7 +4,7 @@ import { bindSettingsDialog } from './shared-settings.js';
 
 import { languages, translate } from './locale.js?v=0.24.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.4.5';
+import { bindCollection } from './collection-ui.js?v=1.6.4';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=0.24.0';
 
 const load = (key, fallback) => {

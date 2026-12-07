@@ -32,14 +32,14 @@
     "garden": "Ogród|Garden|Garten|Jardín|Jardin|Giardino|Сад|حديقة|बगीचा|花园",
     "tropics": "Tropiki|Tropics|Tropen|Trópico|Tropiques|Tropici|Тропіки|المناطق الاستوائية|उष्णकटिबंध|热带",
     "beach": "Plaża|Beach|Strand|Playa|Plage|Spiaggia|Пляж|شاطئ|समुद्र तट|海滩",
-    "orange-grove": "Pomarańcze|Orange Grove|Orangenhain|Naranjal|Orangeraie|Aranceto|Апельсиновий гай|بستان البرتقال|संतरे का बाग|橙园",
+    "orange-grove": "Pomarańczowy gaj|Orange Grove|Orangenhain|Naranjal|Orangeraie|Aranceto|Апельсиновий гай|بستان البرتقال|संतरे का बाग|橙园",
     "copper": "Miedź i patyna|Copper & Patina|Kupfer und Patina|Cobre y pátina|Cuivre et patine|Rame e patina|Мідь і патина|النحاس والزنجار|तांबा और हरितिमा|铜与铜绿",
     "starry-sky": "Nocne niebo|Starry Sky|Nachthimmel|Cielo nocturno|Ciel nocturne|Cielo notturno|Нічне небо|سماء الليل|रात का आसमान|夜空",
   };
-  const localeIndex = () => Math.max(0, locales.indexOf(document.documentElement.lang.split('-')[0] || 'en'));
+  const localeIndex = (language = document.documentElement.lang) => Math.max(0, locales.indexOf(language.split('-')[0] || 'en'));
   const catalogue = Object.freeze({
     standardIds, scenicIds, pictures,
-    name: id => themeNames[id]?.split('|')[localeIndex()] ?? id,
+    name: (id, language) => themeNames[id]?.split('|')[localeIndex(language)] ?? id,
     palette: id => ({ navy: 'night-sky', garden: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' })[id] ?? id
   });
 

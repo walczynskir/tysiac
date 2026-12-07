@@ -11,7 +11,6 @@
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--muted);
-  border-radius: var(--radius);
 }
 #my-progress:hover { background: var(--wash); }
 #progress-name { flex: 1; min-inline-size: 0; }
@@ -25,7 +24,6 @@
 .theme-thumbnail-page #my-progress { display: none; }
 
 /* Gaps between the header, progress, toolbar and main panel in card games. */
-.gc-card-game-layout #my-progress { border-radius: 10px; }
 body:not(.focus-game) .gc-card-game-layout:not(.game-fullscreen, .expanded) {
   --gc-card-section-gap: 12px;
   padding-block-start: var(--gc-card-section-gap);

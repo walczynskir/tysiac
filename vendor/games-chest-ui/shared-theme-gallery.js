@@ -164,6 +164,7 @@
       if (isLocked) button.setAttribute('aria-disabled', 'true');
       const miniature = text('span', '', 'gc-gallery-preview');
       miniature.setAttribute('aria-hidden', 'true');
+      miniature.dataset.gcPalette = slot;
       const sample = preview(entry);
       if (observer && sample instanceof HTMLIFrameElement) {
         miniature.dataset.gcPreviewPending = '';
@@ -173,15 +174,7 @@
         miniature.append(sample);
       }
       const name = (entry.reward ? fullScenic : fullStandard) ? catalogue.name(slot) : entry.label;
-      const title = text('strong', '', 'gc-gallery-tile-name');
-      if (!entry.reward) {
-        const swatch = text('span', '', 'gc-theme-swatch');
-        swatch.dataset.gcPalette = slot;
-        swatch.setAttribute('aria-hidden', 'true');
-        title.append(swatch);
-      }
-      title.append(text('span', name));
-      button.append(miniature, title);
+      button.append(miniature, text('strong', name, 'gc-gallery-tile-name'));
       if (entry.reward && isLocked) {
         const { count, goal, description, extra } = entry.reward;
         const detail = text('small', locked, 'gc-gallery-details');

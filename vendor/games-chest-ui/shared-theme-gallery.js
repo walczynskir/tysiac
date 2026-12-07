@@ -84,13 +84,14 @@
     title.id = dialog.id + '-title';
     dialog.setAttribute('aria-labelledby', title.id);
     const close = text('button', '', 'gc-gallery-close');
+    close.type = 'button';
     const closeIcon = text('span', '', 'gc-gallery-close-icon');
     closeIcon.setAttribute('aria-hidden', 'true');
     close.append(closeIcon);
     close.autofocus = true;
-    const form = text('form', '', 'gc-gallery-header');
-    form.method = 'dialog';
-    form.append(title, close);
+    close.addEventListener('click', () => dialog.close());
+    const header = text('div', '', 'gc-gallery-header');
+    header.append(title, close);
     const standardHeading = text('h3', '', 'gc-gallery-standard-heading');
     standardHeading.id = dialog.id + '-standard-title';
     const ordinary = text('ul', '', 'gc-gallery-grid');
@@ -101,9 +102,11 @@
     rewards.setAttribute('aria-labelledby', heading.id);
     const body = text('div', '', 'gc-gallery-body');
     body.append(standardHeading, ordinary, heading, rewards);
-    dialog.replaceChildren(form, body);
+    dialog.replaceChildren(header, body);
     const view = { title, close, body, standardHeading, ordinary, heading, rewards };
     dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      view.previewObserver?.disconnect();
       view.ordinary.replaceChildren();
       view.rewards.replaceChildren();
       view.trigger?.focus({ preventScroll: true });
@@ -116,6 +119,7 @@
   function open(dialog, { entries, featured = [], current, trigger, preview, choose, onClose, illustratedRewards = true }) {
     if (dialog.open) return;
     const view = mounted.get(dialog) ?? mount(dialog);
+    view.previewObserver?.disconnect();
     Object.assign(view, { trigger, onClose });
     const [title, , rewardTitle, close, active, locked, unlocked] = labels();
     const number = new Intl.NumberFormat(document.documentElement.lang || 'en');
@@ -134,6 +138,19 @@
       [...new Set([...featured, ...ordinary.keys()])].filter(id => ordinary.has(id)).map(id => ordinary.get(id));
     const rewards = fullScenic ? scenicIds.map(id => earned.get(id)) :
       rewardEntries.sort((a, b) => a.reward.goal - b.reward.goal);
+    const pending = new WeakMap();
+    const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(records => {
+      if (!dialog.open) return;
+      for (const { isIntersecting, target } of records) {
+        const sample = pending.get(target);
+        if (!isIntersecting || !target.isConnected || !sample) continue;
+        observer.unobserve(target);
+        target.append(sample);
+        delete target.dataset.gcPreviewPending;
+        pending.delete(target);
+      }
+    }, { root: view.body, rootMargin: '64px 0px' }) : null;
+    view.previewObserver = observer;
     const tile = entry => {
       const row = text('li');
       const button = text('button', '', 'gc-gallery-tile');
@@ -147,9 +164,24 @@
       if (isLocked) button.setAttribute('aria-disabled', 'true');
       const miniature = text('span', '', 'gc-gallery-preview');
       miniature.setAttribute('aria-hidden', 'true');
-      if (slot === 'ukraine') miniature.dataset.gcPalette = slot;
-      miniature.append(preview(entry));
-      button.append(miniature, text('strong', (entry.reward ? fullScenic : fullStandard) ? catalogue.name(slot) : entry.label));
+      const sample = preview(entry);
+      if (observer && sample instanceof HTMLIFrameElement) {
+        miniature.dataset.gcPreviewPending = '';
+        pending.set(miniature, sample);
+        observer.observe(miniature);
+      } else {
+        miniature.append(sample);
+      }
+      const name = (entry.reward ? fullScenic : fullStandard) ? catalogue.name(slot) : entry.label;
+      const title = text('strong', '', 'gc-gallery-tile-name');
+      if (!entry.reward) {
+        const swatch = text('span', '', 'gc-theme-swatch');
+        swatch.dataset.gcPalette = slot;
+        swatch.setAttribute('aria-hidden', 'true');
+        title.append(swatch);
+      }
+      title.append(text('span', name));
+      button.append(miniature, title);
       if (entry.reward && isLocked) {
         const { count, goal, description, extra } = entry.reward;
         const detail = text('small', locked, 'gc-gallery-details');

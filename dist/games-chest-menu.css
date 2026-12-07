@@ -38,13 +38,6 @@
   gap: 8px;
 }
 .game-picker-header h2 { margin: 0; font-size: 1.25rem; }
-#game-picker-close {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 1.35em;
-}
 #game-picker ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1,11 +1,12 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.12.2",
-  "revision": "4546dd28726cf7f36dbb232fb9b581b920eeb364",
+  "version": "0.12.3",
+  "revision": "bb2d383f67580ca907b96bcc63add2b668a03206",
   "game": "tysiac",
   "modules": [
     "contrast-control",
+    "dialog-buttons",
     "game-toolbar",
     "new-game-button",
     "new-game-dialog",
@@ -19,7 +20,7 @@
     "copper-table.webp": "164b006376b500f26c30eeaca14c4e4883c5dd9a28ffb8788b930df959ebfe76",
     "garden.webp": "ab8054dc6ce251f6faa46d7988d969493fdf5199d19be291b6a0f7e9f01abdd7",
     "orange-grove.webp": "2c6a514f00f3115d4cb44735ab49c962cb64660ffc90eb92c21a56a6cd6f69bb",
-    "classic-control-borders.css": "bc34e3781b739f965dd933a80991edde22b105761e3e1d3e3f9c0bb033ede12b",
+    "classic-control-borders.css": "f5f974938624ef25d3cf49ab500fd168e61b898b52b46e8a45c26daaf2e83427",
     "shared-palettes.css": "30f395c1a89f5c64d245fd18ccffdb587160279719d06747e667eface5cdc45b",
     "shared-theme-components.css": "79a3838097b4f5412eaa42377edbc672b6153023efd69ade0859c8718d5f77a2",
     "shared-theme-gallery.css": "daabc42f500659bb45c4f48796fe90ebd153ba427942853fbf14856b2ffd7e32",
@@ -31,7 +32,8 @@
     "game-toolbar.css": "6b006bfe0fda8aea944f2eea7745a0f3a0abcdc1523cc0fccb8f970cd934c237",
     "game-toolbar.js": "b295b9f361628f6b9ccfb1ac8f30860ad3b17abcda3b9feb303b05ad82094b0f",
     "contrast-control.css": "255ddab7f0a27fee936905b66fcf1a6f9fee56b1e35c6282e0b02e00bd959e57",
-    "new-game-dialog.css": "67a31b3ebd13bd5525f17025cfba34d77e361e5486246aa4e636534a8df17f6d",
-    "new-game-dialog.js": "dc9a82fae5e06113cbfc098498810af509bb2e84e736cf20bffd72aa7f5c5137"
+    "new-game-dialog.css": "6017731978d7f9b07068aa23370eadd89d493dc2c1a0eec0339eeae4f8feba39",
+    "new-game-dialog.js": "dc9a82fae5e06113cbfc098498810af509bb2e84e736cf20bffd72aa7f5c5137",
+    "dialog-buttons.css": "6a75b52ed7a52bd9e266edbaf45e48d408400e13e7c24f982e070a6aa5b47e85"
   }
 }

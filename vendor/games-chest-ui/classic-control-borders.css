@@ -2,7 +2,6 @@
   .gc-theme-preferences .gc-theme-trigger,
   .gc-theme-preferences select,
   .gc-game-toolbar > .game-tools > button,
-  .gc-new-game-dialog__actions > button,
   [data-gc-button-frames] > button,
   [data-gc-button-frames] > details > summary,
   button[data-gc-button-frame]

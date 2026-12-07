@@ -15,9 +15,9 @@
 <link rel="icon" href="logo.svg?v=0.22.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.12.2"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
-<link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=0.23.1"><link rel="stylesheet" href="card-backs.css">
+<link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=1.6.3"><link rel="stylesheet" href="card-backs.css">
 <link rel="stylesheet" href="tysiac.css?v=1.6.0">
-<link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.12.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.12.3">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.11.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.12.1"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.10.3">
 <script defer src="shared-footer.js"></script>
@@ -37,7 +37,8 @@
 <script src="vendor/games-chest-ui/shared-theme-gallery.js?v=0.10.8"></script>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-gallery.css?v=0.10.9">
 <link rel="stylesheet" href="vendor/games-chest-ui/contrast-control.css?v=0.10.2">
-<link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css?v=0.12.2">
+<link rel="stylesheet" href="vendor/games-chest-ui/classic-control-borders.css?v=0.12.3">
+<link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.12.3">
 </head>
 <body class="gc-theme-scene-page">
 <header class="masthead gc-theme-header">
@@ -97,7 +98,7 @@
   </details>
 <dialog id="theme-gallery"></dialog>
 <dialog id="progress-dialog" class="progress-summary" aria-labelledby="progress-title">
-<div class="progress-heading"><h2 id="progress-title"></h2><form method="dialog"><button id="progress-close" class="progress-summary-close" autofocus>×</button></form></div>
+<div class="progress-heading"><h2 id="progress-title"></h2><form method="dialog"><button id="progress-close" class="progress-summary-close gc-dialog-button gc-dialog-close" autofocus>×</button></form></div>
 <dl id="progress-metrics"></dl><p id="progress-reward-detail" hidden></p>
 <h3 id="points-title" data-copy="statsByVariant"></h3>
 <div id="variant-stats"></div>
@@ -121,20 +122,20 @@
   </form>
 </dialog>
   <dialog id="help" aria-labelledby="help-title">
-    <form method="dialog" class="dialog-heading"><h2 id="help-title" data-copy="help"></h2><button data-label="close">×</button></form>
+    <form method="dialog" class="dialog-heading"><h2 id="help-title" data-copy="help"></h2><button data-label="close" class="gc-dialog-button gc-dialog-close">×</button></form>
     <p data-copy="helpBid"></p><p data-copy="helpMusik"></p><p data-copy="helpPagat"></p><p data-copy="helpTrick"></p>
     <p data-copy="helpPoints"></p><p data-copy="helpThreshold"></p><p data-copy="helpBomb"></p><p data-copy="helpBombBidLimit"></p><p data-save-help></p>
   </dialog>
   <dialog id="bomb-dialog" aria-labelledby="bomb-title">
     <form method="dialog">
-      <div class="dialog-heading"><h2 id="bomb-title" data-copy="bomb"></h2><button value="cancel" data-label="close">×</button></div>
+      <div class="dialog-heading"><h2 id="bomb-title" data-copy="bomb"></h2><button value="cancel" data-label="close" class="gc-dialog-button gc-dialog-close">×</button></div>
       <p id="bomb-warning"></p>
-      <div class="actions"><button value="cancel" data-copy="cancel" autofocus></button><button value="bomb" class="primary" data-copy="useBomb"></button></div>
+      <div class="actions"><button value="cancel" data-copy="cancel" autofocus class="gc-dialog-button"></button><button value="bomb" class="primary gc-dialog-button" data-copy="useBomb"></button></div>
     </form>
   </dialog>
   <dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
     <div class="settings-shell">
-      <header class="settings-header"><div class="settings-heading"><h2 id="settings-title" data-copy="settings"></h2><button class="settings-close" type="button" data-label="close" autofocus>×</button></div><p class="settings-summary" data-copy="settingsSaved"></p></header>
+      <header class="settings-header"><div class="settings-heading"><h2 id="settings-title" data-copy="settings"></h2><button class="settings-close gc-dialog-button gc-dialog-close" type="button" data-label="close" autofocus>×</button></div><p class="settings-summary" data-copy="settingsSaved"></p></header>
       <div class="settings-body">
         <div id="settings-save-error" class="settings-save-error" role="alert" data-copy="saveError" hidden></div>
         <fieldset class="settings-section">
@@ -143,7 +144,7 @@
           <div class="setting-row">
             <label for="difficulty"><span class="setting-caption"><span data-copy="difficulty"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
             <select id="difficulty"><option value="easy" data-copy="easy"></option><option value="medium" data-copy="medium"></option><option value="hard" data-copy="hard"></option></select>
-            <button type="button" class="setting-info" aria-controls="difficulty-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="difficulty-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="active-difficulty" class="setting-description" role="status"></p>
           <p id="difficulty-note" class="setting-description" data-copy="helpDifficulty" hidden></p>
@@ -159,7 +160,7 @@
               <option value="single-paid" data-copy="bombSinglePaid"></option>
               <option value="off" data-copy="bombOff"></option>
             </select>
-            <button type="button" class="setting-info" aria-controls="bomb-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="bomb-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="bomb-note" class="setting-description" data-copy="helpBomb" hidden></p>
           </div>
@@ -171,7 +172,7 @@
               <option value="100" data-copy="bombForced100"></option>
               <option value="120" data-copy="bombUpTo120"></option>
             </select>
-            <button type="button" class="setting-info" aria-controls="bomb-bid-limit-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="bomb-bid-limit-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="bomb-bid-limit-note" class="setting-description" data-copy="helpBombBidLimit" hidden></p>
           </div>
@@ -179,28 +180,28 @@
           <div class="setting-row">
             <label for="threshold"><span class="setting-caption"><span data-copy="threshold"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
             <select id="threshold"><option value="800">800</option><option value="900">900</option></select>
-            <button type="button" class="setting-info" aria-controls="threshold-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="threshold-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="threshold-note" class="setting-description" data-copy="helpThreshold" hidden></p>
           </div>
           <div class="setting-item">
           <div class="setting-row">
             <label for="must-trump"><input type="checkbox" id="must-trump"><span class="setting-caption"><span data-copy="mustTrump"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
-            <button type="button" class="setting-info" aria-controls="must-trump-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="must-trump-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="must-trump-note" class="setting-description" data-copy="helpMustTrump" hidden></p>
           </div>
           <div class="setting-item">
           <div class="setting-row">
             <label for="must-overtake"><input type="checkbox" id="must-overtake"><span class="setting-caption"><span data-copy="mustOvertake"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
-            <button type="button" class="setting-info" aria-controls="must-overtake-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="must-overtake-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="must-overtake-note" class="setting-description" data-copy="helpMustOvertake" hidden></p>
           </div>
           <div class="setting-item">
           <div class="setting-row">
             <label for="limit-bidding"><input type="checkbox" id="limit-bidding" checked><span class="setting-caption"><span data-copy="limitBidding"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
-            <button type="button" class="setting-info" aria-controls="limit-bidding-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="limit-bidding-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="limit-bidding-note" class="setting-description" data-copy="helpLimitBidding" hidden></p>
           </div>
@@ -210,21 +211,21 @@
           <div class="setting-item">
             <div class="setting-row">
               <label for="newest-scores"><input type="checkbox" id="newest-scores"><span class="setting-caption"><span data-copy="newestScores"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
-              <button type="button" class="setting-info" aria-controls="newest-scores-note" aria-expanded="false" data-label="info">ⓘ</button>
+              <button type="button" class="setting-info gc-dialog-button" aria-controls="newest-scores-note" aria-expanded="false" data-label="info">ⓘ</button>
             </div>
             <p id="newest-scores-note" class="setting-description" data-copy="helpNewestScores" hidden></p>
           </div>
           <div class="setting-item">
           <div class="setting-row">
             <label for="history-enabled"><input type="checkbox" id="history-enabled"><span class="setting-caption"><span data-copy="undoRedo"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
-            <button type="button" class="setting-info" aria-controls="undo-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="undo-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="undo-note" class="setting-description" data-copy="helpUndo" hidden></p>
           </div>
           <div class="setting-item">
           <div class="setting-row">
             <label for="trick-history-enabled"><input type="checkbox" id="trick-history-enabled"><span class="setting-caption"><span data-copy="trickHistory"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
-            <button type="button" class="setting-info" aria-controls="trick-history-note" aria-expanded="false" data-label="info">ⓘ</button>
+            <button type="button" class="setting-info gc-dialog-button" aria-controls="trick-history-note" aria-expanded="false" data-label="info">ⓘ</button>
           </div>
           <p id="trick-history-note" class="setting-description" data-copy="helpTrickHistory" hidden></p>
           </div>
@@ -232,7 +233,7 @@
       <section class="settings-section" aria-labelledby="backup-title">
         <h3 id="backup-title"></h3>
         <p id="backup-note" class="settings-file-scope"></p>
-        <div class="settings-backup-actions"><button id="export" type="button"></button><button id="import" type="button"></button></div>
+        <div class="settings-backup-actions"><button id="export" type="button" class="gc-dialog-button"></button><button id="import" type="button" class="gc-dialog-button"></button></div>
         <input id="backup-file" type="file" accept=".json,application/json" hidden><p id="backup-status" role="status"></p>
       </section>
       </div>
@@ -241,13 +242,13 @@
 <dialog id="confirm-import" aria-labelledby="import-title">
   <form method="dialog">
     <h2 id="import-title"></h2><p id="import-note"></p><p id="import-count"></p>
-    <div class="actions"><button value="cancel" data-copy="cancel" autofocus></button><button value="restore" class="primary" id="restore"></button></div>
+    <div class="actions"><button value="cancel" data-copy="cancel" autofocus class="gc-dialog-button"></button><button value="restore" class="primary gc-dialog-button" id="restore"></button></div>
   </form>
 </dialog>
 <dialog id="game-picker" aria-labelledby="game-picker-title" translate="no">
   <div class="game-picker-header">
     <h2 id="game-picker-title">Inne gry</h2>
-    <form method="dialog"><button id="game-picker-close" type="submit" aria-label="Zamknij" autofocus>×</button></form>
+    <form method="dialog"><button id="game-picker-close" type="submit" aria-label="Zamknij" autofocus class="gc-dialog-button gc-dialog-close">×</button></form>
   </div>
   <ul id="game-picker-list" aria-labelledby="game-picker-title"></ul>
   <a class="all-games game-picker-link" href="https://games-chest.com/">Wszystkie gry</a>
@@ -265,7 +266,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.6.2</span>
+    <span id="footer-version" translate="no">v1.6.3</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

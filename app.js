@@ -270,7 +270,7 @@ function renderActions() {
   hand.style.setProperty('--gaps', Math.max(1, cards.length - 1));
   area.replaceChildren();
   if (game.phase === 'finished') {
-    const newGame = button(t('new'), () => openNewGame(true), 'primary gc-theme-action');
+    const newGame = button(t('new'), event => openNewGame(true, event.currentTarget), 'primary gc-theme-action');
     newGame.setAttribute('aria-haspopup', 'dialog');
     newGame.setAttribute('aria-controls', 'new-dialog');
     area.append(newGame);
@@ -697,15 +697,16 @@ $('settings').addEventListener('close', () => GamesChestToolbar.focus($('setting
 $('help').addEventListener('close', () => GamesChestToolbar.focus($('help-button')));
 $('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 
-let newGameOpener;
+const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'));
 function openNewGame(choosePlayers, opener) {
-  newGameOpener = opener;
   clearTimeout(timer);
   $('new-form').elements.players.value = game.pagat ? 'pagat' : String(game.players);
   $('new-form').querySelector('.player-options').hidden = !choosePlayers;
-  $('new-dialog').returnValue = '';
   $('restart-note').hidden = matchResult(game, hasStarted) !== 'abandoned';
-  $('new-dialog').showModal();
+  showNewGameDialog({
+    opener,
+    initialFocus: choosePlayers ? $('new-form').querySelector('input[name=players]:checked') : undefined
+  });
 }
 
 function beginMatch(variant) {
@@ -732,10 +733,7 @@ function beginMatch(variant) {
 $('new').onclick = () => matchResult(game, hasStarted) === 'abandoned' ? openNewGame(false, $('new'))
   : beginMatch(game.pagat ? 'pagat' : game.players);
 $('new-options').onclick = () => openNewGame(true, $('new-options'));
-$('new-dialog').addEventListener('close', () => {
-  newGameOpener?.focus({ preventScroll: true });
-  schedule();
-});
+$('new-dialog').addEventListener('close', schedule);
 $('new-form').addEventListener('submit', event => {
   if (event.submitter?.value !== 'start') return;
   const variant = event.currentTarget.elements.players.value;

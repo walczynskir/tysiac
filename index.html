@@ -16,7 +16,8 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.10.7"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="shared-settings.css"><link rel="stylesheet" href="shared-footer.css">
 <link rel="stylesheet" href="shared-player-editor.css"><link rel="stylesheet" href="games-chest-menu.css?v=0.23.1"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=1.5.0">
+<link rel="stylesheet" href="tysiac.css?v=1.6.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.12.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.11.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-toolbar.css?v=0.11.0"><link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.10.3">
 <script defer src="shared-footer.js"></script>
@@ -28,7 +29,8 @@
 <script defer src="preferences-strings.js"></script><script defer src="shared-preferences.js"></script><script defer src="shared-progress-backup.js"></script>
 <script defer src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.11.0"></script>
-<script type="module" src="app.js?v=1.5.0"></script>
+<script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.12.0"></script>
+<script type="module" src="app.js?v=1.6.0"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="thousand.games-chest.com,walczynskir.github.io" data-tag="tysiac" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <link rel="stylesheet" href="shared-welcome.css?v=1.2.0">
 <script defer src="shared-welcome.js?v=1.2.0" data-game="tysiac"></script>
@@ -100,9 +102,10 @@
 <div id="variant-stats"></div>
 <p id="variant-stats-note" data-copy="unknownVariantNote" hidden></p>
 </dialog>
-  <dialog id="new-dialog" aria-labelledby="new-title">
-    <form id="new-form" method="dialog">
-      <div class="dialog-heading"><h2 id="new-title" data-copy="new"></h2><button value="cancel" type="submit" data-label="close">×</button></div>
+  <dialog id="new-dialog" aria-labelledby="new-title" class="gc-new-game-dialog">
+  <form id="new-form" method="dialog" class="gc-new-game-dialog__layout">
+    <header class="gc-new-game-dialog__header"><h2 id="new-title" data-copy="new"></h2></header>
+    <div class="gc-new-game-dialog__body">
       <fieldset class="player-options">
         <legend data-copy="players"></legend>
         <div>
@@ -111,10 +114,11 @@
           <label class="pagat-option"><input type="radio" name="players" value="pagat"><span data-copy="pagatVariant"></span></label>
         </div>
       </fieldset>
-      <p id="restart-note" data-copy="restart"></p>
-      <div class="actions"><button value="cancel" data-copy="cancel"></button><button value="start" class="primary" data-copy="start"></button></div>
-    </form>
-  </dialog>
+      <p id="restart-note" data-gc-dialog-description data-copy="restart"></p>
+    </div>
+    <div class="gc-new-game-dialog__footer"><div class="gc-new-game-dialog__actions"><button type="button" data-gc-dialog-cancel>Anuluj</button><button value="start" class="primary" data-copy="start"></button></div></div>
+  </form>
+</dialog>
   <dialog id="help" aria-labelledby="help-title">
     <form method="dialog" class="dialog-heading"><h2 id="help-title" data-copy="help"></h2><button data-label="close">×</button></form>
     <p data-copy="helpBid"></p><p data-copy="helpMusik"></p><p data-copy="helpPagat"></p><p data-copy="helpTrick"></p>
@@ -260,7 +264,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="./credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.5.0</span>
+    <span id="footer-version" translate="no">v1.6.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

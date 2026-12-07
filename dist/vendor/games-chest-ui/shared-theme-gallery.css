@@ -22,8 +22,10 @@ body:has(.gc-theme-gallery[open]) { overflow: hidden; }
 
 .gc-theme-preferences .gc-theme-trigger {
   display: flex;
+  flex-wrap: wrap;
+  align-content: center;
   align-items: center;
-  gap: .45em;
+  gap: 2px .45em;
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 44px;
@@ -39,11 +41,8 @@ body:has(.gc-theme-gallery[open]) { overflow: hidden; }
   text-align: start;
   overflow-wrap: anywhere;
 }
-@media (max-width: 360px) {
+@media (max-width: 420px) {
   .gc-theme-preferences .gc-theme-trigger {
-    flex-wrap: wrap;
-    align-content: center;
-    row-gap: 2px;
     padding-inline: .4em;
   }
 }

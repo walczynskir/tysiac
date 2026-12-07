@@ -147,6 +147,7 @@
       if (isLocked) button.setAttribute('aria-disabled', 'true');
       const miniature = text('span', '', 'gc-gallery-preview');
       miniature.setAttribute('aria-hidden', 'true');
+      if (slot === 'ukraine') miniature.dataset.gcPalette = slot;
       miniature.append(preview(entry));
       button.append(miniature, text('strong', (entry.reward ? fullScenic : fullStandard) ? catalogue.name(slot) : entry.label));
       if (entry.reward && isLocked) {

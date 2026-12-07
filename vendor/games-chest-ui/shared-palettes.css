@@ -84,6 +84,8 @@
   --palette-primary-ink: var(--palette-ink);
   --palette-header-bg: var(--palette-accent);
   --palette-header-ink: #fff;
+  --palette-swatch-accent: var(--palette-header-bg);
+  --palette-swatch-paper: var(--palette-primary-bg);
   --palette-panel: var(--palette-ink);
 }
 

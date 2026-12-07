@@ -114,11 +114,14 @@
   font-family: inherit;
 }
 :root[data-theme] .gc-theme-preferences select {
-  background: var(--palette-paper, var(--paper));
+  background-color: var(--palette-paper, var(--paper));
   color: var(--palette-ink, var(--ink));
   border-color: var(--gc-theme-header-line);
-  border-radius: 12px;
+  border-radius: var(--palette-control-radius, 12px);
   font-weight: 600;
+}
+:root[data-theme] #my-progress {
+  border-radius: var(--palette-progress-radius, 10px);
 }
 :root:is([data-theme="ukraine"], [data-theme="energy"], [data-theme="aurora"], [data-theme="obsidian"])
   .gc-theme-header :is(#contrast, #contrast-toggle) {

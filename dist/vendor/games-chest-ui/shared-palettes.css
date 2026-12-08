@@ -164,6 +164,11 @@
   --palette-header-bg: #ffab00;
 }
 
+:root:not([data-gc-palette])[data-theme="tangerine"],
+[data-gc-palette="tangerine"] {
+  --palette-control-line: var(--palette-accent);
+}
+
 :root:not([data-gc-palette])[data-theme="night-sky"],
 :root:not([data-gc-palette])[data-theme="starry-sky"],
 :root:not([data-gc-palette])[data-theme="navy"],

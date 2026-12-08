@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.15.2",
-  "revision": "a40e422cd1f9ca808c4d9d7f75f5590224df7887",
+  "version": "0.15.3",
+  "revision": "10af3b8da7d84f6fee077e3d1888e511e5d4626a",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -12,6 +12,7 @@
     "game-toolbar",
     "new-game-button",
     "new-game-dialog",
+    "pwa",
     "theme",
     "theme-gallery"
   ],
@@ -20,6 +21,9 @@
     "beach.webp": "8c8d880108cc48b19247954b735eaec5c45e875fa2b0db5e867ec5a62f5ac17c",
     "copper-portrait.webp": "b9c8662aae880d03834a2932568300648b25d01db44434848f12d4761562876d",
     "copper-table.webp": "164b006376b500f26c30eeaca14c4e4883c5dd9a28ffb8788b930df959ebfe76",
+    "game-install.js": "f69cf236d239d4bb676529f36f11a8ceaccd6bdfed5cf19ca879cf9887f77548",
+    "game-update.js": "7fa64f9d979167b70ddd3662d4f3bed22f47b45cb5e604681c949001103b2149",
+    "game-update.css": "c11b3ef2c12b249af914e43296ad7edf2549643a1d2c67e3a3ae7e7ec03c1c85",
     "garden.webp": "ab8054dc6ce251f6faa46d7988d969493fdf5199d19be291b6a0f7e9f01abdd7",
     "orange-grove.webp": "2c6a514f00f3115d4cb44735ab49c962cb64660ffc90eb92c21a56a6cd6f69bb",
     "classic-control-borders.css": "f5f974938624ef25d3cf49ab500fd168e61b898b52b46e8a45c26daaf2e83427",

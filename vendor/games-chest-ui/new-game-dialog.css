@@ -85,8 +85,8 @@ dialog.gc-new-game-dialog[open] { display: flex; }
   display: grid;
   flex: none;
   gap: 6px;
-  padding: 8px var(--gc-new-dialog-pad) var(--gc-new-dialog-pad);
-  border-block-start: 1px solid var(--gc-new-dialog-line);
+  padding: 14px var(--gc-new-dialog-pad);
+  border-block-start: 1px solid color-mix(in srgb, var(--gc-new-dialog-line) 60%, var(--gc-new-dialog-bg));
 }
 
 .gc-new-game-dialog .gc-new-game-dialog__actions {

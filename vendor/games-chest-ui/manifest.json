@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.13.5",
-  "revision": "a410b3a637f2078e10db790e4292909f85b31550",
+  "version": "0.13.6",
+  "revision": "b2de768a142ec197d1ba818477393c527eb2d4b5",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -32,7 +32,7 @@
     "game-toolbar.css": "6b006bfe0fda8aea944f2eea7745a0f3a0abcdc1523cc0fccb8f970cd934c237",
     "game-toolbar.js": "b295b9f361628f6b9ccfb1ac8f30860ad3b17abcda3b9feb303b05ad82094b0f",
     "contrast-control.css": "255ddab7f0a27fee936905b66fcf1a6f9fee56b1e35c6282e0b02e00bd959e57",
-    "new-game-dialog.css": "cc95ced6b926fefc1929797ed27fd2c462a461f84e796ebd4caa8461cb689496",
+    "new-game-dialog.css": "7eeb70de0cfa7e6c1e50a69476662c261d1ece7da7395a08b51c43092d18bc88",
     "new-game-dialog.js": "11c6d508ba510880359812301de7dafefa082bf530567243ca2b37ac51eb28e6",
     "dialog-buttons.css": "6a75b52ed7a52bd9e266edbaf45e48d408400e13e7c24f982e070a6aa5b47e85"
   }

@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.15.3",
-  "revision": "10af3b8da7d84f6fee077e3d1888e511e5d4626a",
+  "version": "0.15.6",
+  "revision": "1a445864030aa478bbda604eee5dd1f4e66d4e2b",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -14,7 +14,8 @@
     "new-game-dialog",
     "pwa",
     "theme",
-    "theme-gallery"
+    "theme-gallery",
+    "welcome"
   ],
   "files": {
     "andromeda-portrait.webp": "c6eaf48fe74f0a8087c1f51e5c303f9b5acb5851682299f6701454aed6e34ca9",
@@ -29,13 +30,15 @@
     "classic-control-borders.css": "f5f974938624ef25d3cf49ab500fd168e61b898b52b46e8a45c26daaf2e83427",
     "shared-palettes.css": "d6e0a6243c0d054b88da13ef09dd3712df59c64ed21dcfd266bf9e29a56e1968",
     "game-panel.css": "80e2d056df299c714715dfd0a2315929347333ca2f3df4c80e0fdf7b225f70d0",
-    "game-header.css": "070714c6c170b6355d4e8db37a7c4bf1e9c825a370a7a99a0f510658597f0e9f",
+    "game-header.css": "dfd6abe8b827f96339028777ad42b2fdde781b5a2423ef02b231f24e87c539b3",
     "game-header.js": "7a257db7ee1af3ab211205bd3630443c3b38f961d583b450d0b7013d591e4dec",
     "language-menu.js": "c7b6ff524b5b36061356edc6bfad82bbfb7dcc850f90e0c73d7bdc23e3bbe962",
     "language-flags.png": "191ce25120ed6cd0a7d3763b59b66a5e13d89c09a1f01c6dc95e299ddad163b1",
     "shared-theme-components.css": "79a3838097b4f5412eaa42377edbc672b6153023efd69ade0859c8718d5f77a2",
     "shared-theme-gallery.css": "5af03b28fb6d10ef563a3da36332e6529323d94fa4badffa5d10845feb374f9d",
     "shared-theme-gallery.js": "02819934a372477e106940005905632fb8a24b4a660001c05a8e90ffc5feb3cd",
+    "shared-welcome.css": "03037d724823b55804ce6f223c37f0565b303e016a332e40c1daa7f8572964ab",
+    "shared-welcome.js": "0756866f5c399d78adc471637e114bff2f4592d55868afdf7199945757e579b5",
     "starry-sky.webp": "0e31bc4e08c29552ec0a8ad38c415de644986e1058dc320c860e094df352792f",
     "tropics.webp": "ab7eb54cb48351db5cd60eb44213585beacb22bb9ca61daca11e06f8f843389b",
     "new-game-button.css": "809b7373b34b775c9c13e8906d5de048a0fce382ed58675788bcd58fd65267ee",

@@ -136,15 +136,19 @@
 
     const dialog = document.createElement('dialog');
     dialog.id = 'gc-welcome';
+    dialog.className = 'gc-welcome';
     dialog.translate = false;
     dialog.setAttribute('aria-labelledby', 'gc-welcome-title');
     dialog.innerHTML = `<form method="dialog">
-      <h2 id="gc-welcome-title"></h2>
+      <div class="gc-welcome-heading">
+        <h2 id="gc-welcome-title"></h2>
+        <button class="gc-dialog-button gc-dialog-close" type="submit"></button>
+      </div>
       <p class="gc-welcome-rules"></p>
       <p class="gc-welcome-tips"></p>
       <label class="gc-welcome-opt-out"><input type="checkbox"><span></span></label>
       <p class="gc-welcome-status" role="status"></p>
-      <div class="gc-welcome-actions"><button class="primary gc-theme-action" autofocus></button></div>
+      <div class="gc-welcome-actions"><button class="primary gc-dialog-button" type="submit" autofocus></button></div>
     </form>`;
     document.body.append(dialog);
 
@@ -165,7 +169,8 @@
       dialog.querySelector('.gc-welcome-rules').textContent = rules[language] ?? rules[1];
       dialog.querySelector('.gc-welcome-tips').textContent = game === 'poker' ? '' : tips.trim();
       dialog.querySelector('label span').textContent = skip;
-      dialog.querySelector('button').textContent = close;
+      dialog.querySelector('.gc-dialog-close').setAttribute('aria-label', close);
+      dialog.querySelector('.gc-welcome-actions button').textContent = close;
       errorLabel = error;
       status.textContent = failed ? errorLabel : '';
     }

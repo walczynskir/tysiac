@@ -266,10 +266,19 @@
 }
 
 @container gc-game-header (inline-size <= 32rem) {
-  .gc-game-header:has(.gc-preference-fields > .gc-game-header__language + .gc-theme-trigger)
+  .gc-game-header:not([data-gc-header-inline]):has(.gc-preference-fields > .gc-game-header__language + .gc-theme-trigger)
     .gc-game-header__accessibility:has(> [data-gc-contrast] + .gc-game-header__text-size) {
     inline-size: max-content;
     min-inline-size: var(--gc-game-header-column);
+  }
+
+  [data-gc-header-inline] .gc-game-header__identity:has(> .gc-game-header__accessibility),
+  [data-gc-header-inline] .gc-game-header__accessibility {
+    flex-wrap: nowrap;
+  }
+
+  [data-gc-header-inline] .gc-game-header__accessibility {
+    flex: 1 0 auto;
   }
 
   .gc-game-header__accessibility:has(> .gc-game-header__text-size) > [data-gc-contrast] {

@@ -50,7 +50,7 @@
   border: solid currentColor;
   border-width: 0 2.5px 2.5px 0;
   /* The visible chevron occupies the lower half of the rotated square. */
-  transform: translateY(-4px) rotate(45deg);
+  transform: translateY(-3.5px) rotate(45deg);
 }
 
 .gc-new-game > button:focus-visible {

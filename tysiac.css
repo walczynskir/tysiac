@@ -97,7 +97,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 #received-card { margin: 3px 0 0; font-size: .88em; overflow-wrap: anywhere; }
 #received-card .red { color: var(--red-suit); }
 #table-hint {
-  justify-self: center; margin: 0; padding: 2px 8px; border-radius: 10px;
+  justify-self: center; margin: 0; padding: 2px 8px;
   font-size: .75rem; font-weight: 700; line-height: 1.2; text-align: center;
 }
 #table-hint:empty { min-block-size: calc(1.2em + 4px); visibility: hidden; }

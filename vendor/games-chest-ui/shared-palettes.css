@@ -7,6 +7,7 @@
   --palette-control-radius: 12px;
   --palette-toolbar-radius: initial;
   --palette-progress-radius: var(--palette-control-radius);
+  --palette-game-panel-radius: min(var(--palette-control-radius), 16px);
   --palette-contrast-control-radius: 2px;
   --palette-header-bg: var(--palette-paper);
   --palette-header-ink: var(--palette-ink);

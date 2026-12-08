@@ -28,6 +28,7 @@
 }
 
 .gc-new-game > button.gc-new-game__options {
+  position: relative;
   inline-size: 32px;
   min-inline-size: 32px;
   padding-inline: 0;
@@ -41,11 +42,15 @@
 
 .gc-new-game__options::before {
   content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
   inline-size: 10px;
   block-size: 10px;
   border: solid currentColor;
   border-width: 0 2.5px 2.5px 0;
-  transform: translateY(-2px) rotate(45deg);
+  /* The visible chevron occupies the lower half of the rotated square. */
+  transform: translateY(-4px) rotate(45deg);
 }
 
 .gc-new-game > button:focus-visible {

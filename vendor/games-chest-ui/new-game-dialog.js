@@ -28,13 +28,24 @@
     function sizeActions() {
       if (!actions || !dialog.open) return;
       actions.style.removeProperty('--gc-new-dialog-action-width');
+      actions.removeAttribute('data-gc-actions-compact');
       const buttons = actions.querySelectorAll(':scope > button:not([hidden])');
-      const widths = Array.from(buttons, button => button.getBoundingClientRect().width).filter(Boolean);
-      const width = Math.ceil(Math.max(0, ...widths));
+      const visibleButtons = [...buttons].filter(button => button.getBoundingClientRect().width);
+      const measureWidth = () => Math.ceil(Math.max(0,
+        ...visibleButtons.map(button => button.getBoundingClientRect().width)));
+      const count = visibleButtons.length;
       const gap = parseFloat(getComputedStyle(actions).columnGap) || 0;
-      const rowWidth = widths.length * width + (widths.length - 1) * gap;
-      actions.toggleAttribute('data-gc-actions-stacked',
-        widths.length > 1 && rowWidth > actions.getBoundingClientRect().width);
+      const availableWidth = actions.getBoundingClientRect().width;
+      const fitsRow = width => count * width + (count - 1) * gap <= availableWidth;
+      let width = measureWidth();
+      if (count > 1 && !fitsRow(width) &&
+          visibleButtons.some(button => button.querySelector(':scope > [data-gc-action-compact]'))) {
+        actions.setAttribute('data-gc-actions-compact', '');
+        const compactWidth = measureWidth();
+        if (fitsRow(compactWidth)) width = compactWidth;
+        else actions.removeAttribute('data-gc-actions-compact');
+      }
+      actions.toggleAttribute('data-gc-actions-stacked', count > 1 && !fitsRow(width));
       if (width) actions.style.setProperty('--gc-new-dialog-action-width', width + 'px');
     }
 

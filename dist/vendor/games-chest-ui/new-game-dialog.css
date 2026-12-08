@@ -98,7 +98,7 @@ dialog.gc-new-game-dialog[open] { display: flex; }
 
 .gc-new-game-dialog .gc-new-game-dialog__actions[data-gc-actions-stacked] {
   flex-direction: column;
-  align-items: end;
+  align-items: center;
 }
 
 .gc-new-game-dialog .gc-new-game-dialog__actions > button {
@@ -108,3 +108,12 @@ dialog.gc-new-game-dialog[open] { display: flex; }
 }
 
 .gc-new-game-dialog .gc-new-game-dialog__actions > button[hidden] { display: none; }
+
+.gc-new-game-dialog__actions > button > [data-gc-action-compact],
+.gc-new-game-dialog__actions[data-gc-actions-compact] > button:has(> [data-gc-action-compact]) > [data-gc-action-label] {
+  display: none;
+}
+
+.gc-new-game-dialog__actions[data-gc-actions-compact] > button > [data-gc-action-compact] {
+  display: inline;
+}

@@ -1,3 +1,7 @@
+# 1.6.10
+
+- Stopka okna „Nowa gra” ma po 14 px odstępu nad i pod przyciskami oraz subtelniejszą kreskę.
+
 # 1.6.9
 
 - Wąskie okno „Nowa gra” wyśrodkowuje pionową kolumnę równych przycisków.

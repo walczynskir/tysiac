@@ -1,3 +1,7 @@
+## 1.6.18
+
+- Przycisk „Wprowadzenie do gry” w Ustawieniach używa obramowania i narożników aktywnego motywu.
+
 ## 1.6.17
 
 - Wzmocniono obramowania pól i przycisków w motywie Mandarynka.

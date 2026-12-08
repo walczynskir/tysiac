@@ -6,6 +6,35 @@
     hi: ['बंद करें', 'रद्द करें'], 'zh-Hans': ['关闭', '取消']
   };
 
+  function mountScrollRegion(body) {
+    const region = body?.querySelector('[data-gc-dialog-scroll]');
+    if (!region) return;
+
+    const frame = body.ownerDocument.createElement('div');
+    frame.className = 'gc-new-game-dialog__scroll-frame';
+    region.before(frame);
+    frame.append(region);
+
+    function updateHint() {
+      frame.toggleAttribute('data-gc-scroll-more',
+        region.scrollHeight - region.clientHeight - region.scrollTop > 1);
+    }
+
+    region.addEventListener('focusin', event => {
+      const option = event.target.closest('label') ?? event.target;
+      const item = option.getBoundingClientRect();
+      const viewport = region.getBoundingClientRect();
+      const endPadding = parseFloat(getComputedStyle(region).scrollPaddingBlockEnd) || 0;
+      if (item.top < viewport.top) region.scrollTop += item.top - viewport.top;
+      else if (item.bottom > viewport.bottom - endPadding) {
+        region.scrollTop += item.bottom - viewport.bottom + endPadding;
+      }
+    });
+    region.addEventListener('scroll', updateHint, { passive: true });
+    new ResizeObserver(updateHint).observe(region);
+    new MutationObserver(updateHint).observe(region, { subtree: true, childList: true, characterData: true });
+  }
+
   function mount(dialog) {
     const doc = dialog.ownerDocument;
     const header = dialog.querySelector('.gc-new-game-dialog__header');
@@ -15,6 +44,7 @@
 
     const dismiss = dialog.querySelector('[data-gc-dialog-cancel]');
     const actions = dialog.querySelector('.gc-new-game-dialog__actions');
+    mountScrollRegion(dialog.querySelector('.gc-new-game-dialog__body'));
     const close = doc.createElement('button');
     close.type = 'button';
     close.className = 'gc-dialog-button gc-dialog-close gc-new-game-dialog__close';

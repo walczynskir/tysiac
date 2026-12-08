@@ -129,6 +129,7 @@
     section.translate = false;
     const trigger = document.createElement('button');
     trigger.type = 'button';
+    trigger.className = 'gc-dialog-button';
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-controls', 'gc-welcome');
     section.append(trigger);

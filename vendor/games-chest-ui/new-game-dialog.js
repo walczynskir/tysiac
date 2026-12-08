@@ -14,6 +14,7 @@
     dialog.setAttribute('aria-labelledby', title.id);
 
     const dismiss = dialog.querySelector('[data-gc-dialog-cancel]');
+    const actions = dialog.querySelector('.gc-new-game-dialog__actions');
     const close = doc.createElement('button');
     close.type = 'button';
     close.className = 'gc-dialog-button gc-dialog-close gc-new-game-dialog__close';
@@ -23,6 +24,26 @@
     close.addEventListener('click', cancel);
     dismiss?.addEventListener('click', cancel);
     if (dismiss) dismiss.translate = false;
+
+    function sizeActions() {
+      if (!actions || !dialog.open) return;
+      actions.style.removeProperty('--gc-new-dialog-action-width');
+      const buttons = actions.querySelectorAll(':scope > button:not([hidden])');
+      const width = Math.max(0, ...Array.from(buttons, button => button.getBoundingClientRect().width));
+      if (width) actions.style.setProperty('--gc-new-dialog-action-width', Math.ceil(width) + 'px');
+    }
+
+    if (actions) {
+      let frame;
+      const refreshActions = () => {
+        if (frame || !dialog.open) return;
+        frame = requestAnimationFrame(() => { frame = undefined; sizeActions(); });
+      };
+      new ResizeObserver(refreshActions).observe(actions);
+      new MutationObserver(refreshActions).observe(actions, {
+        subtree: true, childList: true, characterData: true, attributeFilter: ['hidden']
+      });
+    }
 
     let trigger;
     dialog.addEventListener('close', () => {
@@ -47,6 +68,8 @@
       dialog.querySelector('[autofocus]')?.removeAttribute('autofocus');
       initialFocus.autofocus = true;
       dialog.showModal();
+      sizeActions();
+      doc.fonts?.ready.then(sizeActions);
       initialFocus.focus({ preventScroll: true });
     };
   }

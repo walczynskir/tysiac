@@ -29,8 +29,13 @@
       if (!actions || !dialog.open) return;
       actions.style.removeProperty('--gc-new-dialog-action-width');
       const buttons = actions.querySelectorAll(':scope > button:not([hidden])');
-      const width = Math.max(0, ...Array.from(buttons, button => button.getBoundingClientRect().width));
-      if (width) actions.style.setProperty('--gc-new-dialog-action-width', Math.ceil(width) + 'px');
+      const widths = Array.from(buttons, button => button.getBoundingClientRect().width).filter(Boolean);
+      const width = Math.ceil(Math.max(0, ...widths));
+      const gap = parseFloat(getComputedStyle(actions).columnGap) || 0;
+      const rowWidth = widths.length * width + (widths.length - 1) * gap;
+      actions.toggleAttribute('data-gc-actions-stacked',
+        widths.length > 1 && rowWidth > actions.getBoundingClientRect().width);
+      if (width) actions.style.setProperty('--gc-new-dialog-action-width', width + 'px');
     }
 
     if (actions) {

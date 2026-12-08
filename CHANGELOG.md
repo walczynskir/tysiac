@@ -1,3 +1,7 @@
+# 1.6.8
+
+- Stopka okna „Nowa gra” układa wszystkie akcje w jednym wierszu lub w jednej kolumnie.
+
 # 1.6.7
 
 - Przyciski w stopce okna „Nowa gra” mają równą szerokość i wyrównują się do końca wiersza w każdym języku.

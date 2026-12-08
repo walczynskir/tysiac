@@ -91,10 +91,14 @@ dialog.gc-new-game-dialog[open] { display: flex; }
 
 .gc-new-game-dialog .gc-new-game-dialog__actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: end;
   min-inline-size: 0;
   gap: 6px;
+}
+
+.gc-new-game-dialog .gc-new-game-dialog__actions[data-gc-actions-stacked] {
+  flex-direction: column;
+  align-items: end;
 }
 
 .gc-new-game-dialog .gc-new-game-dialog__actions > button {

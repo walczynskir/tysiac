@@ -32,6 +32,7 @@ dialog.gc-new-game-dialog[open] { display: flex; }
 }
 
 .gc-new-game-dialog .gc-new-game-dialog__header {
+  --gc-new-dialog-header-ink: var(--gc-dialog-button-primary-ink, var(--palette-primary-ink, var(--gc-new-dialog-ink)));
   display: grid;
   flex: none;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -45,15 +46,24 @@ dialog.gc-new-game-dialog[open] { display: flex; }
   border: 0;
   border-block-end: 1px solid var(--gc-new-dialog-line);
   border-radius: 0;
-  background: var(--gc-new-dialog-bg);
+  background: var(--gc-dialog-button-primary, var(--palette-primary-bg, var(--gc-new-dialog-bg)));
+  color: var(--gc-new-dialog-header-ink);
 }
 
-.gc-new-game-dialog__header > :is(h2, p) { margin: 0; overflow-wrap: anywhere; }
+.gc-new-game-dialog .gc-new-game-dialog__header > :is(h2, p) {
+  margin: 0;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
 .gc-new-game-dialog__header > p { grid-column: 1 / -1; }
 
 .gc-new-game-dialog .gc-new-game-dialog__close {
   grid-column: 2;
   grid-row: 1;
+}
+
+:root dialog.gc-new-game-dialog .gc-new-game-dialog__close:focus-visible {
+  outline-color: var(--gc-new-dialog-header-ink);
 }
 
 .gc-new-game-dialog .gc-new-game-dialog__body {

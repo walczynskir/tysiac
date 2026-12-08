@@ -1,3 +1,7 @@
+# 1.6.13
+
+- Narożniki panelu gry i pól komunikatów korzystają z aktywnego motywu.
+
 # 1.6.12
 
 - Doprecyzowano pionowe wyśrodkowanie strzałki w przycisku „Nowa gra”.

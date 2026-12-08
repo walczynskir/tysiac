@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.13.6",
-  "revision": "b2de768a142ec197d1ba818477393c527eb2d4b5",
+  "version": "0.13.7",
+  "revision": "22a1c452273e6cdc3cbf2cbdbfad5c664a072c81",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -27,7 +27,7 @@
     "shared-theme-gallery.js": "02819934a372477e106940005905632fb8a24b4a660001c05a8e90ffc5feb3cd",
     "starry-sky.webp": "0e31bc4e08c29552ec0a8ad38c415de644986e1058dc320c860e094df352792f",
     "tropics.webp": "ab7eb54cb48351db5cd60eb44213585beacb22bb9ca61daca11e06f8f843389b",
-    "new-game-button.css": "4b2300467b012acbdb5317cdcb0021a59fd1b794e79f092b150ad71fcb6d0918",
+    "new-game-button.css": "447d2b26a4e9635692e21f864f7f52e834f83252e506ab98803f1474d3546b62",
     "new-game-button.js": "48167b9e62577e56c7b35f45e85b3afe72a17399b9cdba8c7ba8fc3a919176fd",
     "game-toolbar.css": "6b006bfe0fda8aea944f2eea7745a0f3a0abcdc1523cc0fccb8f970cd934c237",
     "game-toolbar.js": "b295b9f361628f6b9ccfb1ac8f30860ad3b17abcda3b9feb303b05ad82094b0f",

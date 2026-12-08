@@ -9,3 +9,8 @@
 :root[data-gc-palette="classic"] .gc-theme-header [data-gc-contrast][aria-pressed="false"] {
   background-color: var(--palette-preferences-bg);
 }
+
+:root:is([data-gc-palette="tangerine"], :not([data-gc-palette])[data-theme="tangerine"])
+  .gc-theme-header [data-gc-contrast] {
+  border-color: var(--palette-accent);
+}

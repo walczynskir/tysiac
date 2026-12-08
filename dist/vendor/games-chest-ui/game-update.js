@@ -1,7 +1,8 @@
 (() => {
   const versionLabel = document.querySelector('#footer-version, #app-version');
   const parse = value => /^v?(\d+)\.(\d+)\.(\d+)$/.exec(value ?? '')?.slice(1).map(Number);
-  const current = parse(versionLabel.textContent.trim());
+  const current = parse(versionLabel?.textContent.trim());
+  if (!current) return;
   const newer = (version, baseline) => {
     if (!version || !baseline) return false;
     const difference = version.findIndex((part, index) => part !== baseline[index]);
@@ -19,7 +20,11 @@
     uk: ['Доступне оновлення', 'Перезавантажити гру', 'Оновлення…', 'Спробуйте ще раз за мить.'],
     zh: ['有可用更新', '重新加载游戏', '正在更新…', '请稍后重试。']
   };
-  const endpoint = new URL('version.json?check-update=1', document.currentScript.src);
+  const script = document.currentScript;
+  const versionUrl = script.dataset.versionUrl;
+  const endpoint = new URL(versionUrl ?? 'version.json', versionUrl ? document.baseURI : script.src);
+  endpoint.searchParams.set('check-update', '1');
+  const activationTimeout = Number(script.dataset.updateTimeoutMs) || 20000;
   const panel = document.createElement('div');
   panel.className = 'game-update';
   panel.hidden = true;
@@ -64,7 +69,8 @@
         resolve(parse(value));
       }
       channel.port1.onmessage = event => finish(event.data);
-      worker.postMessage('game-update-version', [channel.port2]);
+      try { worker.postMessage('game-update-version', [channel.port2]); }
+      catch { finish(); }
     });
   }
 
@@ -72,7 +78,7 @@
     const serviceWorker = navigator.serviceWorker;
     const registration = await serviceWorker?.getRegistration();
     if (!registration) return;
-    const deadline = Date.now() + 20000;
+    const deadline = Date.now() + activationTimeout;
     let updateError;
     registration.update().catch(error => { updateError = error; });
     // An installed update may already be waiting or start installing during update().

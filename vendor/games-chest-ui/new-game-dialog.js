@@ -16,7 +16,7 @@
     const dismiss = dialog.querySelector('[data-gc-dialog-cancel]');
     const close = doc.createElement('button');
     close.type = 'button';
-    close.className = 'gc-new-game-dialog__close';
+    close.className = 'gc-dialog-button gc-dialog-close gc-new-game-dialog__close';
     close.translate = false;
     header.append(close);
     const cancel = () => dialog.close('cancel');

@@ -21,6 +21,15 @@
   --gc-dialog-button-wash: var(--wash, #eee);
 }
 
+:root:is([data-gc-palette="tangerine"], :not([data-gc-palette])[data-theme="tangerine"]):not([data-high-contrast], [data-theme="contrast"]) {
+  --gc-dialog-field-line: var(--gc-dialog-button-line);
+}
+
+:root:is([data-gc-palette="tangerine"], :not([data-gc-palette])[data-theme="tangerine"]):not([data-high-contrast], [data-theme="contrast"])
+  dialog :is(select, textarea, input:not([type]), input[type="text"], input[type="number"], input[type="search"]) {
+  border-color: var(--gc-dialog-field-line);
+}
+
 dialog :is(
   .gc-dialog-button,
   .gc-new-game-dialog__actions > button,

@@ -133,7 +133,7 @@
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-controls', 'gc-welcome');
     section.append(trigger);
-    destination.append(section);
+    destination.insertBefore(section, destination.querySelector(':scope > [data-gc-settings-backup]'));
 
     const dialog = document.createElement('dialog');
     dialog.id = 'gc-welcome';

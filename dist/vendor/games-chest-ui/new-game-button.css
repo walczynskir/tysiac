@@ -3,18 +3,26 @@
   flex: none;
 }
 
-.gc-new-game > button {
+:root[data-theme] .gc-new-game > button {
   display: inline-grid;
   place-items: center;
   min-block-size: 44px;
   margin: 0;
   border-radius: var(--palette-control-radius, var(--control-radius, 12px));
+  box-shadow: none;
+  font-family: var(--palette-ui-font-family);
+  font-size: var(--palette-ui-control-size);
+  font-weight: 650;
+  line-height: 1.2;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
-.gc-new-game > button.gc-new-game__start {
+:root[data-theme] .gc-new-game > button.gc-new-game__start {
   min-inline-size: 44px;
+  border: 1px solid var(--palette-primary-border, var(--accent));
+  background: var(--palette-primary-bg, var(--accent));
+  color: var(--palette-primary-ink, #fff);
 }
 
 .gc-new-game[data-compact] > button.gc-new-game__start {
@@ -27,17 +35,23 @@
   border-end-end-radius: 0;
 }
 
-.gc-new-game > button.gc-new-game__options {
+:root[data-theme] .gc-new-game > button.gc-new-game__options {
   position: relative;
   inline-size: 32px;
   min-inline-size: 32px;
   padding-inline: 0;
+  border: 1px solid var(--gc-toolbar-line, var(--palette-control-line, var(--line)));
   border-inline-start: 0;
   border-start-start-radius: 0;
   border-end-start-radius: 0;
-  background: var(--control-wash, var(--wash, var(--palette-wash)));
-  border-color: var(--control-line, var(--line, var(--palette-line)));
-  color: var(--control-ink, var(--ink, var(--palette-ink)));
+  background: var(--gc-toolbar-wash, var(--palette-wash, var(--wash)));
+  color: var(--gc-toolbar-ink, var(--palette-ink, var(--ink)));
+}
+
+:root:is([data-high-contrast], [data-theme="contrast"]) .gc-new-game > button.gc-new-game__start {
+  border-color: #111;
+  background: #111;
+  color: #fff;
 }
 
 .gc-new-game__options::before {

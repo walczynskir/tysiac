@@ -1,3 +1,7 @@
+## 1.7.2
+
+- Ujednolicono typografię, ramki i kolory wspólnych kontrolek w aktywnym motywie.
+
 ## 1.7.1
 
 - Tabela punktacji i rozliczenie ostatniego rozdania korzystają ze wspólnego modułu `scorecard`. Zachowano wybór kolejności rozdań i położenie sumy.

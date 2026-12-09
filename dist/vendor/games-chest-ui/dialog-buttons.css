@@ -30,7 +30,7 @@
   border-color: var(--gc-dialog-field-line);
 }
 
-dialog :is(
+:root dialog :is(
   .gc-dialog-button,
   .gc-new-game-dialog__actions > button,
   .gc-welcome-actions > button
@@ -46,11 +46,16 @@ dialog[aria-labelledby="reset-statistics-title"] button {
   border-radius: var(--palette-control-radius, 12px);
   background: var(--gc-dialog-button-paper);
   color: var(--gc-dialog-button-ink);
+  box-shadow: none;
+  font-family: var(--palette-ui-font-family);
+  font-size: var(--palette-ui-control-size);
+  font-weight: 650;
+  line-height: 1.2;
   overflow-wrap: anywhere;
   white-space: normal;
 }
 
-dialog :is(
+:root dialog :is(
   .gc-dialog-button,
   .gc-new-game-dialog__actions > button,
   .gc-welcome-actions > button
@@ -61,17 +66,20 @@ dialog[aria-labelledby="reset-statistics-title"] button.primary {
   color: var(--gc-dialog-button-primary-ink);
 }
 
-dialog .gc-dialog-button.setting-info {
+:root dialog .gc-dialog-button.setting-info {
   padding: 0;
   color: var(--gc-dialog-button-accent);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
 }
 
-dialog .gc-dialog-button.setting-info[aria-expanded="true"] {
+:root dialog .gc-dialog-button.setting-info[aria-expanded="true"] {
   border-color: var(--gc-dialog-button-accent);
   background: var(--gc-dialog-button-wash);
 }
 
-dialog :is(.gc-dialog-button.gc-dialog-close, button.gc-new-game-dialog__close) {
+:root dialog :is(.gc-dialog-button.gc-dialog-close, button.gc-new-game-dialog__close) {
   position: relative;
   box-sizing: border-box;
   flex: none;

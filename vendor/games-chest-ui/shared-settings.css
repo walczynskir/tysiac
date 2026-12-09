@@ -6,6 +6,8 @@ dialog.shared-settings {
   padding: 0;
   overflow: hidden;
   text-align: start;
+  background-color: var(--paper);
+  color: var(--ink);
 }
 dialog.shared-settings[open] { display: flex; }
 .shared-settings .settings-shell {
@@ -48,8 +50,13 @@ dialog.shared-settings[open] { display: flex; }
 .shared-settings .setting-row { display: flex; align-items: center; gap: 8px; min-block-size: 60px; }
 .shared-settings .setting-row label { display: flex; align-items: center; flex: 1; gap: 12px; min-inline-size: 0; min-block-size: 44px; padding-block: 10px; cursor: pointer; }
 .shared-settings .setting-row input { flex: none; inline-size: 19px; block-size: 19px; margin: 0; accent-color: var(--accent); }
+.shared-settings :is(
+  select, textarea, input:not([type]), input[type="text"], input[type="number"], input[type="search"]
+):enabled {
+  color: var(--ink);
+}
 .shared-settings .setting-caption { display: grid; min-inline-size: 0; gap: 3px; line-height: 1.4; }
-.shared-settings .setting-timing { color: var(--muted); font-size: .8em; font-weight: 400; }
+.shared-settings .setting-timing { color: inherit; font-size: .8em; font-weight: 400; }
 .shared-settings .setting-info { display: inline-grid; place-items: center; flex: 0 0 44px; inline-size: 44px; block-size: 44px; min-block-size: 44px; padding: 0; color: var(--accent); font-size: 20px; line-height: 1; }
 .shared-settings .setting-info[aria-expanded="true"] { background: var(--wash); border-color: var(--accent); }
 .shared-settings .setting-description { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; background: var(--wash); color: var(--ink); font-size: .9em; line-height: 1.5; }

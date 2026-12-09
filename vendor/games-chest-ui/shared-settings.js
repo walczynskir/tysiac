@@ -43,17 +43,32 @@ function fitSettingsSelects(dialog, body) {
   ruler.setAttribute('aria-hidden', 'true');
   Object.assign(ruler.style, {
     position: 'absolute', visibility: 'hidden', pointerEvents: 'none',
-    insetInlineStart: '0', insetBlockStart: '0', inlineSize: 'max-content',
-    whiteSpace: 'nowrap'
+    insetInlineStart: '0', insetBlockStart: '0'
   });
   dialog.append(ruler);
 
-  function width(text, style) {
+  function measure(text, style, maxWidth) {
     ruler.style.font = style.font;
+    ruler.style.lineHeight = style.lineHeight;
     ruler.style.letterSpacing = style.letterSpacing;
     ruler.style.textTransform = style.textTransform;
+    ruler.style.inlineSize = maxWidth === undefined ? 'max-content' : `${maxWidth}px`;
+    ruler.style.whiteSpace = maxWidth === undefined ? 'nowrap' : 'normal';
+    ruler.style.overflowWrap = style.overflowWrap;
     ruler.textContent = text.trim();
-    return ruler.getBoundingClientRect().width;
+    return ruler.getBoundingClientRect();
+  }
+
+  function fitsLabel(caption, available) {
+    if (available <= 0) return false;
+    const lines = caption.children.length ? [...caption.children] : [caption];
+    return lines.every(line => {
+      const style = view.getComputedStyle(line);
+      const maxLines = line.classList.contains('setting-timing') ? 1 : 2;
+      const { height } = measure(line.textContent, style, available);
+      return ruler.scrollWidth <= Math.ceil(available) &&
+        height <= maxLines * Number.parseFloat(style.lineHeight) + 0.5;
+    });
   }
 
   let pending = false;
@@ -68,12 +83,10 @@ function fitSettingsSelects(dialog, body) {
         const horizontalSpace = Number.parseFloat(style.paddingInlineStart) + Number.parseFloat(style.paddingInlineEnd) +
           Number.parseFloat(style.borderInlineStartWidth) + Number.parseFloat(style.borderInlineEndWidth);
         const option = select.selectedOptions[0];
-        const controlWidth = Math.max(44, Math.ceil(width(option?.label ?? '', style) + horizontalSpace));
-        const lines = caption.children.length ? [...caption.children] : [caption];
-        const labelWidth = Math.max(...lines.map(line => width(line.textContent, view.getComputedStyle(line))));
+        const controlWidth = Math.max(44, Math.ceil(measure(option?.label ?? '', style).width + horizontalSpace));
         const gap = Number.parseFloat(view.getComputedStyle(row).columnGap);
-        const available = row.clientWidth - (info ? info.offsetWidth + 2 * gap : gap);
-        const inline = controlWidth + labelWidth <= available;
+        const labelSpace = row.clientWidth - controlWidth - (info ? info.offsetWidth + 2 * gap : gap);
+        const inline = fitsLabel(caption, labelSpace);
         const wasInline = wrapper.parentElement === row;
         if (inline) wrapper.style.setProperty('--gc-settings-select-width', `${controlWidth}px`);
         if (inline === wasInline) continue;

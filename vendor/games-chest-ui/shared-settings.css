@@ -81,8 +81,8 @@ dialog.shared-settings[open] { display: flex; }
   max-inline-size: 100%;
   min-block-size: 44px;
   margin: 0;
-  padding: .35em .65em;
-  padding-inline-end: 2em;
+  padding: .35em .55em;
+  padding-inline-end: 1.8em;
   border: 1px solid var(--gc-dialog-field-line, var(--gc-dialog-button-line, var(--line)));
   border-radius: var(--palette-control-radius, 8px);
   background: var(--paper, var(--palette-paper));
@@ -94,7 +94,7 @@ dialog.shared-settings[open] { display: flex; }
   content: '';
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: .85em;
+  inset-inline-end: .72em;
   inline-size: .45em;
   block-size: .45em;
   border-right: 1.5px solid currentColor;

@@ -8,6 +8,9 @@ dialog.shared-settings {
   text-align: start;
   background-color: var(--paper);
   color: var(--ink);
+  font-family: var(--palette-ui-font-family);
+  font-size: var(--palette-ui-dialog-size);
+  line-height: 1.45;
 }
 dialog.shared-settings[open] { display: flex; }
 .shared-settings .settings-shell {
@@ -29,7 +32,14 @@ dialog.shared-settings[open] { display: flex; }
   background: var(--paper);
 }
 .shared-settings .settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.shared-settings .settings-heading h2 { margin: 0; }
+.shared-settings .settings-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.35em;
+  font-weight: 750;
+  line-height: 1.2;
+}
 .shared-settings .settings-heading button {
   display: inline-grid;
   place-items: center;
@@ -37,9 +47,9 @@ dialog.shared-settings[open] { display: flex; }
   min-block-size: 44px;
   flex: none;
   padding: 0;
-  font-size: 24px;
   line-height: 1;
 }
+.shared-settings .settings-heading button:not(.gc-dialog-close) { font-size: 24px; }
 .shared-settings .settings-summary { margin: 6px 0 0; color: var(--muted); font-size: .9em; }
 .shared-settings .settings-body { min-block-size: 0; padding: 18px 22px; overflow: auto; overscroll-behavior: contain; }
 .shared-settings .settings-section { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
@@ -54,6 +64,8 @@ dialog.shared-settings[open] { display: flex; }
   select, textarea, input:not([type]), input[type="text"], input[type="number"], input[type="search"]
 ):enabled {
   color: var(--ink);
+  font-family: inherit;
+  font-size: inherit;
 }
 .shared-settings .setting-caption { display: grid; min-inline-size: 0; gap: 3px; line-height: 1.4; }
 .shared-settings .setting-timing { color: inherit; font-size: .8em; font-weight: 400; }

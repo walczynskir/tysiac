@@ -98,9 +98,6 @@
 }
 
 :root[data-theme] .gc-theme-header {
-  inline-size: 100%;
-  max-inline-size: 760px;
-  margin-inline: auto;
   background: var(--gc-theme-header-bg);
   color: var(--gc-theme-header-ink);
   border-block-end: var(--gc-theme-header-border);
@@ -125,6 +122,10 @@
   color: var(--palette-progress-ink, var(--ink));
   border: 1px solid var(--palette-progress-line, var(--muted));
   border-radius: var(--palette-progress-radius, var(--palette-control-radius, 12px));
+  font-family: var(--palette-ui-font-family);
+  font-size: var(--palette-ui-control-size);
+  font-weight: 650;
+  box-shadow: none;
 }
 :root[data-theme] #my-progress:hover {
   background-color: var(--palette-progress-hover-bg, var(--wash));

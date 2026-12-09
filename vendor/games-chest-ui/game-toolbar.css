@@ -1,6 +1,10 @@
 .gc-game-toolbar {
   --gc-toolbar-target: 44px;
   --gc-toolbar-radius: var(--palette-control-radius, var(--control-radius, 12px));
+  --gc-toolbar-paper: var(--palette-paper, var(--paper));
+  --gc-toolbar-line: var(--palette-control-line, var(--line));
+  --gc-toolbar-ink: var(--palette-ink, var(--ink));
+  --gc-toolbar-wash: var(--palette-wash, var(--wash));
   position: relative;
   display: flex;
   align-items: center;
@@ -24,7 +28,8 @@
   column-gap: 2px;
 }
 
-.gc-game-toolbar > .game-tools > button {
+/* Keep the same button surface and weight when a game supplies its own actions. */
+:root[data-theme] .gc-game-toolbar > .game-tools > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -33,7 +38,15 @@
   flex: none;
   min-inline-size: var(--gc-toolbar-target);
   min-block-size: var(--gc-toolbar-target);
+  border: 1px solid var(--gc-toolbar-line);
   border-radius: var(--gc-toolbar-radius);
+  background: var(--gc-toolbar-paper);
+  color: var(--gc-toolbar-ink);
+  box-shadow: none;
+  font-family: var(--palette-ui-font-family);
+  font-size: var(--palette-ui-control-size);
+  font-weight: 650;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
@@ -75,14 +88,27 @@
   flex: none;
 }
 
-.gc-game-toolbar > .game-tools > .gc-toolbar-more {
+:root[data-theme] .gc-game-toolbar > .game-tools > .gc-toolbar-more {
   font-size: 1.4rem;
   line-height: 1;
   -webkit-tap-highlight-color: transparent;
 }
 
-.gc-game-toolbar > .game-tools > .gc-toolbar-more:is(:active, [aria-expanded="true"]) {
-  background: var(--control-wash, var(--wash, var(--palette-wash)));
+:root[data-theme] .gc-game-toolbar > .game-tools > button:is(:hover, :active, [aria-expanded="true"]):not(:disabled) {
+  background: var(--gc-toolbar-wash);
+}
+
+:root[data-theme] .gc-game-toolbar > .game-tools > button:focus-visible,
+:root[data-theme] .gc-game-toolbar .gc-new-game > button:focus-visible {
+  outline: 2px solid var(--gc-toolbar-ink);
+  outline-offset: 2px;
+}
+
+:root:is([data-high-contrast], [data-theme="contrast"]) .gc-game-toolbar {
+  --gc-toolbar-paper: #fff;
+  --gc-toolbar-line: #111;
+  --gc-toolbar-ink: #111;
+  --gc-toolbar-wash: #eee;
 }
 
 .gc-toolbar-panel {
@@ -94,10 +120,10 @@
   max-inline-size: 100%;
   display: grid;
   padding: 4px;
-  border: 1px solid var(--control-line, var(--line));
+  border: 1px solid var(--gc-toolbar-line);
   border-radius: min(var(--gc-toolbar-radius), 16px);
-  background: var(--control-paper, var(--paper));
-  color: var(--control-ink, var(--ink));
+  background: var(--gc-toolbar-paper);
+  color: var(--gc-toolbar-ink);
   box-shadow: 0 6px 16px #0003;
 }
 
@@ -113,13 +139,17 @@
   border-radius: min(var(--gc-toolbar-radius), 6px);
   background: transparent;
   color: inherit;
+  font-family: var(--palette-ui-font-family);
+  font-size: var(--palette-ui-control-size);
+  font-weight: 650;
+  line-height: 1.2;
   text-align: start;
   white-space: normal;
   -webkit-tap-highlight-color: transparent;
 }
 
 .gc-toolbar-panel > button:is(:hover, :focus-visible, :active):not(:disabled) {
-  background: var(--control-wash, var(--wash, var(--palette-wash)));
+  background: var(--gc-toolbar-wash);
 }
 
 .gc-toolbar-panel > button:focus-visible {

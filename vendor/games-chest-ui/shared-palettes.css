@@ -4,6 +4,9 @@
   --palette-primary-ink: #fff;
   --palette-primary-border: var(--palette-primary-bg);
   --palette-control-line: var(--palette-line);
+  --palette-ui-font-family: system-ui, sans-serif;
+  --palette-ui-control-size: 14px;
+  --palette-ui-dialog-size: 16px;
   --palette-control-radius: 12px;
   --palette-toolbar-radius: initial;
   --palette-progress-radius: var(--palette-control-radius);
@@ -25,6 +28,15 @@
   --palette-gallery-accent: initial;
 }
 
+:root:has(:is(.gc-game-header__text-size input, #large, #large-text):checked) {
+  --palette-ui-control-size: 16px;
+  --palette-ui-dialog-size: 18px;
+}
+
+:root:is([data-high-contrast], [data-theme="contrast"]) {
+  --palette-ui-font-family: Arial, sans-serif;
+}
+
 /* The root data-theme selectors support pages built with earlier releases. */
 
 :root:not([data-gc-palette])[data-theme="classic"],
@@ -35,6 +47,7 @@
   --palette-paper: #f7f5eb;
   --palette-header-bg: #eff5ee;
   --palette-preferences-bg: var(--palette-header-bg);
+  --palette-contrast-control-paper: var(--palette-preferences-bg);
   --palette-progress-bg: var(--palette-header-bg);
   --palette-ink: #182d20;
   --palette-muted: #496151;

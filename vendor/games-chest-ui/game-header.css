@@ -1,5 +1,6 @@
 :root[data-theme] .gc-theme-header.gc-game-header {
   --gc-game-header-column: calc((100% - 8px) / 2);
+  --gc-game-header-title-size: clamp(1.25rem, 6vw, 1.4rem);
   box-sizing: border-box;
   container: gc-game-header / inline-size;
   grid-template: auto / minmax(0, 1fr);
@@ -8,7 +9,9 @@
   align-items: stretch;
   justify-items: stretch;
   gap: .75rem;
+  inline-size: 100%;
   max-inline-size: var(--gc-game-header-max-width, 760px);
+  margin-inline: auto;
 }
 
 .gc-game-header {
@@ -24,15 +27,17 @@
   min-inline-size: 0;
 }
 
-.gc-game-header__brand {
+:root[data-theme] .gc-game-header .gc-game-header__brand {
   display: flex;
   flex: 0 1 max-content;
   align-items: center;
   gap: .5rem;
   min-inline-size: 0;
   color: inherit;
-  font-size: clamp(1.25rem, 6vw, 1.4rem);
+  font-family: var(--gc-theme-heading-font, var(--palette-ui-font-family));
+  font-size: var(--gc-game-header-title-size);
   font-weight: 750;
+  letter-spacing: normal;
   line-height: 1.15;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -77,13 +82,15 @@
   cursor: pointer;
 }
 
-.gc-game-header .gc-game-header__accessibility [data-gc-contrast] {
+:root[data-theme] .gc-game-header .gc-game-header__accessibility [data-gc-contrast] {
   justify-content: flex-start;
   padding: .35em .6em;
-  border: 1px solid var(--gc-theme-header-line);
-  background-color: transparent;
-  font-family: inherit;
-  font-size: .875rem;
+  border: 1px solid var(--palette-control-line);
+  background: var(--palette-contrast-control-paper, transparent);
+  color: var(--gc-theme-header-ink);
+  box-shadow: none;
+  font-family: var(--palette-ui-font-family);
+  font-size: var(--palette-ui-control-size);
   font-weight: 650;
   line-height: 1.2;
   text-align: start;
@@ -100,9 +107,11 @@
   background: linear-gradient(90deg, currentColor 50%, transparent 50%);
 }
 
-.gc-game-header__accessibility [data-gc-contrast][aria-pressed='true'] {
-  background-color: var(--gc-theme-header-ink);
-  color: var(--gc-theme-header-bg);
+/* The active contrast button stays readable on the contrast header. */
+:root[data-theme] .gc-game-header .gc-game-header__accessibility [data-gc-contrast][aria-pressed="true"] {
+  border-color: #111;
+  background: #111;
+  color: #fff;
 }
 
 .gc-game-header__text-size {
@@ -138,8 +147,15 @@
   outline-color: var(--gc-theme-header-ink);
 }
 
-:root:has(.gc-game-header__text-size input:checked) .gc-game-header .gc-preference-fields {
-  --gc-preference-text-size: 16px;
+:root[data-theme] .gc-game-header .gc-preference-fields {
+  --gc-preference-text-size: var(--palette-ui-control-size);
+}
+
+:root[data-theme] .gc-game-header .gc-preference-fields :is(.gc-game-header__language-trigger, select, .gc-theme-trigger) {
+  border: 1px solid var(--palette-control-line);
+  color: var(--palette-ink);
+  font-family: var(--palette-ui-font-family);
+  box-shadow: none;
 }
 
 .gc-game-header .gc-preference-fields > :is(.gc-game-header__language, .gc-theme-trigger) {
@@ -279,7 +295,7 @@
     column-gap: 8px;
   }
 
-  [data-gc-header-inline] .gc-game-header__brand {
+  :root[data-theme] .gc-game-header[data-gc-header-inline] .gc-game-header__brand {
     --gc-game-header-title-size: clamp(1.05rem, .45rem + 3.2cqi, 1.4rem);
     gap: clamp(.3rem, 1.4cqi, .5rem);
     font-size: var(--gc-game-header-title-size);

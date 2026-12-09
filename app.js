@@ -2,7 +2,7 @@ import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.j
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.30.1';
 
 import { languages, translate } from './locale.js?v=0.24.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';

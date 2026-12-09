@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.29.0",
-  "revision": "c2ee56d994d29a55325aa076d5a742637a216c55",
+  "version": "0.30.1",
+  "revision": "14ba0021078a390cfa3e1875707cee0b4a03c236",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -46,8 +46,8 @@
     "language-flags.png": "191ce25120ed6cd0a7d3763b59b66a5e13d89c09a1f01c6dc95e299ddad163b1",
     "shared-player-editor.css": "6c1cbd63e22196ad92920d27e57c5a4cf16721dc43e07ba5c95bde33cf7bd563",
     "shared-player-editor.js": "7383ecb234d77caf776575b4985f18bc2adb7cbbca7560f8044a6b3f154341d9",
-    "shared-settings.css": "d6dc7454eaa877f8ad6fc7ad7fe1e267427834ba3eb82d9b625cc30a3fb3ad81",
-    "shared-settings.js": "d4274e63d56570a5e52ca825b7ed7c45916ac05a1837a1f1b782c2634cae471e",
+    "shared-settings.css": "382156b7bd4ebc5603c86f068041634a20a6059eaa435c65074de2643ce98c72",
+    "shared-settings.js": "498d1c98d974df3852a521d806e6fc335ae5fb35cb7eb8490eaa519521baa076",
     "shared-theme-components.css": "1921f1d8e454d334f3be94f6c4613ebb4ebd6e1cefb0a0f2ca25560dd4a9f903",
     "shared-theme-gallery.css": "5af03b28fb6d10ef563a3da36332e6529323d94fa4badffa5d10845feb374f9d",
     "shared-theme-gallery.js": "02819934a372477e106940005905632fb8a24b4a660001c05a8e90ffc5feb3cd",

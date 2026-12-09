@@ -27,6 +27,72 @@ export function bindSettingsDialog(dialog, opener, {
   });
 }
 
+function fitSettingsSelects(dialog, body) {
+  const fields = [...body.querySelectorAll('.setting-item > .setting-select')].map(wrapper => {
+    const row = wrapper.previousElementSibling;
+    return {
+      wrapper, row, select: wrapper.querySelector('select'),
+      caption: row.querySelector('.setting-caption'), info: row.querySelector('.setting-info')
+    };
+  });
+  if (!fields.length) return () => {};
+
+  const document = dialog.ownerDocument;
+  const view = document.defaultView;
+  const ruler = document.createElement('span');
+  ruler.setAttribute('aria-hidden', 'true');
+  Object.assign(ruler.style, {
+    position: 'absolute', visibility: 'hidden', pointerEvents: 'none',
+    insetInlineStart: '0', insetBlockStart: '0', inlineSize: 'max-content',
+    whiteSpace: 'nowrap'
+  });
+  dialog.append(ruler);
+
+  function width(text, style) {
+    ruler.style.font = style.font;
+    ruler.style.letterSpacing = style.letterSpacing;
+    ruler.style.textTransform = style.textTransform;
+    ruler.textContent = text.trim();
+    return ruler.getBoundingClientRect().width;
+  }
+
+  let pending = false;
+  function refresh() {
+    if (!dialog.open || pending) return;
+    pending = true;
+    view.requestAnimationFrame(() => {
+      pending = false;
+      if (!dialog.open) return;
+      for (const { wrapper, row, select, caption, info } of fields) {
+        const style = view.getComputedStyle(select);
+        const horizontalSpace = Number.parseFloat(style.paddingInlineStart) + Number.parseFloat(style.paddingInlineEnd) +
+          Number.parseFloat(style.borderInlineStartWidth) + Number.parseFloat(style.borderInlineEndWidth);
+        const option = select.selectedOptions[0];
+        const controlWidth = Math.max(44, Math.ceil(width(option?.label ?? '', style) + horizontalSpace));
+        const lines = caption.children.length ? [...caption.children] : [caption];
+        const labelWidth = Math.max(...lines.map(line => width(line.textContent, view.getComputedStyle(line))));
+        const gap = Number.parseFloat(view.getComputedStyle(row).columnGap);
+        const available = row.clientWidth - (info ? info.offsetWidth + 2 * gap : gap);
+        const inline = controlWidth + labelWidth <= available;
+        const wasInline = wrapper.parentElement === row;
+        if (inline) wrapper.style.setProperty('--gc-settings-select-width', `${controlWidth}px`);
+        if (inline === wasInline) continue;
+
+        const focused = document.activeElement === select;
+        if (inline) row.insertBefore(wrapper, info);
+        else row.after(wrapper);
+        if (focused) select.focus({ preventScroll: true });
+      }
+      ruler.textContent = '';
+    });
+  }
+
+  new view.ResizeObserver(refresh).observe(body);
+  document.fonts?.addEventListener('loadingdone', refresh);
+  for (const { select } of fields) select.addEventListener('change', refresh);
+  return refresh;
+}
+
 export function mountSettingsDialog(dialog, { opener, onOpen, restoreFocus, bindInfo, undoRedo, backupScope }) {
   const body = dialog.querySelector('.settings-body');
   const undo = body.querySelector('[data-gc-settings-undo]');
@@ -80,12 +146,14 @@ export function mountSettingsDialog(dialog, { opener, onOpen, restoreFocus, bind
     };
   }
 
+  const refreshSelects = fitSettingsSelects(dialog, body);
   bindSettingsDialog(dialog, opener, { restoreFocus, bindInfo });
   opener.addEventListener('click', () => {
     if (dialog.open) return;
     if (!existingError) saveError.hidden = true;
     onOpen?.();
     dialog.showModal();
+    refreshSelects();
   });
 
   return {
@@ -115,6 +183,7 @@ export function mountSettingsDialog(dialog, { opener, onOpen, restoreFocus, bind
         backup.exportButton.textContent = exportLabel;
         backup.importButton.textContent = importLabel;
       }
+      refreshSelects();
       return title;
     },
     showSaveResult(saved, { scroll = true } = {}) {

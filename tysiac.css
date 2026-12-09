@@ -16,7 +16,6 @@ body { margin: 0; }
 body.large { font-size: 1.13rem; }
 a { color: inherit; }
 button, select { min-height: 44px; padding: .4em .65em; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font: inherit; }
-#bomb-bid-limit { min-inline-size: 0; max-inline-size: 56%; text-overflow: ellipsis; }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .primary { font-weight: 700; background: var(--accent); color: var(--palette-primary-ink, white); }

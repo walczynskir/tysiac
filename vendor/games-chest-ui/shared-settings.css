@@ -6,7 +6,7 @@ dialog.shared-settings {
   padding: 0;
   overflow: hidden;
   text-align: start;
-  background-color: var(--paper);
+  background-color: var(--paper, var(--palette-paper));
   color: var(--ink);
   font-family: var(--palette-ui-font-family);
   font-size: var(--palette-ui-dialog-size);
@@ -29,7 +29,7 @@ dialog.shared-settings[open] { display: flex; }
   margin: 0;
   padding: 16px 22px 14px;
   border-block-end: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--paper, var(--palette-paper));
 }
 .shared-settings .settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .shared-settings .settings-heading h2 {
@@ -67,7 +67,42 @@ dialog.shared-settings[open] { display: flex; }
   font-family: inherit;
   font-size: inherit;
 }
-.shared-settings .setting-caption { display: grid; min-inline-size: 0; gap: 3px; line-height: 1.4; }
+.shared-settings .setting-select { position: relative; }
+.shared-settings .setting-row > .setting-select { flex: 0 0 var(--gc-settings-select-width); }
+.shared-settings .setting-item > .setting-select {
+  margin-block-end: 12px;
+}
+.shared-settings .setting-select > select {
+  display: block;
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0;
+  padding: .35em .65em;
+  padding-inline-end: 2em;
+  border: 1px solid var(--gc-dialog-field-line, var(--gc-dialog-button-line, var(--line)));
+  border-radius: var(--palette-control-radius, 8px);
+  background: var(--paper, var(--palette-paper));
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+}
+.shared-settings .setting-select::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: .85em;
+  inline-size: .45em;
+  block-size: .45em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.shared-settings .setting-caption { display: grid; min-inline-size: 0; gap: 3px; line-height: 1.4; overflow-wrap: anywhere; }
 .shared-settings .setting-timing { color: inherit; font-size: .8em; font-weight: 400; }
 .shared-settings .setting-info { display: inline-grid; place-items: center; flex: 0 0 44px; inline-size: 44px; block-size: 44px; min-block-size: 44px; padding: 0; color: var(--accent); font-size: 20px; line-height: 1; }
 .shared-settings .setting-info[aria-expanded="true"] { background: var(--wash); border-color: var(--accent); }

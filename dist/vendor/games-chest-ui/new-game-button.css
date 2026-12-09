@@ -30,7 +30,7 @@
   padding-inline: 0;
 }
 
-.gc-new-game:has(> .gc-new-game__options) > .gc-new-game__start {
+:root[data-theme] .gc-new-game:has(> .gc-new-game__options) > .gc-new-game__start {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }

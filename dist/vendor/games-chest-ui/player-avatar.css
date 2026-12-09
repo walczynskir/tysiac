@@ -1,0 +1,33 @@
+.gc-player-turn-avatar {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+:where([aria-current="true"]) > .gc-player-turn-avatar::after {
+  content: '';
+  position: absolute;
+  z-index: 9;
+  box-sizing: border-box;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  inline-size: 11px;
+  block-size: 11px;
+  border: 2px solid var(--palette-primary-ink, Canvas);
+  border-radius: 1px;
+  outline: 1px solid var(--palette-primary-bg, CanvasText);
+  background: var(--palette-primary-bg, CanvasText);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  :where([aria-current="true"]) > .gc-player-turn-avatar::after {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: HighlightText;
+    outline-color: Highlight;
+  }
+}

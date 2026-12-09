@@ -1,3 +1,7 @@
+## 1.7.3
+
+- Poprawiono narożniki na styku przycisku „Nowa gra” i strzałki.
+
 ## 1.7.2
 
 - Ujednolicono typografię, ramki i kolory wspólnych kontrolek w aktywnym motywie.

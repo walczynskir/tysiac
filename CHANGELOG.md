@@ -1,3 +1,7 @@
+## 1.7.1
+
+- Tabela punktacji i rozliczenie ostatniego rozdania korzystają ze wspólnego modułu `scorecard`. Zachowano wybór kolejności rozdań i położenie sumy.
+
 ## 1.7.0
 
 - Podłączono wspólne portrety i edytor. Ustawienia oraz edytor pozwalają zablokować edycję awatarów i imion, zachowując widoczne portrety graczy.

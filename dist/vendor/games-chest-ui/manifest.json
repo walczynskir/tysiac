@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.22.0",
-  "revision": "99d530ee2166840eb7d4a976cff4eabd0fa23aa8",
+  "version": "0.24.0",
+  "revision": "72b3166cc99a308204fc2e042427b77cf11d6d20",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -14,6 +14,7 @@
     "new-game-dialog",
     "players",
     "pwa",
+    "scorecard",
     "settings",
     "theme",
     "theme-gallery",
@@ -59,9 +60,11 @@
     "game-toolbar.css": "6b006bfe0fda8aea944f2eea7745a0f3a0abcdc1523cc0fccb8f970cd934c237",
     "game-toolbar.js": "b295b9f361628f6b9ccfb1ac8f30860ad3b17abcda3b9feb303b05ad82094b0f",
     "contrast-control.css": "e94b022a57d9235064b7b4f5bd96aef7499acc1e5d811b8e0f98aed4a35c3c63",
-    "new-game-dialog.css": "f1b190460ccbaf0d654b81e0c418698a2882a481b8e91d2735ca622cf77c484a",
-    "new-game-dialog.js": "8ffcbb32d88565e5c228862af794003719f951bcffdac1a98111e08180e7a1af",
+    "new-game-dialog.css": "5a210bee1634fc67bb62f5bbc55b6defa3cf141f555fe48581b8968c7749b46c",
+    "new-game-dialog.js": "cb9cdf80a2d7f232564ac8fceae6fed380b16a80391943884057ff217d0ddcc0",
     "dialog-buttons.css": "76e66ba7f1fdc63161f491fd07b86866ba5946381cbf4ccf016855a2707c3d7c",
+    "scorecard.css": "18a41bf868e18d7f6fd037ce679021bf8dca1eb0482bbd5a295f385e12b71b84",
+    "scorecard.js": "da621a7f257ba0e8a9d6c2aaf9a4d360353215ac4058bae4d1936f08fd8b1a28",
     "player-avatar.js": "804c2d4fa33f59a8d8591973b1441311d07ea398217454747d47b97b866e11f9"
   }
 }

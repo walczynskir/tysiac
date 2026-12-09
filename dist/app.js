@@ -1,5 +1,6 @@
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
 import { bindSettingsDialog } from './shared-settings.js';
 
 import { languages, translate } from './locale.js?v=0.24.0';
@@ -27,6 +28,9 @@ const inheritedThemes = !storedProgress && Object.hasOwn(rewards, prefs.theme) ?
 let progress = backupSchema.validProgress(storedProgress) ? storedProgress : { results: {}, unlocked: inheritedThemes };
 const t = key => translate(key, prefs.language);
 const $ = id => document.getElementById(id);
+const scorecard = mountScorecard($('match-scores'));
+const breakdownTable = $('score-breakdown');
+const breakdownCard = mountScorecard(breakdownTable);
 const updateNewGame = GamesChestNewGame.mount($('new-game-controls'), {
   startId: 'new', dialog: $('new-dialog'), optionsId: 'new-options'
 });
@@ -425,44 +429,42 @@ function tableHint() {
 }
 
 function renderScores() {
-  const table = make('table');
-  const heading = table.createTHead().insertRow();
-  const roundHeading = make('th', t('round'));
-  roundHeading.scope = 'col';
-  heading.append(roundHeading, ...game.scores.map((_, player) => {
-    const cell = make('th');
-    cell.scope = 'col';
-    cell.append(make('bdi', name(player), 'score-name'));
-    return cell;
-  }));
-  const body = table.createTBody();
-  const total = (prefs.newestScores ? body : table.createTFoot()).insertRow();
-  total.className = 'score-total';
-  total.append(make('th', t('total')), ...game.scores.map(score => make('td', score)));
+  const columns = game.scores.map((_, player) => ({ label: name(player) }));
   const entries = [...game.history.entries()];
   if (prefs.newestScores) entries.reverse();
-  for (const [index, record] of entries) body.insertRow().append(
-    make('th', `${index + 1} · ${name(record.bidder)} ${record.bomb ? t('bomb') : record.contract}`),
-    ...record.changes.map(change => make('td', change > 0 ? '+' + change : change))
-  );
-  $('scores').replaceChildren(table);
+  scorecard.configure({
+    categoryLabel: t('round'),
+    columns,
+    categories: entries.map(([id, record]) => ({
+      id, label: `${id + 1} · ${name(record.bidder)} ${record.bomb ? t('bomb') : record.contract}`
+    })),
+    totalLabel: t('total'),
+    totalPosition: prefs.newestScores ? 'top' : 'bottom'
+  });
+  scorecard.update({
+    categories: entries.map(([id, record]) => ({
+      id, cells: record.changes.map(change => ({ text: change > 0 ? '+' + change : String(change) }))
+    })),
+    totals: game.scores.map(String)
+  });
+
   const last = game.history.at(-1);
-  if (last?.points && !last.bomb) {
-    const breakdown = make('table', null, 'score-breakdown');
-    breakdown.createCaption().textContent = `${t('lastDeal')} · ${game.history.length}`;
-    breakdown.append(table.tHead.cloneNode(true));
-    breakdown.tHead.rows[0].cells[0].textContent = t('roundPoints');
-    const rows = breakdown.createTBody();
-    for (const [label, values] of [
-      [t('declaredPoints'), game.scores.map((_, player) => player === last.bidder ? last.contract : '—')],
-      [t('earnedPoints'), last.points]
-    ]) {
-      const header = make('th', label);
-      header.scope = 'row';
-      rows.insertRow().append(header, ...values.map(value => make('td', value)));
-    }
-    $('scores').append(breakdown);
-  }
+  breakdownTable.hidden = !(last?.points && !last.bomb);
+  if (breakdownTable.hidden) return;
+
+  breakdownTable.caption.textContent = `${t('lastDeal')} · ${game.history.length}`;
+  breakdownCard.configure({
+    categoryLabel: t('roundPoints'),
+    columns,
+    categories: [
+      { id: 'declared', label: t('declaredPoints') },
+      { id: 'earned', label: t('earnedPoints') }
+    ]
+  });
+  breakdownCard.update({ categories: [
+    { id: 'declared', cells: columns.map((_, player) => ({ text: player === last.bidder ? String(last.contract) : '—' })) },
+    { id: 'earned', cells: last.points.map(value => ({ text: String(value) })) }
+  ] });
 }
 
 function renderHistoryTricks(tricks) {

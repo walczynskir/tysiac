@@ -51,3 +51,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 - Tabelę punktacji partii i rozliczenie ostatniego rozdania wyświetlaj modułem `scorecard`. Zachowuj kolejność wybraną w Ustawieniach i pokazuj sumę przy początku lub końcu listy zgodnie z tą kolejnością. Rozliczenie ostatniego rozdania pokazuj, gdy zapis zawiera punkty i rozdania nie zakończyła bomba.
 
 - Typografię, obramowania i kolory wspólnych kontrolek nagłówka, paska postępów, belki i okien określa `@games-chest/ui`. Arkusze gry mapują paletę na własną planszę, stół i kontrolki rozgrywki.
+
+- HTML, style i tłumaczenia stopki generuj z modułu `footer` w `@games-chest/ui`. Gra podaje wersję i adres licencji oraz obsługuje błąd zapisu. Sprawdzaj zgodność pakietu, A+ i RTL.

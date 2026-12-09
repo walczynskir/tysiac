@@ -22,6 +22,10 @@
 dialog.gc-new-game-dialog::backdrop { background: rgb(15 23 32 / 56%); }
 dialog.gc-new-game-dialog[open] { display: flex; }
 
+:root dialog.gc-new-game-dialog[data-gc-dialog-fixed-height] {
+  block-size: var(--gc-new-dialog-height, 42rem);
+}
+
 .gc-new-game-dialog > .gc-new-game-dialog__layout {
   display: flex;
   flex: 1 1 auto;

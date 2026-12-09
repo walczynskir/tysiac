@@ -6,11 +6,8 @@
     hi: ['बंद करें', 'रद्द करें'], 'zh-Hans': ['关闭', '取消']
   };
 
-  function mountScrollRegion(body) {
-    const region = body?.querySelector('[data-gc-dialog-scroll]');
-    if (!region) return;
-
-    const frame = body.ownerDocument.createElement('div');
+  function mountScrollRegion(region) {
+    const frame = region.ownerDocument.createElement('div');
     frame.className = 'gc-new-game-dialog__scroll-frame';
     region.before(frame);
     frame.append(region);
@@ -44,7 +41,8 @@
 
     const dismiss = dialog.querySelector('[data-gc-dialog-cancel]');
     const actions = dialog.querySelector('.gc-new-game-dialog__actions');
-    mountScrollRegion(dialog.querySelector('.gc-new-game-dialog__body'));
+    const regions = dialog.querySelectorAll('.gc-new-game-dialog__body [data-gc-dialog-scroll]');
+    regions.forEach(mountScrollRegion);
     const close = doc.createElement('button');
     close.type = 'button';
     close.className = 'gc-dialog-button gc-dialog-close gc-new-game-dialog__close';

@@ -17,3 +17,10 @@ export function createAvatarFace({ portraitOrPhoto, name, language = 'pl' }) {
   }
   return element;
 }
+
+export function withPlayerTurnIndicator(avatar) {
+  const frame = avatar.ownerDocument.createElement('span');
+  frame.className = 'gc-player-turn-avatar';
+  frame.append(avatar);
+  return frame;
+}

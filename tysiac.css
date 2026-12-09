@@ -49,7 +49,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 #human { margin-block-start: -24px; z-index: 2; pointer-events: none; }
 #human .seat { margin-inline: auto; }
 .seat-avatar { position: relative; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid var(--gc-theme-panel-line, #aac8b4); }
-.seat.current .seat-avatar { outline: 2px solid var(--gc-theme-current, #edce7b); outline-offset: 2px; }
+.seat-avatar > .gc-player-turn-avatar { inline-size: 100%; block-size: 100%; }
 .seat :is(.player-avatar-button, .player-avatar-static) { position: relative; inline-size: 100%; block-size: 100%; min-block-size: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-weight: 750; }
 .seat :is(.player-avatar-button, .player-avatar-static) > img { inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; }
 .seat :is(.player-avatar-button, .player-avatar-static) > .player-avatar-portrait { object-fit: contain; }
@@ -61,7 +61,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
   border-radius: 6px; background: var(--paper); color: var(--ink); font-size: .75rem;
   font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: none;
 }
-.seat:is(.current, .winner) strong { color: #f7db86; }
+.seat.winner strong { color: #f7db86; }
 .bomb-badge {
   position: absolute; inset-inline-start: calc(100% - 8px); inset-block-start: 50%;
   transform: translateY(-50%); z-index: 2; padding: 2px 4px;
@@ -167,7 +167,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .card.played { display: grid; place-items: center; }
 .flying-card { position: fixed; z-index: 10; pointer-events: none; }
 :root[data-theme="contrast"] .seat-data { text-shadow: none; color: #111; }
-:root[data-theme="contrast"] .seat:is(.current, .winner) strong { background: #111; color: #fff; border-radius: 4px; padding-inline: 3px; }
+:root[data-theme="contrast"] .seat.winner strong { background: #111; color: #fff; border-radius: 4px; padding-inline: 3px; }
 :root[data-theme="contrast"] .trick-mark { background: #111; color: #fff; }
 .hand-panel { padding: 4px; }
 #score, #trick-history { margin-block: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
@@ -358,7 +358,7 @@ dialog::backdrop { background: #061a16a0; }
     transform: none;
   }
 }
-.table .seat:is(.current, .winner) strong {
+.table .seat.winner strong {
   background: var(--paper);
   color: var(--ink);
   outline: 1px solid var(--gc-theme-current);

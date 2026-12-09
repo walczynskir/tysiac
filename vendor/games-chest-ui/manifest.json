@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.20.2",
-  "revision": "997616d3df28b19f5ad45101b38a89f1348f5a5f",
+  "version": "0.22.0",
+  "revision": "99d530ee2166840eb7d4a976cff4eabd0fa23aa8",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -12,6 +12,7 @@
     "game-toolbar",
     "new-game-button",
     "new-game-dialog",
+    "players",
     "pwa",
     "settings",
     "theme",
@@ -20,6 +21,13 @@
   ],
   "files": {
     "andromeda-portrait.webp": "c6eaf48fe74f0a8087c1f51e5c303f9b5acb5851682299f6701454aed6e34ca9",
+    "avatars/LICENSE.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+    "avatars/artist.png": "21768e2173a23aaeda5a5d23e30c044e4c79a3d09c055bae6d91bcebb895d0a0",
+    "avatars/astronaut.png": "10d50b3d7e191facfd106f192d688f194d203b2483e46a0b866d834ba39b4ace",
+    "avatars/detective.png": "5d5457e74d826d1981eb510bc34c8f1755aacfb7be2d9e28512b0e8a9aeecb68",
+    "avatars/dragon.png": "b70a38cc438470f7e35477f0741fb0e7941bdd8543a866741009472f3d4fbd51",
+    "avatars/ninja.png": "05d7d5f5a483de8d3dbc670e4dc647d2c69f45fb71c10586aa31bdbebfc7f76b",
+    "avatars/robot.png": "3f9b5a00b53c8bddda36b6a3f68d00718d9d7d8c04f986a3248e55ae93a7961b",
     "beach.webp": "8c8d880108cc48b19247954b735eaec5c45e875fa2b0db5e867ec5a62f5ac17c",
     "copper-portrait.webp": "b9c8662aae880d03834a2932568300648b25d01db44434848f12d4761562876d",
     "copper-table.webp": "164b006376b500f26c30eeaca14c4e4883c5dd9a28ffb8788b930df959ebfe76",
@@ -35,6 +43,8 @@
     "game-header.js": "7a257db7ee1af3ab211205bd3630443c3b38f961d583b450d0b7013d591e4dec",
     "language-menu.js": "c7b6ff524b5b36061356edc6bfad82bbfb7dcc850f90e0c73d7bdc23e3bbe962",
     "language-flags.png": "191ce25120ed6cd0a7d3763b59b66a5e13d89c09a1f01c6dc95e299ddad163b1",
+    "shared-player-editor.css": "6c1cbd63e22196ad92920d27e57c5a4cf16721dc43e07ba5c95bde33cf7bd563",
+    "shared-player-editor.js": "e1cf7b9aaa416507922e05c8762ad9771210e1908d398f72cd13eea1b8349c89",
     "shared-settings.css": "eb5cb5b8316e3bcfadd8451fd6f850ed569c9a54db51f41c2601fab13d5668b7",
     "shared-settings.js": "df04720fdb7ef99b38b84565fe732fde2e2e604e851ddcbe8703731b94e1bb46",
     "shared-theme-components.css": "79a3838097b4f5412eaa42377edbc672b6153023efd69ade0859c8718d5f77a2",
@@ -51,6 +61,7 @@
     "contrast-control.css": "e94b022a57d9235064b7b4f5bd96aef7499acc1e5d811b8e0f98aed4a35c3c63",
     "new-game-dialog.css": "f1b190460ccbaf0d654b81e0c418698a2882a481b8e91d2735ca622cf77c484a",
     "new-game-dialog.js": "8ffcbb32d88565e5c228862af794003719f951bcffdac1a98111e08180e7a1af",
-    "dialog-buttons.css": "76e66ba7f1fdc63161f491fd07b86866ba5946381cbf4ccf016855a2707c3d7c"
+    "dialog-buttons.css": "76e66ba7f1fdc63161f491fd07b86866ba5946381cbf4ccf016855a2707c3d7c",
+    "player-avatar.js": "804c2d4fa33f59a8d8591973b1441311d07ea398217454747d47b97b866e11f9"
   }
 }

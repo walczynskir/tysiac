@@ -1,11 +1,11 @@
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
-import { createAvatarEditor } from './shared-player-editor.js?v=0.3.2';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { bindSettingsDialog } from './shared-settings.js';
 
 import { languages, translate } from './locale.js?v=0.24.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.6.4';
-import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=0.24.0';
+import { bindCollection } from './collection-ui.js?v=1.7.0';
+import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.7.0';
 
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -18,7 +18,7 @@ const legacyPrefs = load('games-chest-tysiac.prefs.v1', {});
 const { prefs: storedPrefs = legacyPrefs, progress: storedProgress } = load(profileKey, {});
 const { bombEnabled, ...settings } = storedPrefs;
 const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, limitBidding: true, difficulty: 'medium',
-  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true,
+  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true, avatarEditingLocked: false,
   names: ['', '', ''], ...settings };
 if (!languages.includes(prefs.language)) prefs.language = 'pl';
 if (!themes.includes(prefs.theme)) prefs.theme = 'classic';
@@ -95,10 +95,14 @@ let tablePress = null;
 const avatar = createAvatarEditor({
   storageKey: 'games-chest-tysiac.avatar.v1', playerName: name, defaultName,
   language: () => prefs.language, translate: t, getName: player => prefs.names[player] ?? '',
-  saveName(player, value) {
-    const names = prefs.names.slice();
-    names[player] = Array.from(value.trim()).slice(0, 16).join('');
-    return saveProfile({ ...prefs, names });
+  editing: {
+    isLocked: () => prefs.avatarEditingLocked,
+    save(player, { name, locked }) {
+      const names = prefs.names.slice();
+      names[player] = Array.from(name.trim()).slice(0, 16).join('');
+      return saveProfile({ ...prefs, names, avatarEditingLocked: locked });
+    },
+    focusWhenLocked: '#settings-button:not([data-gc-folded]), #gc-toolbar-more'
   },
   onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule
 });
@@ -214,7 +218,7 @@ function seat(player) {
     data.append(make('span', label, 'seat-bid gc-player-value'));
   }
   const avatarSlot = make('div', null, 'seat-avatar gc-theme-panel');
-  avatarSlot.append(avatar.button(player));
+  avatarSlot.append(avatar.avatar(player));
   const bombs = game.bombs?.[player] ?? 0;
   if (bombs) {
     const bombBadge = make('span', '💣 ' + bombs, 'bomb-badge gc-player-value');
@@ -539,6 +543,9 @@ function render() {
   $('bomb-bid-limit').value = prefs.bombBidLimit ?? '';
   $('trick-history-enabled').checked = prefs.trickHistory;
   $('newest-scores').checked = prefs.newestScores;
+  $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
+  $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
+  $('lock-avatar-editing-note').textContent = avatarEditingText('detail', prefs.language);
   $('undo').hidden = $('redo').hidden = !prefs.undoRedo;
   $('undo').disabled = !past.length || game.phase === 'finished';
   $('redo').disabled = !future.length || game.phase === 'finished';
@@ -649,6 +656,7 @@ $('must-trump').onchange = event => updatePref('mustTrump', event.target.checked
 $('must-overtake').onchange = event => updatePref('mustOvertake', event.target.checked);
 $('limit-bidding').onchange = event => updatePref('limitBidding', event.target.checked);
 $('history-enabled').onchange = event => updatePref('undoRedo', event.target.checked);
+$('lock-avatar-editing').onchange = event => updatePref('avatarEditingLocked', event.target.checked);
 $('bomb-mode').onchange = event => updatePref('bombMode', event.target.value);
 $('bomb-bid-limit').onchange = event => updatePref('bombBidLimit', event.target.value === '' ? null : Number(event.target.value));
 $('trick-history-enabled').onchange = event => updatePref('trickHistory', event.target.checked);

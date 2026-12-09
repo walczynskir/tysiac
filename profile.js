@@ -21,6 +21,7 @@ export const backupSchema = {
     bombMode: value => ['off', 'first-free', 'single-paid'].includes(value),
     bombBidLimit: value => [null, 100, 120].includes(value),
     trickHistory: isBoolean,
+    avatarEditingLocked: value => typeof value === 'boolean',
     newestScores: isBoolean,
     names: value => Array.isArray(value) && value.length === 3 &&
       value.every(name => typeof name === 'string' && Array.from(name).length <= 16)
@@ -35,16 +36,18 @@ export const backupSchema = {
         typeof variant === 'string' && Object.hasOwn(matchVariants, variant)))
 };
 
-const previousOptions = { ...backupSchema.options };
-delete previousOptions.bombBidLimit;
+const { avatarEditingLocked, ...previousOptions } = backupSchema.options;
+const { bombBidLimit, ...legacyOptions } = previousOptions;
 
 export function parseBackup(text, backup) {
-  try {
-    return backup.parse(text, backupSchema);
-  } catch (error) {
-    if (error.code !== 'invalid') throw error;
-    const restored = backup.parse(text, { ...backupSchema, options: previousOptions });
-    return { ...restored, preferences: { ...restored.preferences, bombBidLimit: null } };
+  for (const options of [backupSchema.options, previousOptions, legacyOptions]) {
+    try {
+      const restored = backup.parse(text, { ...backupSchema, options });
+      restored.preferences.bombBidLimit ??= null;
+      return restored;
+    } catch (error) {
+      if (error.code !== 'invalid' || options === legacyOptions) throw error;
+    }
   }
 }
 

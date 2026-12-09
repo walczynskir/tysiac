@@ -1,5 +1,5 @@
 import { featuredThemes, rewardProgress, rewards, themes } from './themes.js?v=1.4.5';
-import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=0.24.0';
+import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=1.7.0';
 
 const $ = id => document.getElementById(id);
 const themeSlot = id => ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id;
@@ -151,6 +151,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
       const merged = mergeProgress(getProgress(), pending.progress);
       const { preferences, skipped } = GamesChestPreferences.resolveTheme(pending.preferences, prefs.theme,
         value => themes.includes(value), value => !Object.hasOwn(rewards, value) || merged.unlocked.includes(value));
+      preferences.avatarEditingLocked ??= prefs.avatarEditingLocked;
       const saved = saveProfile(preferences, merged);
       if (saved) render();
       report(saved ? [transfers()[4], skipped && errors()[skipped === 'locked' ? 6 : 7]].filter(Boolean).join(' ')

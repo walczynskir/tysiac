@@ -61,18 +61,20 @@ const editorMarkup = `<dialog id="avatar-dialog" aria-labelledby="avatar-title">
 export function createAvatarEditor({
   storageKey: key, playerName, language = () => 'pl', translate = value => value,
   getName, defaultName, maxNameLength = 16, saveName, onSave, onOpen, onClose,
-  buttonPrefix = 'player-avatar-', editing
+  buttonPrefix = 'player-avatar-', editing, defaultPhotos = []
 }) {
   document.body.insertAdjacentHTML('beforeend', editorMarkup);
   const $ = id => document.getElementById(id);
   const t = key => avatarCopy[key]?.[avatarLanguages.indexOf(language().split('-')[0])] ?? translate(key, language());
-  let photos = [];
+  let entries = [];
   try {
     const stored = JSON.parse(localStorage.getItem(key));
-    const entries = Array.isArray(stored) ? stored : typeof stored === 'string' ? [stored] : [];
-    photos = entries.map(value => typeof value === 'string' &&
-      (value.startsWith('data:image/') || Object.hasOwn(portraits, value)) ? value : '');
+    entries = Array.isArray(stored) ? stored : typeof stored === 'string' ? [stored] : [];
   } catch {}
+  let photos = Array.from({ length: Math.max(entries.length, defaultPhotos.length) }, (_, index) => {
+    const value = entries[index] ?? defaultPhotos[index];
+    return typeof value === 'string' && (value.startsWith('data:image/') || Object.hasOwn(portraits, value)) ? value : '';
+  });
   let avatarPlayer = 0;
   let returnFocus;
   let cropImage;

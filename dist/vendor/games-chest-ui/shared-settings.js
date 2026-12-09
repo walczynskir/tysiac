@@ -12,12 +12,14 @@ const copy = {
 };
 
 export function bindSettingsDialog(dialog, opener, {
-  restoreFocus = () => opener.focus({ preventScroll: true })
+  restoreFocus = () => opener.focus({ preventScroll: true }), bindInfo = true
 } = {}) {
   dialog.querySelector('.settings-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', restoreFocus);
+  if (!bindInfo) return;
   dialog.querySelectorAll('.setting-info').forEach(button => {
     const description = dialog.ownerDocument.getElementById(button.getAttribute('aria-controls'));
+    if (!description) return;
     button.addEventListener('click', () => {
       description.hidden = !description.hidden;
       button.setAttribute('aria-expanded', String(!description.hidden));
@@ -25,18 +27,25 @@ export function bindSettingsDialog(dialog, opener, {
   });
 }
 
-export function mountSettingsDialog(dialog, { opener, onOpen, restoreFocus, undoRedo, backupScope }) {
+export function mountSettingsDialog(dialog, { opener, onOpen, restoreFocus, bindInfo, undoRedo, backupScope }) {
   const body = dialog.querySelector('.settings-body');
   const undo = body.querySelector('[data-gc-settings-undo]');
   const backupSection = body.querySelector('[data-gc-settings-backup]');
+  const retry = body.querySelector('[data-gc-settings-retry]');
   const get = selector => dialog.querySelector(selector);
-  const saveError = dialog.ownerDocument.createElement('p');
-  saveError.className = 'settings-save-error';
-  saveError.setAttribute('role', 'alert');
-  saveError.hidden = true;
-  body.prepend(saveError);
+  const existingError = body.querySelector('.settings-save-error');
+  const saveError = existingError ?? dialog.ownerDocument.createElement(retry ? 'div' : 'p');
+  let saveErrorMessage = existingError?.querySelector('[data-gc-settings-error-text]');
+  if (!existingError) {
+    saveErrorMessage = retry ? dialog.ownerDocument.createElement('p') : saveError;
+    saveError.className = 'settings-save-error';
+    saveErrorMessage.setAttribute('role', 'alert');
+    saveError.hidden = true;
+    if (retry) saveError.append(saveErrorMessage, retry);
+    body.prepend(saveError);
+  }
 
-  if (undo) {
+  if (undo && !undo.querySelector('input[type="checkbox"]')) {
     undo.classList.add('setting-item');
     undo.innerHTML = `<div class="setting-row">
       <label for="undo-redo"><input id="undo-redo" type="checkbox">
@@ -45,34 +54,37 @@ export function mountSettingsDialog(dialog, { opener, onOpen, restoreFocus, undo
       <button type="button" class="setting-info gc-dialog-button" aria-controls="undo-redo-note" aria-expanded="false">ⓘ</button>
     </div>
     <p id="undo-redo-note" class="setting-description" hidden></p>`;
-    get('#undo-redo').addEventListener('change', event => undoRedo.write(event.target.checked));
   }
+  const undoInput = undo?.querySelector('input[type="checkbox"]');
+  if (undoInput && undoRedo?.write) undoInput.addEventListener('change', event => undoRedo.write(event.target.checked));
 
   let backup;
   if (backupSection) {
     backupSection.classList.add('settings-section');
-    backupSection.setAttribute('aria-labelledby', 'backup-title');
-    backupSection.innerHTML = `<h3 id="backup-title"></h3>
+    if (!backupSection.querySelector('input[type="file"]')) {
+      backupSection.setAttribute('aria-labelledby', 'backup-title');
+      backupSection.innerHTML = `<h3 id="backup-title" data-gc-settings-backup-title></h3>
     <p class="settings-file-scope"></p>
     <div class="settings-backup-actions">
-      <button id="export-preferences" type="button" class="gc-dialog-button"></button>
-      <button id="import-preferences" type="button" class="gc-dialog-button"></button>
+      <button id="export-preferences" type="button" class="gc-dialog-button" data-gc-settings-export></button>
+      <button id="import-preferences" type="button" class="gc-dialog-button" data-gc-settings-import></button>
     </div>
     <input id="preferences-file" type="file" accept=".json,application/json" hidden>
     <p id="preferences-status" role="status"></p>`;
+    }
     backup = {
-      exportButton: get('#export-preferences'),
-      importButton: get('#import-preferences'),
-      file: get('#preferences-file'),
-      status: get('#preferences-status')
+      exportButton: backupSection.querySelector('[data-gc-settings-export]'),
+      importButton: backupSection.querySelector('[data-gc-settings-import]'),
+      file: backupSection.querySelector('input[type="file"]'),
+      status: backupSection.querySelector('[role="status"]')
     };
   }
 
-  bindSettingsDialog(dialog, opener, { restoreFocus });
+  bindSettingsDialog(dialog, opener, { restoreFocus, bindInfo });
   opener.addEventListener('click', () => {
     if (dialog.open) return;
+    if (!existingError) saveError.hidden = true;
     onOpen?.();
-    saveError.hidden = true;
     dialog.showModal();
   });
 
@@ -80,28 +92,34 @@ export function mountSettingsDialog(dialog, { opener, onOpen, restoreFocus, undo
     backup,
     render(language) {
       const [title, close, undoLabel, timing, info, backupTitle, exportLabel, importLabel, error] = copy[language] ?? copy.en;
-      get('.settings-heading h2').textContent = title;
+      const heading = get('.settings-heading h2');
+      if (heading.textContent !== title) heading.textContent = title;
       get('.settings-close').setAttribute('aria-label', close);
       opener.setAttribute('aria-label', title);
-      saveError.textContent = error;
-      if (undo) {
-        get('#undo-redo').checked = undoRedo.read();
-        undo.querySelector('[data-gc-settings-undo-label]').textContent = undoLabel;
-        undo.querySelector('.setting-timing').textContent = timing;
-        undo.querySelector('.setting-info').setAttribute('aria-label', info);
-        get('#undo-redo-note').textContent = undoRedo.description(language);
+      if (saveErrorMessage && saveErrorMessage.textContent !== error) saveErrorMessage.textContent = error;
+      if (undoInput) {
+        if (undoRedo?.read) undoInput.checked = undoRedo.read();
+        const label = undo.querySelector('[data-gc-settings-undo-label]');
+        if (label && label.textContent !== undoLabel) label.textContent = undoLabel;
+        if (undoRedo?.description) {
+          const button = undo.querySelector('.setting-info');
+          const note = dialog.ownerDocument.getElementById(button.getAttribute('aria-controls'));
+          undo.querySelector('.setting-timing').textContent = timing;
+          button.setAttribute('aria-label', info);
+          note.textContent = undoRedo.description(language);
+        }
       }
       if (backup) {
-        get('#backup-title').textContent = backupTitle;
-        backupSection.querySelector('.settings-file-scope').textContent = backupScope(language);
+        backupSection.querySelector('[data-gc-settings-backup-title]').textContent = backupTitle;
+        if (backupScope) backupSection.querySelector('.settings-file-scope').textContent = backupScope(language);
         backup.exportButton.textContent = exportLabel;
         backup.importButton.textContent = importLabel;
       }
       return title;
     },
-    showSaveResult(saved) {
+    showSaveResult(saved, { scroll = true } = {}) {
       saveError.hidden = saved;
-      if (!saved) saveError.scrollIntoView({ block: 'nearest' });
+      if (!saved && scroll) saveError.scrollIntoView({ block: 'nearest' });
     }
   };
 }

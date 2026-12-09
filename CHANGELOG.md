@@ -1,3 +1,7 @@
+## 1.7.4
+
+- Ustawienia korzystają ze wspólnego modułu Games Chest UI z zachowaniem opcji, zapisów i kopii gry.
+
 ## 1.7.3
 
 - Poprawiono narożniki na styku przycisku „Nowa gra” i strzałki.

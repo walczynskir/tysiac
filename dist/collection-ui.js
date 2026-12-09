@@ -134,9 +134,10 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     try {
       pending = parseBackup(contents, GamesChestBackup);
       const { results, unlocked } = pending.progress;
+      const numbers = new Intl.NumberFormat(prefs.language);
       $('import-count').textContent = [
-        t('matches') + ' ' + format(progressCounts(results).matches),
-        transfers()[11] + ' ' + format(unlocked.length)
+        t('matches') + ' ' + numbers.format(progressCounts(results).matches),
+        transfers()[11] + ' ' + numbers.format(unlocked.length)
       ].join(' · ');
       importDialog.returnValue = '';
       pause();

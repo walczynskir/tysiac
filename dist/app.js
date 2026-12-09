@@ -1,11 +1,11 @@
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
-import { bindSettingsDialog } from './shared-settings.js';
+import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js';
 
 import { languages, translate } from './locale.js?v=0.24.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.7.0';
+import { bindCollection } from './collection-ui.js?v=1.7.4';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.7.0';
 
 const load = (key, fallback) => {
@@ -517,6 +517,7 @@ function renderTrickHistory() {
 }
 
 function render() {
+  gameSettings.render(prefs.language);
   const root = document.documentElement;
   root.lang = prefs.language;
   root.dir = prefs.language === 'ar' ? 'rtl' : 'ltr';
@@ -646,7 +647,7 @@ function updatePref(key, value) {
     bombMode = value;
     saveMatch();
   }
-  $('settings-save-error').hidden = saved;
+  gameSettings.showSaveResult(saved, { scroll: false });
   render();
 }
 $('contrast').onclick = () => updatePref('contrast', !prefs.contrast);
@@ -695,15 +696,19 @@ $('fullscreen').onclick = () => {
   if (document.body.classList.contains('focus-game')) window.scrollTo(0, 0);
   renderFullscreen();
 };
-for (const [trigger, dialog] of [['help-button', 'help'], ['settings-button', 'settings']]) {
+for (const [trigger, dialog] of [['help-button', 'help']]) {
   $(trigger).onclick = () => {
     clearTimeout(timer);
     $(dialog).showModal();
   };
   $(dialog).addEventListener('close', schedule);
 }
-bindSettingsDialog($('settings'), $('settings-button'));
-$('settings').addEventListener('close', () => GamesChestToolbar.focus($('settings-button')));
+const gameSettings = mountSettingsDialog($('settings'), {
+  opener: $('settings-button'),
+  restoreFocus: () => GamesChestToolbar.focus($('settings-button')),
+  onOpen: () => clearTimeout(timer),
+});
+$('settings').addEventListener('close', schedule);
 $('help').addEventListener('close', () => GamesChestToolbar.focus($('help-button')));
 $('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 

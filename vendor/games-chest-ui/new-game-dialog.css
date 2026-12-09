@@ -81,6 +81,53 @@ dialog.gc-new-game-dialog[open] { display: flex; }
   padding: var(--gc-new-dialog-pad);
 }
 
+/* Native radio options share the active dialog palette. */
+.gc-new-game-dialog input[type="radio"]:has(+ .gc-new-game-dialog__option) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.gc-new-game-dialog .gc-new-game-dialog__option {
+  border: 2px solid var(--gc-dialog-button-line);
+  border-radius: var(--palette-game-panel-radius, 12px);
+  background: var(--gc-dialog-button-wash, var(--gc-dialog-button-paper));
+  color: var(--gc-dialog-button-ink);
+}
+
+.gc-new-game-dialog .gc-new-game-dialog__option-accent {
+  color: var(--palette-muted, currentColor);
+}
+
+.gc-new-game-dialog input[type="radio"]:checked + .gc-new-game-dialog__option {
+  border-color: var(--gc-dialog-button-primary-ink);
+  background: var(--gc-dialog-button-primary);
+  color: var(--gc-dialog-button-primary-ink);
+}
+
+.gc-new-game-dialog input[type="radio"]:checked + .gc-new-game-dialog__option .gc-new-game-dialog__option-accent {
+  color: inherit;
+}
+
+.gc-new-game-dialog input[type="radio"]:focus-visible + .gc-new-game-dialog__option {
+  outline: 3px solid var(--gc-dialog-button-ink);
+  outline-offset: 3px;
+}
+
+.gc-new-game-dialog input[type="radio"]:disabled + .gc-new-game-dialog__option {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .gc-new-game-dialog input[type="radio"]:checked + .gc-new-game-dialog__option {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
 .gc-new-game-dialog__body > p { margin: 0; overflow-wrap: anywhere; }
 .gc-new-game-dialog .gc-new-game-dialog__body > [hidden] { display: none; }
 .gc-new-game-dialog .gc-new-game-dialog__body:not(:has(> :not([hidden]))) { padding-block: 0; }

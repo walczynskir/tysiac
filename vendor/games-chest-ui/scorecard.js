@@ -74,9 +74,12 @@ export function mountScorecard(table, { onChoose } = {}) {
         else row.button.setAttribute('aria-pressed', String(action.selected));
       }
       for (const [index, cell] of row.cells.entries()) {
-        const { text, preview } = cells[index];
+        const { text, preview, recent, accessibleLabel } = cells[index];
         if (cell.textContent !== text) cell.textContent = text;
         cell.toggleAttribute('data-scorecard-preview', Boolean(preview));
+        cell.toggleAttribute('data-scorecard-recent', Boolean(recent));
+        if (accessibleLabel) cell.setAttribute('aria-label', accessibleLabel);
+        else cell.removeAttribute('aria-label');
       }
     }
     for (const [index, cell] of totals.entries()) {

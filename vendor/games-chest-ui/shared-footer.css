@@ -36,7 +36,11 @@ html .game-footer .support-links {
   margin: 6px 0;
   text-align: left;
 }
-html .game-footer :is(.support-links a, .footer-details a) {
+html .game-footer[data-gc-footer] .support-links {
+  justify-content: flex-start;
+  text-align: start;
+}
+html .game-footer :is(.support-links a, .footer-details a, .footer-navigation a) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -61,14 +65,33 @@ html .game-footer .support-causes .support-note {
   gap: 0 14px;
   margin-block-start: 4px;
 }
+.game-footer[data-gc-footer] .footer-details { direction: inherit; }
+.game-footer[data-gc-footer] [id$="-version"] { direction: ltr; unicode-bidi: isolate; }
 .game-footer .footer-details > a { justify-self: start; }
 .game-footer .footer-details > [id$="-version"] { justify-self: end; }
 .game-footer .footer-details > #save-note { grid-column: 1 / -1; }
 html[dir="rtl"] .game-footer .footer-details > :is(a, #save-note) { direction: rtl; }
 .game-footer #save-note:empty { display: none; }
-html.larger .game-footer, html .large .game-footer { font-size: 1rem; }
-html.larger .game-footer .support-causes h2, html .large .game-footer .support-causes h2 { font-size: 1.15rem; }
-html.larger .game-footer .support-causes .support-note, html .large .game-footer .support-causes .support-note { font-size: .9rem; }
+.game-footer .footer-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+}
+.game-footer .footer-navigation nav:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.game-footer .footer-navigation nav img {
+  inline-size: 32px;
+  block-size: 32px;
+  object-fit: contain;
+}
+.game-footer .footer-navigation nav a { min-inline-size: 44px; justify-content: center; }
+html:is(.larger, [data-text-size="large"]) .game-footer, html .large .game-footer { font-size: 1rem; }
+html:is(.larger, [data-text-size="large"]) .game-footer .support-causes h2, html .large .game-footer .support-causes h2 { font-size: 1.15rem; }
+html:is(.larger, [data-text-size="large"]) .game-footer .support-causes .support-note, html .large .game-footer .support-causes .support-note { font-size: .9rem; }
 
 @media (max-width: 540px) {
   html .game-footer .support-links { gap: 8px 16px; }
@@ -82,9 +105,42 @@ html.larger .game-footer .support-causes .support-note, html .large .game-footer
   .game-footer .footer-details > :is(a, [id$="-version"]) {
     white-space: nowrap;
   }
-  html.larger .game-footer .footer-details, html .large .game-footer .footer-details {
+  html:is(.larger, [data-text-size="large"]) .game-footer .footer-details, html .large .game-footer .footer-details {
     font-size: min(.82rem, 3.75vw);
   }
+}
+
+.game-update:not([hidden]) {
+  --update-background: var(--ink, #182e25);
+  --update-text: var(--paper, #fff);
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  inline-size: min(720px, calc(100% - 24px));
+  margin: 6px auto;
+  padding: 6px 10px;
+  border: 2px solid var(--update-background);
+  border-radius: 10px;
+  background: var(--update-background);
+  color: var(--update-text);
+  font-size: .95em;
+  font-weight: 750;
+}
+.game-update button {
+  min-block-size: 44px;
+  padding: 4px 10px;
+  border: 2px solid var(--update-text);
+  border-radius: 7px;
+  background: var(--update-text);
+  color: var(--update-background);
+  font: inherit;
+}
+.game-update button:focus-visible {
+  outline: 2px solid var(--update-text);
+  outline-offset: 2px;
 }
 
 .game-install:not([hidden]) {

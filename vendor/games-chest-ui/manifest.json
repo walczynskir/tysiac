@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.30.1",
-  "revision": "14ba0021078a390cfa3e1875707cee0b4a03c236",
+  "version": "0.31.0",
+  "revision": "b9081999d064b267c41025f331170f8998960124",
   "game": "tysiac",
   "modules": [
     "contrast-control",
@@ -50,7 +50,7 @@
     "shared-settings.js": "498d1c98d974df3852a521d806e6fc335ae5fb35cb7eb8490eaa519521baa076",
     "shared-theme-components.css": "1921f1d8e454d334f3be94f6c4613ebb4ebd6e1cefb0a0f2ca25560dd4a9f903",
     "shared-theme-gallery.css": "5af03b28fb6d10ef563a3da36332e6529323d94fa4badffa5d10845feb374f9d",
-    "shared-theme-gallery.js": "02819934a372477e106940005905632fb8a24b4a660001c05a8e90ffc5feb3cd",
+    "shared-theme-gallery.js": "f2e119bfb388b50d71c9d4b62be3c47ab01de984a0c0d558ea5090fe72821d14",
     "shared-welcome.css": "03037d724823b55804ce6f223c37f0565b303e016a332e40c1daa7f8572964ab",
     "shared-welcome.js": "5e99782e21962d87909d8cea3c18b4a767eb6d83b383873f01be9715b8bf833d",
     "starry-sky.webp": "0e31bc4e08c29552ec0a8ad38c415de644986e1058dc320c860e094df352792f",

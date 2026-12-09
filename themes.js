@@ -1,4 +1,4 @@
-export const standardThemes = ['classic', 'porcelain', 'ink', 'ukraine', 'herbal', 'studio',
+export const standardThemes = ['classic', 'porcelain', 'ink', 'ukraine', 'herbal', 'studio', 'aurora',
   'forma', 'energy', 'tangerine', 'night-sky'];
 
 export const rewards = {

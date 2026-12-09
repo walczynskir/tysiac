@@ -13,17 +13,20 @@
     hi: ['थीम', 'और थीम…', 'उपलब्धियों के इनाम', 'बंद करें', 'सक्रिय', 'बंद', 'खुली', 'पूरे हुए खेल'],
     zh: ['主题', '更多主题…', '成就奖励', '关闭', '使用中', '未解锁', '已解锁', '已完成的对局']
   };
-  const standardIds = Object.freeze(["classic", "porcelain", "ink", "ukraine", "sage", "studio", "forma", "energy", "tangerine", "navy"]);
+  const standardIds = Object.freeze(["classic", "porcelain", "ink", "ukraine", "sage", "aurora", "forma", "energy", "tangerine", "navy"]);
+  const selectableIds = Object.freeze([...standardIds, 'studio']);
   const pictures = Object.freeze({"garden": "garden.webp", "tropics": "tropics.webp", "beach": "beach.webp", "orange-grove": "orange-grove.webp", "copper": "copper-table.webp", "starry-sky": "starry-sky.webp"});
   const scenicIds = Object.freeze(Object.keys(pictures));
   const locales = ['pl', 'en', 'de', 'es', 'fr', 'it', 'uk', 'ar', 'hi', 'zh'];
   const standardTitles = ['Standardowe', 'Standard', 'Standard', 'Estándar', 'Standard', 'Standard', 'Стандартні', 'قياسية', 'मानक', '标准'];
+  const legacyTitles = ['Wcześniejszy motyw', 'Previous theme', 'Früheres Design', 'Tema anterior', 'Ancien thème', 'Tema precedente', 'Попередня тема', 'السمة السابقة', 'पिछली थीम', '旧主题'];
   const themeNames = {
     "classic": "Klasyczny|Classic|Klassisch|Clásico|Classique|Classico|Класичний|كلاسيكي|क्लासिक|经典",
     "porcelain": "Porcelana|Porcelain|Porzellan|Porcelana|Porcelaine|Porcellana|Порцеляна|الخزف|चीनी मिट्टी|瓷器",
     "ink": "Atrament i papier|Ink & Paper|Tinte und Papier|Tinta y papel|Encre et papier|Inchiostro e carta|Чорнило й папір|حبر وورق|स्याही और कागज़|墨与纸",
     "ukraine": "Ukraina|Ukraine|Ukraine|Ucrania|Ukraine|Ucraina|Україна|أوكرانيا|यूक्रेन|乌克兰",
     "sage": "Szałwia|Sage|Salbei|Salvia|Sauge|Salvia|Шавлія|الميرمية|सेज|鼠尾草",
+    "aurora": "Zorza|Aurora|Polarlicht|Aurora|Aurore|Aurora|Полярне сяйво|الشفق القطبي|ऑरोरा|极光",
     "studio": "Pracownia|Studio|Atelier|Taller|Atelier|Studio|Майстерня|المرسم|स्टूडियो|工作室",
     "forma": "Forma|Forma|Form|Forma|Forme|Forma|Форма|الشكل|आकार|形态",
     "energy": "Energia|Energy|Energie|Energía|Énergie|Energia|Енергія|الطاقة|ऊर्जा|活力",
@@ -38,7 +41,7 @@
   };
   const localeIndex = (language = document.documentElement.lang) => Math.max(0, locales.indexOf(language.split('-')[0] || 'en'));
   const catalogue = Object.freeze({
-    standardIds, scenicIds, pictures,
+    standardIds, selectableIds, scenicIds, pictures,
     name: (id, language) => themeNames[id]?.split('|')[localeIndex(language)] ?? id,
     palette: id => ({ navy: 'night-sky', garden: 'sage', 'orange-grove': 'tangerine', 'starry-sky': 'night-sky' })[id] ?? id
   });
@@ -77,6 +80,17 @@
 
   const mounted = new WeakMap();
 
+  function hasSavedStudio(current) {
+    // Scope the preference to the app directory on hosts that serve several games.
+    const key = 'games-chest-theme-studio:' + new URL('.', location.href).pathname;
+    try {
+      if (current === 'studio') localStorage.setItem(key, 'true');
+      return localStorage.getItem(key) === 'true';
+    } catch {
+      return current === 'studio';
+    }
+  }
+
   function mount(dialog) {
     dialog.classList.add('gc-theme-gallery');
     dialog.translate = false;
@@ -100,15 +114,23 @@
     const rewards = text('ul', '', 'gc-gallery-grid');
     heading.id = dialog.id + '-reward-title';
     rewards.setAttribute('aria-labelledby', heading.id);
+    const legacySection = text('section');
+    legacySection.hidden = true;
+    const legacyHeading = text('h3');
+    legacyHeading.id = dialog.id + '-legacy-title';
+    const legacy = text('ul', '', 'gc-gallery-grid');
+    legacy.setAttribute('aria-labelledby', legacyHeading.id);
+    legacySection.append(legacyHeading, legacy);
     const body = text('div', '', 'gc-gallery-body');
-    body.append(standardHeading, ordinary, heading, rewards);
+    body.append(standardHeading, ordinary, heading, rewards, legacySection);
     dialog.replaceChildren(header, body);
-    const view = { title, close, body, standardHeading, ordinary, heading, rewards };
+    const view = { title, close, body, standardHeading, ordinary, heading, rewards, legacySection, legacyHeading, legacy };
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
       view.previewObserver?.disconnect();
       view.ordinary.replaceChildren();
       view.rewards.replaceChildren();
+      view.legacy.replaceChildren();
       view.trigger?.focus({ preventScroll: true });
       view.onClose?.();
     });
@@ -126,6 +148,7 @@
     view.title.textContent = title;
     view.heading.textContent = rewardTitle;
     view.standardHeading.textContent = standardTitles[localeIndex()];
+    view.legacyHeading.textContent = legacyTitles[localeIndex()];
     view.close.setAttribute('aria-label', close);
     const ordinary = new Map(entries.filter(entry => !entry.reward).map(entry => [entry.id, entry]));
     const standard = new Map([...ordinary.values()].map(entry => [catalogueSlot(entry, entries), entry]));
@@ -133,6 +156,8 @@
       (illustratedRewards || !scenicIds.includes(catalogueSlot(entry, entries))));
     const earned = new Map(rewardEntries.map(entry => [catalogueSlot(entry, entries), entry]));
     const fullStandard = standardIds.every(id => standard.has(id));
+    const studio = fullStandard && standard.get('studio');
+    const showStudio = studio && hasSavedStudio(current);
     const fullScenic = scenicIds.every(id => earned.has(id));
     const ordered = fullStandard ? standardIds.map(id => standard.get(id)) :
       [...new Set([...featured, ...ordinary.keys()])].filter(id => ordinary.has(id)).map(id => ordinary.get(id));
@@ -203,6 +228,8 @@
     view.ordinary.replaceChildren(...ordered.map(tile));
     view.rewards.replaceChildren(...rewards.map(tile));
     view.heading.hidden = view.rewards.hidden = !rewards.length;
+    view.legacy.replaceChildren(...(showStudio ? [tile(studio)] : []));
+    view.legacySection.hidden = !showStudio;
     dialog.showModal();
     view.body.scrollTop = 0;
   }

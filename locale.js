@@ -154,6 +154,7 @@ const copy = {
   "ink": ["Atrament i papier","Ink & Paper","Tinte und Papier","Tinta y papel","Encre et papier","Inchiostro e carta","Чорнило й папір","حبر وورق","स्याही और कागज़","墨与纸"],
   "herbal": ["Szałwia","Sage","Salbei","Salvia","Sauge","Salvia","Шавлія","الميرمية","सेज","鼠尾草"],
   "studio": ["Pracownia","Studio","Atelier","Taller","Atelier","Studio","Майстерня","المرسم","स्टूडियो","工作室"],
+  "aurora": ["Zorza","Aurora","Polarlicht","Aurora","Aurore","Aurora","Полярне сяйво","الشفق القطبي","ऑरोरा","极光"],
   "forma": ["Forma","Forma","Form","Forma","Forme","Forma","Форма","الشكل","आकार","形态"],
   "energy": ["Energia","Energy","Energie","Energía","Énergie","Energia","Енергія","الطاقة","ऊर्जा","活力"],
   "tangerine": ["Mandarynka","Tangerine","Mandarine","Mandarina","Mandarine","Mandarino","Мандарин","يوسفي","कीनू","橘色"],

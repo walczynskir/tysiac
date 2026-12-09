@@ -1,3 +1,7 @@
+## 1.7.5
+
+- Aktywnego gracza wyróżnia wspólna obwódka portretu i romb w kolorach motywu.
+
 ## 1.7.4
 
 - Ustawienia korzystają ze wspólnego modułu Games Chest UI z zachowaniem opcji, zapisów i kopii gry.

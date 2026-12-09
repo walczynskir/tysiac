@@ -1,3 +1,4 @@
+import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
@@ -208,10 +209,7 @@ function inAuction() {
 
 function seat(player) {
   const node = make('div', null, 'seat');
-  if (game.turn === player) {
-    if (game.phase === 'trick') node.classList.add('winner');
-    else if (!['round', 'finished'].includes(game.phase)) node.classList.add('current');
-  }
+  node.classList.toggle('winner', game.turn === player && game.phase === 'trick');
   const data = make('div', null, 'seat-data');
   const heading = make('strong', name(player), 'gc-player-name');
   heading.dir = 'auto';
@@ -222,7 +220,10 @@ function seat(player) {
     data.append(make('span', label, 'seat-bid gc-player-value'));
   }
   const avatarSlot = make('div', null, 'seat-avatar gc-theme-panel');
-  avatarSlot.append(avatar.avatar(player));
+  if (game.turn === player && !['trick', 'round', 'finished'].includes(game.phase)) {
+    avatarSlot.setAttribute('aria-current', 'true');
+  }
+  avatarSlot.append(withPlayerTurnIndicator(avatar.avatar(player)));
   const bombs = game.bombs?.[player] ?? 0;
   if (bombs) {
     const bombBadge = make('span', '💣 ' + bombs, 'bomb-badge gc-player-value');

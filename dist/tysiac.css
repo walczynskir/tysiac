@@ -37,7 +37,7 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
   border: 0; border-radius: inherit; background: transparent;
 }
 #table-action:focus-visible { outline: 2px solid var(--gc-theme-current, #edce7b); outline-offset: -4px; }
-.table .seat .player-avatar-button { z-index: 2; }
+.table .seat :is(.player-avatar-button, .player-avatar-static) { z-index: 2; }
 .opponents {
   display: flex; justify-content: center; gap: 6px; inline-size: min(100%, 520px);
   margin-inline: auto; margin-block-end: -40px; z-index: 2; pointer-events: none;
@@ -45,14 +45,14 @@ main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
 .opponents:has(.seat:nth-child(2)) { justify-content: space-between; }
 .seat { position: relative; display: grid; justify-items: center; gap: 3px; inline-size: min(40%, 145px); min-inline-size: 0; }
 .opponents .seat { inline-size: min(33%, 145px); }
-.opponents .player-avatar-button, #human .player-avatar-button { pointer-events: auto; }
+.opponents :is(.player-avatar-button, .player-avatar-static), #human :is(.player-avatar-button, .player-avatar-static) { pointer-events: auto; }
 #human { margin-block-start: -24px; z-index: 2; pointer-events: none; }
 #human .seat { margin-inline: auto; }
 .seat-avatar { position: relative; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid var(--gc-theme-panel-line, #aac8b4); }
 .seat.current .seat-avatar { outline: 2px solid var(--gc-theme-current, #edce7b); outline-offset: 2px; }
-.seat .player-avatar-button { position: relative; inline-size: 100%; block-size: 100%; min-block-size: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-weight: 750; }
-.seat .player-avatar-button > img { inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; }
-.seat .player-avatar-button > .player-avatar-portrait { object-fit: contain; }
+.seat :is(.player-avatar-button, .player-avatar-static) { position: relative; inline-size: 100%; block-size: 100%; min-block-size: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-weight: 750; }
+.seat :is(.player-avatar-button, .player-avatar-static) > img { inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; }
+.seat :is(.player-avatar-button, .player-avatar-static) > .player-avatar-portrait { object-fit: contain; }
 .seat-avatar .player-avatar-pencil { inset-inline: -4px auto; }
 .seat-data { max-inline-size: 100%; min-inline-size: 0; line-height: 1.15; text-shadow: 0 1px 2px #0007; }
 .seat-data strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

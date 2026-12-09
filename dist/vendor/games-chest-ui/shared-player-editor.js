@@ -1,3 +1,5 @@
+import { createAvatarFace, playerPortraits as portraits } from './player-avatar.js';
+
 const avatarLanguages = ['en','de','es','fr','it','uk','ar','hi','zh'];
 const avatarCopy = {
   'Imię gracza': ['Player name','Spielername','Nombre del jugador','Nom du joueur','Nome del giocatore','Ім’я гравця','اسم اللاعب','खिलाड़ी का नाम','玩家姓名'],
@@ -18,10 +20,14 @@ const avatarCopy = {
   'Gotowe awatary': ['Preset avatars','Avatar-Auswahl','Avatares disponibles','Avatars proposés','Avatar disponibili','Готові аватари','صور رمزية جاهزة','उपलब्ध अवतार','预设头像'],
 };
 
-const portraits = {
-  dragon: 'Smok', ninja: 'Ninja', detective: 'Detektyw',
-  astronaut: 'Astronauta', artist: 'Artysta', robot: 'Robot'
+const editingCopy = {
+  label: ['Zablokuj edycję awatarów i imion', 'Lock avatar and name editing', 'Bearbeitung von Avataren und Namen sperren', 'Bloquear la edición de avatares y nombres', 'Verrouiller la modification des avatars et des noms', 'Blocca la modifica di avatar e nomi', 'Заблокувати зміну аватарів та імен', 'قفل تعديل الصور الرمزية والأسماء', 'अवतार और नाम बदलने पर रोक लगाएँ', '锁定头像和姓名编辑'],
+  detail: ['Ukrywa ołówki przy wszystkich graczach. Edycję przywrócisz w Ustawieniach.', 'Hides the pencils for all players. You can re-enable editing in Settings.', 'Blendet die Stifte bei allen Spielern aus. In den Einstellungen kannst du die Bearbeitung wieder zulassen.', 'Oculta los lápices de todos los jugadores. Puedes volver a activar la edición en Ajustes.', 'Masque les crayons pour tous les joueurs. Tu peux réactiver la modification dans les paramètres.', 'Nasconde le matite di tutti i giocatori. Puoi riattivare la modifica nelle impostazioni.', 'Приховує олівці біля всіх гравців. Знову дозволити редагування можна в налаштуваннях.', 'يخفي أيقونات القلم عند جميع اللاعبين. يمكنك إعادة تفعيل التعديل في الإعدادات.', 'सभी खिलाड़ियों के पेंसिल चिह्न छिप जाते हैं। सेटिंग में बदलाव फिर से चालू कर सकते हैं।', '隐藏所有玩家旁的铅笔图标。可在设置中重新启用编辑。']
 };
+
+export function avatarEditingText(key, language) {
+  return editingCopy[key]?.[avatarLanguages.indexOf(language.split('-')[0]) + 1];
+}
 
 const editorMarkup = `<dialog id="avatar-dialog" aria-labelledby="avatar-title">
   <form id="avatar-form">
@@ -55,7 +61,7 @@ const editorMarkup = `<dialog id="avatar-dialog" aria-labelledby="avatar-title">
 export function createAvatarEditor({
   storageKey: key, playerName, language = () => 'pl', translate = value => value,
   getName, defaultName, maxNameLength = 16, saveName, onSave, onOpen, onClose,
-  buttonPrefix = 'player-avatar-'
+  buttonPrefix = 'player-avatar-', editing
 }) {
   document.body.insertAdjacentHTML('beforeend', editorMarkup);
   const $ = id => document.getElementById(id);
@@ -75,18 +81,18 @@ export function createAvatarEditor({
   let draftPhoto = '';
   const dialog = $('avatar-dialog');
   const submit = $('avatar-form').querySelector('[type=submit]');
+  const isLocked = () => editing?.isLocked() === true;
+  if (editing) {
+    submit.closest('.actions').insertAdjacentHTML('beforebegin', `
+      <label class="avatar-editing-lock">
+        <input id="avatar-editing-lock" type="checkbox" aria-describedby="avatar-editing-detail">
+        <span><span id="avatar-editing-label"></span><small id="avatar-editing-detail"></small></span>
+      </label>`);
+  }
+  const lock = $('avatar-editing-lock');
 
   function face(player, photo) {
-    const portrait = Object.hasOwn(portraits, photo);
-    const image = portrait || photo?.startsWith('data:image/');
-    const element = document.createElement(image ? 'img' : 'span');
-    element.setAttribute('aria-hidden', 'true');
-    if (image) {
-      element.src = portrait ? 'avatars/' + photo + '.png' : photo;
-      if (portrait) element.className = 'player-avatar-portrait';
-      element.alt = '';
-    } else element.textContent = Array.from(playerName(player))[0]?.toLocaleUpperCase(language()) ?? '';
-    return element;
+    return createAvatarFace({ portraitOrPhoto: photo, name: playerName(player), language: language() });
   }
 
   function renderAvatarPreview() {
@@ -203,7 +209,11 @@ export function createAvatarEditor({
       const changed = photo !== (photos[avatarPlayer] ?? '');
       if (changed) localStorage.setItem(key, JSON.stringify(next));
       const name = $('player-name-input').value;
-      if (name !== getName(avatarPlayer) && !saveName(avatarPlayer, name)) {
+      const nameChanged = name !== getName(avatarPlayer);
+      const saved = editing
+        ? (!nameChanged && lock.checked === isLocked()) || editing.save(avatarPlayer, { name, locked: lock.checked })
+        : !nameChanged || saveName(avatarPlayer, name);
+      if (!saved) {
         if (changed) localStorage.setItem(key, JSON.stringify(photos));
         throw new Error('Could not save player name');
       }
@@ -216,12 +226,14 @@ export function createAvatarEditor({
     photoRequest++;
     cropImage = cropDrag = null;
     onClose?.();
-    if (returnFocus) document.querySelector(returnFocus)?.focus({ preventScroll: true });
+    const target = isLocked() ? editing.focusWhenLocked : returnFocus;
+    if (target) document.querySelector(target)?.focus({ preventScroll: true });
   });
 
   const label = player => t('Edytuj gracza') + ' · ' + playerName(player);
 
   function open(player, focusSelector) {
+    if (isLocked()) return;
     avatarPlayer = player;
     returnFocus = focusSelector;
     $('avatar-title').textContent = label(player);
@@ -234,6 +246,11 @@ export function createAvatarEditor({
     $('avatar-close').setAttribute('aria-label', t('Zamknij'));
     $('avatar-reset').setAttribute('aria-label', t('Przywróć inicjał'));
     $('avatar-reset').title = t('Przywróć inicjał');
+    if (lock) {
+      lock.checked = false;
+      $('avatar-editing-label').textContent = avatarEditingText('label', language());
+      $('avatar-editing-detail').textContent = avatarEditingText('detail', language());
+    }
     resetDraft(photos[player] ?? '');
     const presets = $('avatar-presets');
     presets.querySelector('[autofocus]')?.removeAttribute('autofocus');
@@ -243,8 +260,14 @@ export function createAvatarEditor({
     dialog.showModal();
   }
 
-  return {
+  const editor = {
     open, label,
+    avatar(player) {
+      if (!isLocked()) return editor.button(player);
+      const avatar = editor.thumbnail(player);
+      avatar.classList.add('player-avatar-static');
+      return avatar;
+    },
     thumbnail(player) {
       const thumbnail = document.createElement('span');
       thumbnail.className = 'player-avatar-thumbnail';
@@ -272,4 +295,5 @@ export function createAvatarEditor({
       return control;
     }
   };
+  return editor;
 }

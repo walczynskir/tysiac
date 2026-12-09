@@ -1,3 +1,7 @@
+## 1.7.0
+
+- Podłączono wspólne portrety i edytor. Ustawienia oraz edytor pozwalają zablokować edycję awatarów i imion, zachowując widoczne portrety graczy.
+
 ## 1.6.19
 
 - Ujednolicono kolor etykiet aktywnych pól w Ustawieniach we wszystkich motywach.

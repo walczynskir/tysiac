@@ -1,4 +1,4 @@
-.player-avatar-button {
+:is(.player-avatar-button, .player-avatar-static) {
   position: relative;
   z-index: 8;
   display: grid;
@@ -45,8 +45,18 @@
 }
 .player-avatar-thumbnail img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .player-avatar-thumbnail img.player-avatar-portrait { object-fit: contain; }
+.player-avatar-static { inline-size: 48px; block-size: 48px; font: 750 1.07rem/1 system-ui, sans-serif; }
+.player-avatar-static img.player-avatar-portrait { padding: 3px; }
 #avatar-dialog #player-name-input { display: block; inline-size: 100%; margin-block: 4px 10px; }
 
+.avatar-editing-lock {
+  display: flex;
+  align-items: flex-start;
+  gap: .5em;
+  margin-block: 1em;
+}
+.avatar-editing-lock input { margin-block-start: .25em; }
+.avatar-editing-lock small { display: block; margin-block-start: .25em; }
 
 #avatar-preview {
   display: grid;

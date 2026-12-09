@@ -1,3 +1,7 @@
+## 1.8.1
+
+- W Ustawieniach nazwa opcji może zawinąć się do dwóch linii obok listy wyboru.
+
 ## 1.8.0
 
 - Zorza jest dostępna od razu w galerii motywów. Pracownię zachowano dla graczy z zapisanym wyborem.

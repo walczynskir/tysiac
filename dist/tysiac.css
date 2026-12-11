@@ -19,7 +19,7 @@ button, select { min-height: 44px; padding: .4em .65em; border: 1px solid var(--
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .primary { font-weight: 700; background: var(--accent); color: var(--palette-primary-ink, white); }
-main, .game-footer { width: min(100% - 20px, 720px); margin-inline: auto; }
+.gc-game-page { --gc-page-max-width: 740px; --gc-page-inline-inset: 10px; }
 .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding-block: 10px; }
 .masthead h1 { display: flex; align-items: center; gap: 8px; margin: 0; font: bold clamp(1.45rem, 6vw, 2rem)/1 Georgia, serif; }
 .accessibility { display: flex; align-items: center; gap: 8px; }
@@ -237,12 +237,17 @@ dialog::backdrop { background: #061a16a0; }
 }
 .player-options label:has(:checked) { border-color: var(--accent); background: var(--wash); font-weight: 700; }
 .player-options input { flex: none; margin: 0; accent-color: var(--accent); }
-.focus-game :is(.masthead, .game-footer, .game-install) { display: none; }
+.gc-game-page.focus-game {
+  --gc-page-fullscreen-inset-start: 8px;
+  --gc-page-fullscreen-inset: 4px;
+  --gc-page-fullscreen-gap: 0px;
+  --gc-page-fullscreen-inline-inset: var(--gc-page-inline-inset);
+  --gc-page-fullscreen-max-width: var(--gc-page-max-width);
+}
 .focus-game main {
-  --screen-top: max(8px, env(safe-area-inset-top));
-  --screen-bottom: max(4px, env(safe-area-inset-bottom));
+  --screen-top: max(var(--gc-page-fullscreen-inset-start), env(safe-area-inset-top));
+  --screen-bottom: max(var(--gc-page-fullscreen-inset), env(safe-area-inset-bottom));
   --score-space: calc(1.4em + 24px);
-  padding-block: var(--screen-top) var(--screen-bottom);
 }
 .focus-game main:has(#trick-history:not([hidden])) { --score-space: calc(2.8em + 48px); }
 .focus-game .play-area {

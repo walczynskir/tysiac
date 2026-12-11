@@ -693,7 +693,8 @@ function renderFullscreen() {
   refreshToolbar();
 }
 $('fullscreen').onclick = () => {
-  document.body.classList.toggle('focus-game');
+  const fullscreen = document.body.classList.toggle('focus-game');
+  document.body.toggleAttribute('data-gc-page-fullscreen', fullscreen);
   if (document.body.classList.contains('focus-game')) window.scrollTo(0, 0);
   renderFullscreen();
 };

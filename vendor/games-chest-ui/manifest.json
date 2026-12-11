@@ -1,19 +1,21 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.40.0",
-  "revision": "91f921072fdf96674f2de94d005cc1bc56c345d0",
+  "version": "0.41.0",
+  "revision": "69339348ef0951ee58082643a6afcd4930f78dc5",
   "game": "tysiac",
   "modules": [
     "contrast-control",
     "dialog-buttons",
     "footer",
     "game-header",
+    "game-page",
     "game-panel",
     "game-toolbar",
     "new-game-button",
     "new-game-dialog",
     "players",
+    "progress",
     "pwa",
     "scorecard",
     "settings",
@@ -38,6 +40,9 @@
     "game-update.css": "c11b3ef2c12b249af914e43296ad7edf2549643a1d2c67e3a3ae7e7ec03c1c85",
     "garden.webp": "ab8054dc6ce251f6faa46d7988d969493fdf5199d19be291b6a0f7e9f01abdd7",
     "orange-grove.webp": "2c6a514f00f3115d4cb44735ab49c962cb64660ffc90eb92c21a56a6cd6f69bb",
+    "progress-bar.css": "a3e7b8b3bc2cdac383ff826434163e161622b1f2277f01990cced03440745fb8",
+    "progress-bar.js": "3994d0187c8a36e6568ab50b3fbda7382db432a52d0cf479a0643c005c6c364a",
+    "progress-summary.css": "f8d8cdcc32512586134c865b274f338f27735fbf53c85ffd630b7d08417c2918",
     "shared-footer.css": "0dc631cea473139f4d8c414908c543fd0578bb66c205697ea7e7cf72e6180855",
     "shared-footer.js": "78e41e48b59190cb166fa64f88fe6e6469cc4c59da79a67a8b3f869353e9da9d",
     "classic-control-borders.css": "f5f974938624ef25d3cf49ab500fd168e61b898b52b46e8a45c26daaf2e83427",
@@ -57,6 +62,7 @@
     "shared-welcome.css": "03037d724823b55804ce6f223c37f0565b303e016a332e40c1daa7f8572964ab",
     "shared-welcome.js": "5e99782e21962d87909d8cea3c18b4a767eb6d83b383873f01be9715b8bf833d",
     "starry-sky.webp": "0e31bc4e08c29552ec0a8ad38c415de644986e1058dc320c860e094df352792f",
+    "statistics-reset.js": "91eefeb870072ab34d4dd977471ed197ebb9505d336d6d8d9780fd5e966f3cd5",
     "tropics.webp": "ab7eb54cb48351db5cd60eb44213585beacb22bb9ca61daca11e06f8f843389b",
     "new-game-button.css": "031d5b17eeb4f46e212fdd7f12b2583d20eff5c14401313cdb37165b6df1f092",
     "new-game-button.js": "48167b9e62577e56c7b35f45e85b3afe72a17399b9cdba8c7ba8fc3a919176fd",
@@ -69,6 +75,8 @@
     "scorecard.css": "cf7a710a548144f544c6129b94f68acb0e2272903b00b348099f6ace3eaecea2",
     "scorecard.js": "ca6dc6ad264a2d99fc62c12be50e0cb459deb05010e7d6b7f6af22f1b3030012",
     "player-avatar.js": "9d20ea03750e522916d99e716a183337a19387b491ea446db1297c15533f6a26",
-    "player-avatar.css": "eb0e70302197f386aab33fca2dc38964a46c3da13749dc536114907477e2be4b"
+    "player-avatar.css": "eb0e70302197f386aab33fca2dc38964a46c3da13749dc536114907477e2be4b",
+    "game-page.js": "0c26c697e75c4138fc7b124a741b3557c2bbbcda61cb054fa5a8323e33037a8a",
+    "game-page.css": "7d99c759850b11947c7c1e1512768f7da119d95a2a17e497b1cbc0d800458433"
   }
 }

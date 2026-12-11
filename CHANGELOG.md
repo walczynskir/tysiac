@@ -1,3 +1,7 @@
+## 1.8.4
+
+- Ostrzeżenie o przerwaniu partii korzysta ze wspólnego układu i kolorów aktywnego motywu.
+
 ## 1.8.3
 
 - Wspólny rozmiar i interlinia tekstu tabeli punktacji.

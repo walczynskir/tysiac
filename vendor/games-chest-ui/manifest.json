@@ -5,6 +5,7 @@
   "revision": "5df1f847a83960db8152c424e26f8b21044c79c4",
   "game": "tysiac",
   "modules": [
+    "backup",
     "contrast-control",
     "credits-notices",
     "credits-page",
@@ -57,6 +58,8 @@
     "language-flags.png": "191ce25120ed6cd0a7d3763b59b66a5e13d89c09a1f01c6dc95e299ddad163b1",
     "shared-player-editor.css": "6c1cbd63e22196ad92920d27e57c5a4cf16721dc43e07ba5c95bde33cf7bd563",
     "shared-player-editor.js": "7383ecb234d77caf776575b4985f18bc2adb7cbbca7560f8044a6b3f154341d9",
+    "shared-preferences.js": "b504d71c2071ccc005cf80adaabc0ab4ac3bc21f34b623a1aa6b3daf0a855550",
+    "shared-progress-backup.js": "bdf791438679efd5cd305d74f8995401dcabc6db1f32fe66d0305774c1535402",
     "shared-settings.css": "18cea5f76a35f7c0cc55cca288277ea1fff59fad178bf0586331e38dc46486b4",
     "shared-settings.js": "a20e274e84e0f9f15bc2fb04f8ddfa2692d8df2d38044afd772062182973f479",
     "shared-theme-components.css": "1921f1d8e454d334f3be94f6c4613ebb4ebd6e1cefb0a0f2ca25560dd4a9f903",

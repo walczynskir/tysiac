@@ -1,3 +1,7 @@
+## 1.8.9
+
+- Uzupełniono „Autorów i licencje” we wszystkich dziesięciu językach o autorstwo projektu, źródła zasad i pochodzenie grafiki.
+
 ## 1.8.8
 
 - Strona „Autorzy i licencje” pokazuje wspólną informację o źródle wbudowanych awatarów i dołączonej licencji MIT.

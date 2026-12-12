@@ -1,3 +1,7 @@
+## 1.8.13
+
+- Strona „Autorzy i licencje” korzysta ze wspólnych sekcji źródeł reguł, grafiki gry i zasobów Games Chest we wszystkich językach gry.
+
 ## 1.8.12
 
 - Kopie konfiguracji i postępów korzystają ze wspólnego modułu Games Chest UI.

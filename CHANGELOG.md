@@ -1,3 +1,7 @@
+## 1.8.7
+
+- Strona „Autorzy i licencje” pokazuje wspólną informację o źródle flag w wyborze języka.
+
 ## 1.8.6
 
 - Strona „Autorzy i licencje” korzysta ze wspólnego układu i ustawień wyglądu gry.

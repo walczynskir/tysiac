@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { backupSchema, matchResult, matchVariant, mergeProgress, parseBackup, progressCounts } from '../dist/profile.js';
 import { rewardProgress } from '../dist/themes.js';
-import '../dist/shared-preferences.js';
-import '../dist/shared-progress-backup.js';
+import '../dist/vendor/games-chest-ui/shared-preferences.js';
+import '../dist/vendor/games-chest-ui/shared-progress-backup.js';
 
 const win = '11111111-2222-3333-4444-555555555555';
 const loss = '11111111-2222-3333-4444-555555555556';

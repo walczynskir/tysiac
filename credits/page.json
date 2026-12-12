@@ -1,0 +1,7 @@
+{
+  "gameName": "Tysiąc",
+  "preferences": {
+    "source": "games-chest-tysiac.profile.v1 prefs",
+    "fallback": "games-chest-tysiac.prefs.v1"
+  }
+}

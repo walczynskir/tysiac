@@ -1,3 +1,7 @@
+## 1.8.10
+
+- Strona „Autorzy i licencje” korzysta z pełnego szablonu biblioteki UI i zachowuje licencje oraz źródła tej gry.
+
 ## 1.8.9
 
 - Uzupełniono „Autorów i licencje” we wszystkich dziesięciu językach o autorstwo projektu, źródła zasad i pochodzenie grafiki.

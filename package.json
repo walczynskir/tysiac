@@ -2,7 +2,7 @@
   "name": "games-chest-tysiac",
   "private": true,
   "type": "module",
-  "version": "1.8.5",
+  "version": "1.8.6",
   "scripts": {
     "test": "node --test",
     "sync:ui": "node node_modules/@games-chest/ui/bin/game-ui.mjs sync",
@@ -14,11 +14,11 @@
     "game": "tysiac",
     "site": "dist",
     "output": "dist/vendor/games-chest-ui",
-    "modules": "theme-gallery,contrast-control,game-toolbar,new-game-dialog,game-panel,game-header,pwa,welcome,settings,players,scorecard,footer,game-page",
+    "modules": "theme-gallery,contrast-control,game-toolbar,new-game-dialog,game-panel,game-header,pwa,welcome,settings,players,scorecard,footer,game-page,credits-page",
     "footer": {}
   },
   "devDependencies": {
-    "@games-chest/ui": "github:walczynskir/games-chest-ui#69339348ef0951ee58082643a6afcd4930f78dc5",
+    "@games-chest/ui": "github:walczynskir/games-chest-ui#7a32d926b4481c320c323615b7e0e3726ff653de",
     "playwright": "1.58.2"
   }
 }

@@ -1,5 +1,9 @@
 ## 1.9.1
 
+## 1.9.3
+
+- Stopka strony korzysta ze wspólnej szerokości, odstępów i kolorów aktywnego motywu.
+
 - „Moje postępy” pokazują komunikat i licznik po odblokowaniu kompletu nagród.
 
 ## 1.9.2

@@ -1,3 +1,7 @@
+## 1.9.0
+
+- „Moje postępy” korzystają ze wspólnego paska i okna Games Chest UI.
+
 ## 1.8.14
 
 - „Wprowadzenie do gry” przekazuje własne tłumaczenia do wspólnego modułu Games Chest UI.

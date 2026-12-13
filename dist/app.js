@@ -6,7 +6,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 
 import { languages, translate } from './locale.js?v=0.24.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.7.4';
+import { bindCollection } from './collection-ui.js?v=1.9.0';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.7.0';
 
 const load = (key, fallback) => {

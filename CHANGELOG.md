@@ -1,3 +1,7 @@
+## 1.9.4
+
+- Tło strony i kadrowanie ilustracji w zwykłym i pełnym ekranie korzystają ze wspólnego szablonu Games Chest UI.
+
 ## 1.9.1
 
 ## 1.9.3

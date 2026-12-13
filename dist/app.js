@@ -698,20 +698,21 @@ $('fullscreen').onclick = () => {
   if (document.body.classList.contains('focus-game')) window.scrollTo(0, 0);
   renderFullscreen();
 };
-for (const [trigger, dialog] of [['help-button', 'help']]) {
-  $(trigger).onclick = () => {
+const renderHelp = GamesChestHelpDialog.mount($('help'), {
+  opener: $('help-button'),
+  beforeOpen: () => {
     clearTimeout(timer);
-    $(dialog).showModal();
-  };
-  $(dialog).addEventListener('close', schedule);
-}
+    renderHelp({ heading: t('help'), closeLabel: t('close') });
+  },
+  restoreFocus: () => GamesChestToolbar.focus($('help-button')),
+});
+$('help').addEventListener('close', schedule);
 const gameSettings = mountSettingsDialog($('settings'), {
   opener: $('settings-button'),
   restoreFocus: () => GamesChestToolbar.focus($('settings-button')),
   onOpen: () => clearTimeout(timer),
 });
 $('settings').addEventListener('close', schedule);
-$('help').addEventListener('close', () => GamesChestToolbar.focus($('help-button')));
 $('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 
 const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'));

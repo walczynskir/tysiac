@@ -7,9 +7,13 @@ const themeSlot = id => ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id;
 export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme, pause, resume, render }) {
   const selector = $('theme');
   const gallery = $('theme-gallery');
-  const progressDialog = $('progress-dialog');
   const importDialog = $('confirm-import');
-  const reset = createStatisticsReset('games-chest-tysiac.statistics.v1', '#progress-dialog',
+  const paintProgressOverview = GamesChestProgressOverview.mount({
+    trigger: $('my-progress'), dialog: $('progress-dialog'),
+    metricsList: $('progress-metrics'),
+    beforeOpen: pause, onClose: resume,
+  });
+  const reset = createStatisticsReset('games-chest-tysiac.statistics.v1', '#progress-dialog .gc-progress-overview__body',
     () => ({ ids: Object.keys(getProgress().results) }), renderProgress);
   const transfers = () => progressTransferStrings[prefs.language] ?? progressTransferStrings.en;
   const errors = () => preferencesTransferStrings[prefs.language] ?? preferencesTransferStrings.en;
@@ -46,10 +50,20 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     const counts = progressCounts(Object.fromEntries(entries));
     const rewardName = Object.keys(rewards).find(theme => !unlocked.includes(theme));
     const reward = rewardName && { ...rewardProgress(rewardName, results), name: themeName(rewardName) };
-    GamesChestProgressBar(prefs.language, counts.matches, reward,
-      () => Object.entries(counts).filter(([key, count]) => key !== 'abandoned' || count)
-        .map(([key, count]) => [t(key), count]), true);
-    if (progressDialog.open) renderVariantStats(entries, variants);
+    const rewardIds = Object.keys(rewards);
+    paintProgressOverview({
+      language: prefs.language,
+      primary: { kind: 'completed', count: counts.matches },
+      rewards: {
+        unlocked: rewardIds.filter(themeAvailable).length, total: rewardIds.length,
+        next: reward && { ...reward, detail: t(reward.wins ? 'wins' : 'matches') }
+      },
+      metrics: () => {
+        renderVariantStats(entries, variants);
+        return Object.entries(counts).filter(([key, count]) => key !== 'abandoned' || count)
+          .map(([key, count]) => [t(key), count]);
+      }
+    });
   }
 
   function renderVariantStats(entries, variants) {
@@ -103,12 +117,6 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
       $(id).textContent = label;
     }
   }
-
-  $('my-progress').addEventListener('click', () => {
-    pause();
-    renderProgress();
-  });
-  progressDialog.addEventListener('close', resume);
 
   const report = message => { $('backup-status').textContent = message; };
   $('export').onclick = () => {

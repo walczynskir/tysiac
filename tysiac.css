@@ -388,3 +388,16 @@ dialog::backdrop { background: #061a16a0; }
 .variant-stats-card dt { color: var(--muted); overflow-wrap: anywhere; }
 .variant-stats-card dd { margin: 0; font-weight: 700; }
 #variant-stats-note { color: var(--muted); font-size: .88em; }
+
+#points-title { margin-block: 1em .55em; font-size: 1em; }
+.points-variant {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.points-variant h4 {
+  margin: 0;
+  padding: .5em .8em;
+  background: var(--wash);
+  font-size: .92em;
+}

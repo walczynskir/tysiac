@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.67.0",
-  "revision": "e987c63eee6f9311190afa108dc8725ddd8c1975",
+  "version": "0.67.1",
+  "revision": "efa6f5148b8d486b40e43339c8ae3197c7bf5fba",
   "game": "tysiac",
   "modules": [
     "backup",
@@ -60,8 +60,8 @@
     "games-chest/tysiac-icon.svg": "05c6c559b0176272c13b601444dd6b8880a9f1151630fabad7f5347e9917eff4",
     "garden.webp": "ab8054dc6ce251f6faa46d7988d969493fdf5199d19be291b6a0f7e9f01abdd7",
     "orange-grove.webp": "2c6a514f00f3115d4cb44735ab49c962cb64660ffc90eb92c21a56a6cd6f69bb",
-    "dialog-window.css": "e638bf98256c578976fc59635f1cf1340d2f62673cf1078f204e431a859aafdd",
-    "dialog-window.js": "c9e1460c9cd342fd801256824dcc1b7e7d8e2667a2b7c4a133f6d64de4442ee9",
+    "dialog-window.css": "2f47f4ab11391bec1234351ce20458d22c5354f02995494bfb28c4ea63aac08e",
+    "dialog-window.js": "77f92f000b53f21acd4c11e3f8bd3b4bfccff903cba1722ecdb97356188b2423",
     "help-dialog.css": "9535d19d08b4df8ef29978ecdc0f1e237b365ad5c552ad2773f39552802ba710",
     "help-dialog.js": "efc73acfa78abc13ac141fe2c86fda93b2217c5323de98e6e0711deb3f8ebe7f",
     "progress-overview.css": "ba7f2c6c31db92b630b54f3d46e5a542d835451f30d273a97043c8a35669e3e6",

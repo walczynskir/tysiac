@@ -39,6 +39,14 @@
     dialog.replaceChildren(header, body);
     if (footer) {
       footer.classList.add('gc-dialog-window__footer');
+      const actions = [...footer.children];
+      if (actions.length > 1 && actions.every(element => element.matches('button')) &&
+          !footer.hasAttribute('data-gc-dialog-custom-actions')) {
+        const group = doc.createElement('div');
+        group.className = 'gc-dialog-window__actions';
+        group.append(...actions);
+        footer.append(group);
+      }
       dialog.append(footer);
     }
 

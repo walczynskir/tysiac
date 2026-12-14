@@ -1,3 +1,7 @@
+## 1.9.16
+
+- Wspólny wygląd okien potwierdzających import kopii, reset statystyk i użycia bomby.
+
 ## 1.9.15
 
 - Wspólny edytor awatara i pola dotykowe co najmniej 44 × 44 px przy zachowanych rozmiarach portretów.

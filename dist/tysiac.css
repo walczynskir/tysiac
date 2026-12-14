@@ -341,7 +341,7 @@ dialog::backdrop { background: #061a16a0; }
 [dir="rtl"] :is(.trick-wheel, .hand, .opponents, .hand-fan, .bid-spin) { direction: ltr; }
 [dir="rtl"] .seat { direction: rtl; }
 [dir="rtl"] :is(.card, .mini-face, .progress-count) { direction: ltr; }
-#confirm-import .actions, .settings-backup-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.settings-backup-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .table .seat-data strong {
   padding: 1px 5px;
   border-radius: 7px;

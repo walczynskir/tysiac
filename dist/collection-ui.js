@@ -8,6 +8,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
   const selector = $('theme');
   const gallery = $('theme-gallery');
   const importDialog = $('confirm-import');
+  const openImportConfirmation = GamesChestDialogWindow.mountConfirmation(importDialog);
   const paintProgressOverview = GamesChestProgressOverview.mount({
     trigger: $('my-progress'), dialog: $('progress-dialog'),
     metricsList: $('progress-metrics'),
@@ -113,7 +114,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
     const labels = transfers();
     for (const [id, label] of [['backup-title', labels[0]], ['export', labels[1]], ['import', labels[2]],
       ['backup-note', prefs.language === 'pl' ? labels[3].replace('nowy pasjans', 'nową partię') : labels[3]],
-      ['import-title', labels[5]], ['import-note', labels[6]], ['restore', labels[8]]]) {
+      ['import-note', labels[6]], ['restore', labels[8]]]) {
       $(id).textContent = label;
     }
   }
@@ -147,16 +148,15 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
         t('matches') + ' ' + numbers.format(progressCounts(results).matches),
         transfers()[11] + ' ' + numbers.format(unlocked.length)
       ].join(' · ');
-      importDialog.returnValue = '';
       pause();
-      importDialog.showModal();
+      openImportConfirmation({ opener: $('import'), heading: transfers()[5], closeLabel: t('close') });
     } catch (error) {
       pending = undefined;
       report(errors()[{ game: 9, version: 10 }[error.code] ?? 8]);
     }
   };
   importDialog.addEventListener('close', () => {
-    if (importDialog.returnValue === 'restore' && pending) {
+    if (importDialog.returnValue === 'confirm' && pending) {
       const merged = mergeProgress(getProgress(), pending.progress);
       const { preferences, skipped } = GamesChestPreferences.resolveTheme(pending.preferences, prefs.theme,
         value => themes.includes(value), value => !Object.hasOwn(rewards, value) || merged.unlocked.includes(value));

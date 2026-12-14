@@ -6,7 +6,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 
 import { languages, translate } from './locale.js?v=1.9.8';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.9.0';
+import { bindCollection } from './collection-ui.js?v=1.9.16';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.7.0';
 
 const load = (key, fallback) => {
@@ -357,10 +357,9 @@ function renderActions() {
     }
   }
   if (actions.some(action => action.type === 'bomb')) {
-    area.append(button(t('bomb'), () => {
+    area.append(button(t('bomb'), event => {
       $('bomb-warning').textContent = t(bombMode === 'single-paid' || game.bombs?.[0] ? 'repeatedBomb' : 'firstBomb');
-      $('bomb-dialog').returnValue = '';
-      $('bomb-dialog').showModal();
+      openBombConfirmation({ opener: event.currentTarget, heading: t('bomb'), closeLabel: t('close') });
     }));
   }
 }
@@ -665,8 +664,15 @@ $('bomb-mode').onchange = event => updatePref('bombMode', event.target.value);
 $('bomb-bid-limit').onchange = event => updatePref('bombBidLimit', event.target.value === '' ? null : Number(event.target.value));
 $('trick-history-enabled').onchange = event => updatePref('trickHistory', event.target.checked);
 $('newest-scores').onchange = event => updatePref('newestScores', event.target.checked);
+const openBombConfirmation = GamesChestDialogWindow.mountConfirmation($('bomb-dialog'), {
+  restoreFocus(opener) {
+    const target = opener?.isConnected ? opener :
+      document.querySelector('#table-action:not([hidden]):enabled, #actions button:enabled');
+    target?.focus({ preventScroll: true });
+  },
+});
 $('bomb-dialog').addEventListener('close', () => {
-  if ($('bomb-dialog').returnValue === 'bomb') act({ type: 'bomb' });
+  if ($('bomb-dialog').returnValue === 'confirm') act({ type: 'bomb' });
 });
 $('undo').onclick = () => restore(past, future);
 $('redo').onclick = () => restore(future, past);

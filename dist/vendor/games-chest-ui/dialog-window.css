@@ -88,3 +88,9 @@ dialog.gc-dialog-window > [data-gc-dialog-footer] {
   justify-content: end;
   gap: .5em;
 }
+
+dialog.gc-dialog-window[data-gc-confirmation] {
+  --gc-dialog-window-width: 440px;
+}
+[data-gc-confirmation] > .gc-dialog-window__body > p:first-child { margin-block-start: 0; }
+[data-gc-confirmation] > .gc-dialog-window__body > p:last-child { margin-block-end: 0; }

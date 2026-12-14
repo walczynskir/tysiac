@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.58.2",
-  "revision": "64aed37bcd964771cc6a9e5c63f769e2844a0f75",
+  "version": "0.59.0",
+  "revision": "eb2a0e6ff56c854ae8ae680502997fb274867832",
   "game": "tysiac",
   "modules": [
     "backup",

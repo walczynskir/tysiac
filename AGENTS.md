@@ -75,3 +75,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 - Okno „Nowa gra” montuj przez `GamesChestNewGameDialog.mount(dialog, { sharedWindow: true })`. Sprawdź warianty, ostrzeżenie i powrót fokusu w pionie oraz w niskim poziomie z A+ i RTL.
 
 - W zwykłym widoku `game-page` ustala 12 px od widocznego paska „Moje postępy” do belki i 12 px od belki do panelu gry. Kontrola `npm run check:ui` sprawdza oba odstępy. Zachowuj układ pełnego ekranu podczas zmian zwykłego widoku.
+
+- Okno „Moje postępy” z modułu `progress-overview` korzysta z bazy `dialog-window`. Nagłówek używa kolorów głównego przycisku motywu. Gra przekazuje dane i treść. Sprawdzaj ×, Escape, przewijanie i powrót fokusu z A+ i RTL.

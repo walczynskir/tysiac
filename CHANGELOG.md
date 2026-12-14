@@ -2,6 +2,10 @@
 
 - Przywrócono 12 px odstępu między belką a panelem gry za pomocą wspólnego szablonu strony. Kontrola wydania sprawdza też 5 px w pełnym ekranie.
 
+## 1.9.11
+
+- „Moje postępy” korzystają ze wspólnego nagłówka, przewijania i przycisku zamykania Games Chest UI.
+
 ## 1.9.10
 
 - Kontrola UI sprawdza wspólne odstępy 12 px nad i pod belką gry.

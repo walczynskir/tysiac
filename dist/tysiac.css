@@ -233,10 +233,10 @@ dialog::backdrop { background: #061a16a0; }
 .pagat-option { grid-column: 1 / -1; }
 .player-options label {
   display: flex; align-items: center; gap: 7px; min-block-size: 48px; padding: 6px 9px;
-  border: 1px solid var(--line); border-radius: 9px; cursor: pointer;
+  border: 1px solid; cursor: pointer;
 }
-.player-options label:has(:checked) { border-color: var(--accent); background: var(--wash); font-weight: 700; }
-.player-options input { flex: none; margin: 0; accent-color: var(--accent); }
+.player-options label:has(:checked) { font-weight: 700; }
+.player-options input { flex: none; margin: 0; }
 .gc-game-page.focus-game {
   --gc-page-fullscreen-inset-start: 8px;
   --gc-page-fullscreen-inset: 4px;

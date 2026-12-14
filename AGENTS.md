@@ -69,3 +69,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 
 - W oknie „Jak grać?” używaj modułu `help-dialog` z `@games-chest/ui`. Gra zachowuje własną treść i przykłady, a biblioteka ustala nagłówek, ×, przewijanie i opcjonalną stopkę. Sprawdzaj A+, RTL i powrót fokusu do belki.
 - Okno „Jak grać?” zamykaj przez wspólny × lub Escape. Przywracaj fokus do belki także po otwarciu z „…”. Stopkę okna stosuj przy akcjach lub decyzjach. Przyciski interaktywnego pokazu umieszczaj przy pokazie.
+
+- Okno „Nowa gra” montuj przez `GamesChestNewGameDialog.mount(dialog, { sharedWindow: true })`. Sprawdź warianty, ostrzeżenie i powrót fokusu w pionie oraz w niskim poziomie z A+ i RTL.

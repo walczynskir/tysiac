@@ -715,7 +715,7 @@ const gameSettings = mountSettingsDialog($('settings'), {
 $('settings').addEventListener('close', schedule);
 $('game-picker').addEventListener('close', () => GamesChestToolbar.focus($('game-picker-button')));
 
-const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'));
+const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
 function openNewGame(choosePlayers, opener) {
   clearTimeout(timer);
   $('new-form').elements.players.value = game.pagat ? 'pagat' : String(game.players);

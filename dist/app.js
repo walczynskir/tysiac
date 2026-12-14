@@ -4,7 +4,7 @@ import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/s
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
-import { languages, translate } from './locale.js?v=0.24.0';
+import { languages, translate } from './locale.js?v=1.9.8';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
 import { bindCollection } from './collection-ui.js?v=1.9.0';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.7.0';
@@ -537,8 +537,6 @@ function render() {
   $('save-note').textContent = matchSaveFailed || progressSaveFailed ? t('saveMatchError') : '';
   $('threshold').value = prefs.threshold;
   $('difficulty').value = prefs.difficulty;
-  const activeDifficulty = t('activeDifficulty').replace('{level}', t(game.difficulty ?? 'medium'));
-  if ($('active-difficulty').textContent !== activeDifficulty) $('active-difficulty').textContent = activeDifficulty;
   $('must-trump').checked = prefs.mustTrump;
   $('must-overtake').checked = prefs.mustOvertake;
   $('limit-bidding').checked = prefs.limitBidding;

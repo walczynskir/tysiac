@@ -2,6 +2,10 @@
 
 - „Nowa gra” korzysta ze wspólnej bazy okien Games Chest UI i wyglądu aktywnego motywu.
 
+## 1.9.8
+
+- Usunięto z Ustawień dopisek o poziomie trudności bieżącej partii.
+
 ## 1.9.7
 
 - Informacja o zapisie ustawień jest wyróżniona na początku treści okna, pod paskiem tytułowym.

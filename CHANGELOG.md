@@ -1,3 +1,7 @@
+## 1.9.9
+
+- Przywrócono 12 px odstępu między belką a panelem gry za pomocą wspólnego szablonu strony. Kontrola wydania sprawdza też 5 px w pełnym ekranie.
+
 ## 1.9.5
 
 - „Nowa gra” korzysta ze wspólnej bazy okien Games Chest UI i wyglądu aktywnego motywu.

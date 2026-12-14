@@ -223,7 +223,7 @@ function seat(player) {
   if (game.turn === player && !['trick', 'round', 'finished'].includes(game.phase)) {
     avatarSlot.setAttribute('aria-current', 'true');
   }
-  avatarSlot.append(withPlayerTurnIndicator(avatar.avatar(player)));
+  avatarSlot.append(withPlayerTurnIndicator(avatar.avatar(player), { minTouchTarget: true }));
   const bombs = game.bombs?.[player] ?? 0;
   if (bombs) {
     const bombBadge = make('span', '💣 ' + bombs, 'bomb-badge gc-player-value');
@@ -518,6 +518,7 @@ function renderTrickHistory() {
 }
 
 function render() {
+  const focusedAvatar = document.activeElement?.closest('.table .player-avatar-button');
   gameSettings.render(prefs.language);
   const root = document.documentElement;
   root.lang = prefs.language;
@@ -557,6 +558,7 @@ function render() {
   });
   $('opponents').replaceChildren(...game.hands.slice(1).map((_, i) => seat(i + 1)));
   $('human').replaceChildren(seat(0));
+  if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
   renderAuction();
   const trump = make('span', game.trump ? null : t('noTrump'), 'round-trump');
   if (game.trump) {

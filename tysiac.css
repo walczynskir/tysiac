@@ -36,7 +36,6 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
   border: 0; border-radius: inherit; background: transparent;
 }
 #table-action:focus-visible { outline: 2px solid var(--gc-theme-current, #edce7b); outline-offset: -4px; }
-.table .seat :is(.player-avatar-button, .player-avatar-static) { z-index: 2; }
 .opponents {
   display: flex; justify-content: center; gap: 6px; inline-size: min(100%, 520px);
   margin-inline: auto; margin-block-end: -40px; z-index: 2; pointer-events: none;
@@ -44,14 +43,18 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 .opponents:has(.seat:nth-child(2)) { justify-content: space-between; }
 .seat { position: relative; display: grid; justify-items: center; gap: 3px; inline-size: min(40%, 145px); min-inline-size: 0; }
 .opponents .seat { inline-size: min(33%, 145px); }
-.opponents :is(.player-avatar-button, .player-avatar-static), #human :is(.player-avatar-button, .player-avatar-static) { pointer-events: auto; }
+.table .seat-avatar .player-avatar-button { pointer-events: auto; }
 #human { margin-block-start: -24px; z-index: 2; pointer-events: none; }
 #human .seat { margin-inline: auto; }
-.seat-avatar { position: relative; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 1px solid var(--gc-theme-panel-line, #aac8b4); }
-.seat-avatar > .gc-player-turn-avatar { inline-size: 100%; block-size: 100%; }
-.seat :is(.player-avatar-button, .player-avatar-static) { position: relative; inline-size: 100%; block-size: 100%; min-block-size: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-weight: 750; }
-.seat :is(.player-avatar-button, .player-avatar-static) > img { inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; }
-.seat :is(.player-avatar-button, .player-avatar-static) > .player-avatar-portrait { object-fit: contain; }
+.seat-avatar {
+  --seat-avatar-size: 48px;
+  --gc-player-avatar-size: calc(var(--seat-avatar-size) - 2px);
+  --gc-player-avatar-paper: transparent;
+  position: relative; display: grid; place-items: center;
+  inline-size: var(--seat-avatar-size); block-size: var(--seat-avatar-size);
+  border-radius: 50%; border: 1px solid var(--gc-theme-panel-line, #aac8b4);
+}
+.seat-avatar :is(.gc-player-avatar-face, .player-avatar-static) { border: 0; }
 .seat-avatar .player-avatar-pencil { inset-inline: -4px auto; }
 .seat-data { max-inline-size: 100%; min-inline-size: 0; line-height: 1.15; text-shadow: 0 1px 2px #0007; }
 .seat-data strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -298,7 +301,7 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .table { min-block-size: 236px; }
   .focus-game .opponents { margin-block-end: -32px; }
   .focus-game #human { margin-block-start: -30px; }
-  .focus-game .seat-avatar { inline-size: 42px; block-size: 42px; }
+  .focus-game .seat-avatar { --seat-avatar-size: 42px; }
   .focus-game .seat-cards { block-size: 25px; }
 }
 
@@ -324,7 +327,7 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .seat-avatar { grid-area: avatar; }
   .focus-game .seat-data { grid-area: name; }
   .focus-game .seat-cards { grid-area: cards; }
-  .focus-game .seat-avatar { inline-size: 42px; block-size: 42px; }
+  .focus-game .seat-avatar { --seat-avatar-size: 42px; }
   .focus-game .seat-cards { block-size: 25px; }
   .focus-game .trick-felt { padding-block: 4px; }
   .focus-game .bid-spin input { inline-size: 3rem; }

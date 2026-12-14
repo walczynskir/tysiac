@@ -1,3 +1,7 @@
+## 1.9.17
+
+- Równa szerokość i wysokość przycisków w stopkach wspólnych okien.
+
 ## 1.9.16
 
 - Wspólny wygląd okien potwierdzających import kopii, reset statystyk i użycia bomby.

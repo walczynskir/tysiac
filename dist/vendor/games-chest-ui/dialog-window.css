@@ -89,6 +89,15 @@ dialog.gc-dialog-window > [data-gc-dialog-footer] {
   gap: .5em;
 }
 
+.gc-dialog-window__actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: inherit;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
 dialog.gc-dialog-window[data-gc-confirmation] {
   --gc-dialog-window-width: 440px;
 }

@@ -12,9 +12,11 @@ window.createStatisticsReset = (key, containerSelector, snapshot, refresh) => {
     hi: ['आँकड़े रीसेट करें', 'दिख रहे आँकड़े रीसेट करें? मौजूदा खेल और इनाम सुरक्षित रहेंगे।', 'आँकड़े रीसेट हो गए।', 'आँकड़े रीसेट नहीं हो सके।', 'दर्ज खेल'],
     'zh-Hans': ['重置统计', '重置显示的统计数据？当前对局和奖励会保留。', '统计已重置。', '无法重置统计。', '已记录对局']
   };
-  const cancelCopy = {
-    pl: 'Anuluj', en: 'Cancel', de: 'Abbrechen', es: 'Cancelar', fr: 'Annuler',
-    it: 'Annulla', uk: 'Скасувати', ar: 'إلغاء', hi: 'रद्द करें', 'zh-Hans': '取消'
+  const actionCopy = {
+    pl: ['Anuluj', 'Zamknij'], en: ['Cancel', 'Close'], de: ['Abbrechen', 'Schließen'],
+    es: ['Cancelar', 'Cerrar'], fr: ['Annuler', 'Fermer'], it: ['Annulla', 'Chiudi'],
+    uk: ['Скасувати', 'Закрити'], ar: ['إلغاء', 'إغلاق'], hi: ['रद्द करें', 'बंद करें'],
+    'zh-Hans': ['取消', '关闭']
   };
   const labels = () => copy[document.documentElement.lang] ?? copy.en;
   const read = () => {
@@ -40,41 +42,45 @@ window.createStatisticsReset = (key, containerSelector, snapshot, refresh) => {
   container.append(section);
 
   const confirmation = document.createElement('dialog');
-  const title = document.createElement('h2');
   const description = document.createElement('p');
   const actions = document.createElement('div');
   const cancel = document.createElement('button');
   const accept = document.createElement('button');
   confirmation.translate = false;
-  title.id = 'reset-statistics-title';
+  confirmation.id = 'reset-statistics-dialog';
   description.id = 'reset-statistics-description';
-  confirmation.setAttribute('aria-labelledby', title.id);
-  confirmation.setAttribute('aria-describedby', description.id);
-  actions.style.display = 'flex';
-  actions.style.flexWrap = 'wrap';
-  actions.style.gap = '0.5rem';
+  description.setAttribute('data-gc-confirmation-description', '');
+  actions.setAttribute('data-gc-dialog-footer', '');
+  cancel.setAttribute('data-gc-confirmation-cancel', '');
+  accept.setAttribute('data-gc-confirmation-accept', '');
   cancel.type = accept.type = 'button';
-  cancel.autofocus = true;
-  accept.className = 'primary';
+  button.classList.add('gc-dialog-button');
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-controls', confirmation.id);
+  cancel.className = 'gc-dialog-button';
+  accept.className = 'primary gc-dialog-button';
   actions.append(cancel, accept);
-  confirmation.append(title, description, actions);
+  confirmation.append(description, actions);
   dialog.append(confirmation);
+  const openConfirmation = GamesChestDialogWindow.mountConfirmation(confirmation);
 
   const update = () => {
     const [label, warning] = labels();
-    button.textContent = title.textContent = accept.textContent = label;
+    button.textContent = accept.textContent = label;
     description.textContent = warning;
-    cancel.textContent = cancelCopy[document.documentElement.lang] ?? cancelCopy.en;
+    cancel.textContent = (actionCopy[document.documentElement.lang] ?? actionCopy.en)[0];
   };
   new MutationObserver(update).observe(document.documentElement, {
     attributes: true, attributeFilter: ['lang']
   });
   update();
-  button.onclick = () => confirmation.showModal();
-  cancel.onclick = () => confirmation.close();
-  accept.onclick = () => {
-    if (!confirmation.open) return;
-    confirmation.close();
+  button.onclick = () => openConfirmation({
+    opener: button,
+    heading: labels()[0],
+    closeLabel: (actionCopy[document.documentElement.lang] ?? actionCopy.en)[1],
+  });
+  confirmation.addEventListener('close', () => {
+    if (confirmation.returnValue !== 'confirm') return;
     const [, , success, error] = labels();
     try {
       const next = snapshot();
@@ -88,7 +94,7 @@ window.createStatisticsReset = (key, containerSelector, snapshot, refresh) => {
     refresh();
     message.textContent = success;
     message.hidden = false;
-  };
+  });
   dialog.addEventListener('close', () => {
     if (confirmation.open) confirmation.close();
     message.hidden = true;

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.25.1"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.65.1"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css?v=0.66.2"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.29.0"><link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=1.9.15">
+<link rel="stylesheet" href="tysiac.css?v=1.9.16">
 <link rel="stylesheet" href="vendor/games-chest-ui/scorecard.css?v=0.36.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-button.css?v=0.26.1">
@@ -27,12 +27,12 @@
 <script defer src="vendor/games-chest-ui/shared-victory.js"></script>
 <script defer src="vendor/games-chest-ui/games-chest-menu.js?v=0.63.0" data-game="tysiac"></script>
 <link rel="stylesheet" href="progress-bar.css?v=1.9.0"><link rel="stylesheet" href="theme-gallery.css?v=shared-gallery-1">
-<script defer src="statistics-reset.js"></script>
+<script defer src="vendor/games-chest-ui/statistics-reset.js?v=0.67.0"></script>
 <script defer src="preferences-strings.js"></script><script defer src="vendor/games-chest-ui/shared-preferences.js"></script><script defer src="vendor/games-chest-ui/shared-progress-backup.js"></script>
 <script defer src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-<script type="module" src="app.js?v=1.9.15"></script>
+<script type="module" src="app.js?v=1.9.16"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="thousand.games-chest.com,walczynskir.github.io" data-tag="tysiac" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
 <script defer src="welcome-content.js"></script>
@@ -47,9 +47,9 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/game-page.css?v=0.61.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/progress-overview.css?v=0.62.0">
 <script src="vendor/games-chest-ui/progress-overview.js?v=0.62.0"></script>
-<link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.65.1">
+<link rel="stylesheet" href="vendor/games-chest-ui/dialog-window.css?v=0.67.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/help-dialog.css">
-<script src="vendor/games-chest-ui/dialog-window.js?v=0.63.0"></script>
+<script src="vendor/games-chest-ui/dialog-window.js?v=0.67.0"></script>
 <script src="vendor/games-chest-ui/help-dialog.js"></script>
 </head>
 <body class="gc-game-page" data-gc-page-scroll="document" data-gc-page-theme>
@@ -138,12 +138,12 @@
     <p data-copy="helpBid"></p><p data-copy="helpMusik"></p><p data-copy="helpPagat"></p><p data-copy="helpTrick"></p>
     <p data-copy="helpPoints"></p><p data-copy="helpThreshold"></p><p data-copy="helpBomb"></p><p data-copy="helpBombBidLimit"></p><p data-save-help></p>
   </dialog>
-  <dialog id="bomb-dialog" aria-labelledby="bomb-title">
-    <form method="dialog">
-      <div class="dialog-heading"><h2 id="bomb-title" data-copy="bomb"></h2><button value="cancel" data-label="close" class="gc-dialog-button gc-dialog-close">×</button></div>
-      <p id="bomb-warning"></p>
-      <div class="actions"><button value="cancel" data-copy="cancel" autofocus class="gc-dialog-button"></button><button value="bomb" class="primary gc-dialog-button" data-copy="useBomb"></button></div>
-    </form>
+  <dialog id="bomb-dialog">
+    <p id="bomb-warning" data-gc-confirmation-description></p>
+    <div data-gc-dialog-footer>
+      <button type="button" class="gc-dialog-button" data-gc-confirmation-cancel data-copy="cancel"></button>
+      <button type="button" class="primary gc-dialog-button" data-gc-confirmation-accept data-copy="useBomb"></button>
+    </div>
   </dialog>
   <dialog id="settings" class="shared-settings" aria-labelledby="settings-title">
     <div class="settings-shell">
@@ -265,11 +265,12 @@
       </div>
     </div>
   </dialog>
-<dialog id="confirm-import" aria-labelledby="import-title">
-  <form method="dialog">
-    <h2 id="import-title"></h2><p id="import-note"></p><p id="import-count"></p>
-    <div class="actions"><button value="cancel" data-copy="cancel" autofocus class="gc-dialog-button"></button><button value="restore" class="primary gc-dialog-button" id="restore"></button></div>
-  </form>
+<dialog id="confirm-import">
+  <p id="import-note" data-gc-confirmation-description></p><p id="import-count"></p>
+  <div data-gc-dialog-footer>
+    <button type="button" class="gc-dialog-button" data-gc-confirmation-cancel data-copy="cancel"></button>
+    <button type="button" class="primary gc-dialog-button" data-gc-confirmation-accept id="restore"></button>
+  </div>
 </dialog>
 <dialog id="game-picker" translate="no"></dialog>
 </main>
@@ -285,7 +286,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.9.15</span>
+    <span id="footer-version" translate="no">v1.9.16</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

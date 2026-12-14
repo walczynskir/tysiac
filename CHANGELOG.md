@@ -1,3 +1,7 @@
+## 1.9.12
+
+- „Inne gry” korzystają ze wspólnej bazy okien i katalogu Games Chest UI, dostępnego także bez połączenia.
+
 ## 1.9.9
 
 - Przywrócono 12 px odstępu między belką a panelem gry za pomocą wspólnego szablonu strony. Kontrola wydania sprawdza też 5 px w pełnym ekranie.

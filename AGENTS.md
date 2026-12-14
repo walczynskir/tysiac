@@ -73,3 +73,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 - Okno „Jak grać?” zamykaj przez wspólny × lub Escape. Przywracaj fokus do belki także po otwarciu z „…”. Stopkę okna stosuj przy akcjach lub decyzjach. Przyciski interaktywnego pokazu umieszczaj przy pokazie.
 
 - Okno „Nowa gra” montuj przez `GamesChestNewGameDialog.mount(dialog, { sharedWindow: true })`. Sprawdź warianty, ostrzeżenie i powrót fokusu w pionie oraz w niskim poziomie z A+ i RTL.
+
+- W zwykłym widoku `game-page` ustala 12 px od widocznego paska „Moje postępy” do belki i 12 px od belki do panelu gry. Kontrola `npm run check:ui` sprawdza oba odstępy. Zachowuj układ pełnego ekranu podczas zmian zwykłego widoku.

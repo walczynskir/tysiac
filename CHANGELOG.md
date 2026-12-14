@@ -2,6 +2,10 @@
 
 - „Nowa gra” korzysta ze wspólnej bazy okien Games Chest UI i wyglądu aktywnego motywu.
 
+## 1.9.6
+
+- Ustawienia korzystają ze wspólnej bazy okien i paska tytułowego w kolorach głównego przycisku motywu.
+
 ## 1.9.4
 
 - Tło strony i kadrowanie ilustracji w zwykłym i pełnym ekranie korzystają ze wspólnego szablonu Games Chest UI.

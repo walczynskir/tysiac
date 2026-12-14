@@ -65,7 +65,7 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 
 - Stronę „Autorzy i licencje” generuje `buildGameCredits` z modułami `credits-page` i `credits-notices`. Treść gry zapisuj w `credits/sections/` i tłumacz przez adapter `dist/credits.js`. Biblioteka składa autorstwo, nagłówki sekcji i oba linki powrotu. Konfiguracja w `credits/page.json` wskazuje wspólne ilustracje motywów i zapis preferencji gry.
 
-- Wprowadzenie podłącz przez `GamesChestWelcome.mount` z pakietu `@games-chest/ui`. Gra przekazuje tłumaczenia i akcje, zachowując istniejący identyfikator zapisu.
+- Wprowadzenie montuj przez `GamesChestWelcome.mount`. Moduł `welcome` korzysta z `dialog-window` dla nagłówka, przewijania, stopki i × 44 × 44 px. Zachowuj treść, klucz zapisu „Nie wyświetlaj więcej”, otwieranie z Ustawień i powrót fokusu.
 
 - W module `progress-overview` pokazuj główny licznik z nazwą odpowiadającą jego znaczeniu, a dla gier z nagrodami 🎁 z liczbą odblokowanych i dostępnych nagród. Próg następnej nagrody jest widoczny w oknie „Moje postępy”. Gra przekazuje zapisane dane i własną treść.
 

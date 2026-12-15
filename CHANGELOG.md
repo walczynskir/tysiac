@@ -1,3 +1,7 @@
+## 1.10.1
+
+- Punktacja i Historia lew pozostają przy dolnej krawędzi ekranu. Otwarcie przykrywa grę nad przyciskami i nie powoduje przewinięcia strony.
+
 ## 1.10.0
 
 - Wspólny panel punktacji i historii lew. W pionie przyciski są obok siebie, a na niskim pełnym ekranie treść otwiera się w bocznym panelu. Kolejna lewa i obrót zachowują otwarte rozdanie oraz pozycję czytania.

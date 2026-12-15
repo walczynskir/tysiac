@@ -85,5 +85,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 
 ## Punktacja i historia lew
 
-- Moduł `history-panel` z `@games-chest/ui` pokazuje pod rozgrywką „Punktację” i opcjonalną „Historię lew”. W pionie otwarta sekcja znajduje się nad przyciskami, a w niskim poziomym pełnym ekranie wyświetla się z boku.
+- Moduł `history-panel` z `@games-chest/ui` przypina „Punktację” i opcjonalną „Historię lew” do dolnej krawędzi widocznego ekranu. W pionie otwarta sekcja zasłania grę nad przyciskami, a w niskim poziomym pełnym ekranie wyświetla się z boku.
 - Zachowuj rozwinięte rozdania w DOM. Przekazuj stabilne identyfikatory rozdań i lew w `data-gc-history-anchor`. Przed wydaniem sprawdzaj dotyk, zmianę rozmiaru, powrót fokusu i zapis przez `npm run test:history-panel`. W WebKit dodaj `-- webkit`.

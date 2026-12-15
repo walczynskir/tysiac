@@ -1,5 +1,5 @@
 /* Pair disclosures with scrollable panels without taking ownership of their contents. */
-export function mountHistoryPanel(root) {
+export function mountHistoryPanel(root, { layout } = {}) {
   const view = root.ownerDocument.defaultView;
   const panels = new Map([...root.querySelectorAll('[data-gc-history-trigger]')].map(button => {
     const id = button.getAttribute('aria-controls');
@@ -7,7 +7,14 @@ export function mountHistoryPanel(root) {
     return [id, { button, section, scroll: section.querySelector('[data-gc-history-scroll]') }];
   }));
   let active;
-  let resizeFrame;
+  if (layout) {
+    const triggers = root.querySelector('.gc-history-panel__triggers');
+    const syncBarSize = () => {
+      layout.style.setProperty('--gc-history-bar-size', Math.ceil(triggers.getBoundingClientRect().height) + 'px');
+    };
+    syncBarSize();
+    new view.ResizeObserver(syncBarSize).observe(triggers, { box: 'border-box' });
+  }
 
   function capture({ scroll }) {
     const { scrollTop: top, clientWidth: width, clientHeight: height } = scroll;
@@ -48,12 +55,7 @@ export function mountHistoryPanel(root) {
       panel.button.setAttribute('aria-expanded', String(key === active));
     }
     if (next) {
-      if (reveal) {
-        next.scroll.focus({ preventScroll: true });
-        if (view.getComputedStyle(next.section).position !== 'fixed') {
-          next.button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-        }
-      }
+      if (reveal) next.scroll.focus({ preventScroll: true });
       restore(next);
       next.position = capture(next);
     }
@@ -65,14 +67,25 @@ export function mountHistoryPanel(root) {
     panel?.button.focus({ preventScroll: true });
   }
 
+  const trackSize = new view.ResizeObserver(() => {
+    const panel = panels.get(active);
+    if (!panel?.position) return;
+    if (panel.position.width === panel.scroll.clientWidth &&
+        panel.position.height === panel.scroll.clientHeight) return;
+    restore(panel);
+    panel.position = capture(panel);
+  });
+
   for (const [id, panel] of panels) {
+    trackSize.observe(panel.scroll);
     panel.button.addEventListener('click', () => active === id ? close() : select(id, { reveal: true }));
     panel.section.querySelector('[data-gc-history-close]')?.addEventListener('click', close);
     panel.scroll.addEventListener('scroll', () => {
       const { scroll, position } = panel;
-      // A viewport change can clamp scroll before the resize callback runs.
-      if (active === id && !resizeFrame && scroll.clientWidth === position?.width &&
-          scroll.clientHeight === position.height) panel.position = capture(panel);
+      // A viewport change can clamp scroll before the size observer runs.
+      if (active !== id || !position) return;
+      const sameSize = scroll.clientWidth === position.width && scroll.clientHeight === position.height;
+      if (sameSize || (position.top === 0 && scroll.scrollTop > 0)) panel.position = capture(panel);
     });
   }
 
@@ -80,18 +93,6 @@ export function mountHistoryPanel(root) {
     if (event.key !== 'Escape' || active === undefined || event.defaultPrevented) return;
     event.preventDefault();
     close();
-  });
-
-  view.addEventListener('resize', () => {
-    if (resizeFrame || active === undefined) return;
-    resizeFrame = view.requestAnimationFrame(() => {
-      resizeFrame = undefined;
-      const panel = panels.get(active);
-      if (panel) {
-        restore(panel);
-        panel.position = capture(panel);
-      }
-    });
   });
 
   return {

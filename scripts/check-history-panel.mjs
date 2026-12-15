@@ -30,7 +30,10 @@ const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2
 let match = startMatch(2, 900, random);
 for (let i = 0; i < 500; i++) {
   if (match.round >= 3 && match.phase === 'play' && match.turn === 0 &&
-      match.tricks.length >= 2 && match.trick.length === 1) break;
+      match.tricks.length >= 2 && match.tricks.length < 9 && match.trick.length === 1) {
+    const played = applyAction(match, legalActions(match, 'off')[0], random, 'off');
+    if (played.turn === 1) break;
+  }
   match = applyAction(match, legalActions(match, 'off')[0], random, 'off');
 }
 assert.ok(match.round >= 3);
@@ -98,6 +101,14 @@ async function check(browser, origin, language) {
       assert.equal(await scoreButton.textContent(), 'Punktacja');
       assert.equal(await historyButton.textContent(), 'Historia lew');
     }
+    const viewport = () => page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight]);
+    const initialViewport = await viewport();
+    assert.equal(initialViewport[0], 0);
+    assert.ok(Math.abs((first.y + first.height) - 640) <= 1);
+    assert.ok(Math.abs(first.width + second.width - 320) <= 1);
+    assert.ok((await page.locator('#hand').boundingBox()).y +
+      (await page.locator('#hand').boundingBox()).height <= first.y + 1, 'hand fits above the dock');
+    const initialTable = await tableGeometry();
     await scoreButton.tap();
     assert.ok(await score.isVisible());
     assert.ok(await score.locator('tbody tr').count() >= 3);
@@ -105,7 +116,10 @@ async function check(browser, origin, language) {
     assert.ok(await history.isVisible());
     assert.ok(await score.isHidden());
     const expanded = await history.boundingBox();
-    assert.ok(expanded.y + expanded.height <= (await historyButton.boundingBox()).y + 1);
+    assert.ok(Math.abs(expanded.y + expanded.height - (await historyButton.boundingBox()).y) <= 1);
+    assert.ok(expanded.y < initialTable[1] + initialTable[3], 'history covers part of the table');
+    assert.deepEqual(await tableGeometry(), initialTable);
+    assert.deepEqual(await viewport(), initialViewport);
     await oldDeal.locator('summary').tap();
     await anchor.waitFor();
     await anchor.evaluate(row => {
@@ -115,22 +129,22 @@ async function check(browser, origin, language) {
     const previousOffset = await anchorOffset();
     assert.ok(Math.abs(previousOffset + 8) <= 2);
 
-    const card = legalActions(match, 'off')[0].card;
-    const play = page.locator('#hand [data-card="' + card + '"]');
-    const asksAboutMeld = await play.getAttribute('aria-expanded') !== null;
-    await play.tap();
-    if (asksAboutMeld) await page.locator('#actions button').last().tap();
-    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).phase === 'trick', gameKey);
-    await page.locator('#table-action').tap();
-    await page.waitForFunction(({ key, count }) => JSON.parse(localStorage.getItem(key)).tricks.length === count,
-      { key: gameKey, count: match.tricks.length + 1 });
+    await page.setViewportSize({ width: 568, height: 310 });
+    await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
-    assert.ok(Math.abs(await anchorOffset() - previousOffset) <= 2);
+    const landscapeButton = await historyButton.boundingBox();
+    assert.ok(Math.abs(landscapeButton.y + landscapeButton.height - 310) <= 1);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await waitForAnchorOffset(previousOffset);
+    await historyButton.tap();
+    assert.ok(await history.isHidden());
 
     await toolbarAction(page, 'fullscreen');
     await page.waitForFunction(() => document.body.hasAttribute('data-gc-page-fullscreen'));
+    await historyButton.tap();
+    await waitForAnchorOffset(previousOffset);
     await page.setViewportSize({ width: 568, height: 310 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history')).position === 'fixed');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header')).display === 'flex');
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
     const box = await history.boundingBox();
@@ -144,13 +158,30 @@ async function check(browser, origin, language) {
     await historyButton.tap();
     await waitForAnchorOffset(previousOffset);
     await page.setViewportSize({ width: 320, height: 640 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history')).position !== 'fixed');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header')).display === 'none');
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
     await scroll.focus();
     await page.keyboard.press('Escape');
     assert.ok(await history.isHidden());
     assert.ok(await historyButton.evaluate(button => button === document.activeElement));
+
+    const card = legalActions(match, 'off')[0].card;
+    const play = page.locator('#hand [data-card="' + card + '"]');
+    const asksAboutMeld = await play.getAttribute('aria-expanded') !== null;
+    await play.tap();
+    if (asksAboutMeld) await page.locator('#actions button').last().tap();
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).phase === 'trick', gameKey);
+    await page.locator('#table-action').tap();
+    await historyButton.tap();
+    await page.waitForFunction(({ key, count }) => {
+      const current = JSON.parse(localStorage.getItem(key));
+      return current.tricks.length === count && current.phase === 'play' && current.trick.length === 1 && current.turn === 0;
+    },
+      { key: gameKey, count: match.tricks.length + 1 });
+    assert.ok(await history.isVisible());
+    assert.ok(await oldDeal.evaluate(deal => deal.open));
+    assert.ok(Math.abs(await anchorOffset() - previousOffset) <= 2);
 
     await toolbarAction(page, 'settings-button');
     await page.locator('#trick-history-enabled').uncheck();
@@ -167,6 +198,24 @@ async function check(browser, origin, language) {
     assert.equal(resumed.matchId, saved.matchId);
     assert.equal(resumed.round, saved.round);
     assert.equal(resumed.tricks.length, saved.tricks.length);
+    const auction = startMatch(3, 900, random, true, true, 'medium', 0);
+    await page.evaluate(({ key, auction }) => {
+      localStorage.setItem(key, JSON.stringify(auction));
+      history.scrollRestoration = 'manual';
+      window.scrollTo(0, 0);
+    }, { key: gameKey, auction });
+    await page.reload();
+    await page.locator('#actions button:enabled').first().waitFor();
+    const auctionCards = await page.locator('#hand').boundingBox();
+    assert.ok(auctionCards.y + auctionCards.height <= (await scoreButton.boundingBox()).y + 1,
+      'hand and bidding controls fit above the dock');
+    assert.equal((await viewport())[0], 0);
+    const installButton = page.locator('.game-install > button');
+    if (await installButton.isVisible()) {
+      assert.ok((await installButton.boundingBox()).y > (await page.locator('main').boundingBox()).y + 100);
+      await installButton.tap();
+      assert.ok(await page.locator('#game-install-instructions').isVisible());
+    }
     assert.deepEqual(errors, []);
     console.log(`Tysiąc · ${browserName} · ${language} · 320 × 640 / 568 × 310 · A+ · ruch, obrót, fokus i zapis OK`);
   } finally {

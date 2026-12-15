@@ -121,6 +121,12 @@ async function check(browser, origin, language, theme, palette = theme) {
       const { x, y, width, height } = table.getBoundingClientRect();
       return [x, y + window.scrollY, width, height];
     });
+    const checkPlayerClearance = async () => {
+      const felt = await page.locator('.trick-felt').boundingBox();
+      const player = await page.locator('#human .seat-avatar').boundingBox();
+      assert.ok(player.y >= felt.y + felt.height + 4, 'the player portrait clears the playing surface');
+    };
+    await checkPlayerClearance();
 
     const handleStyle = target => target.evaluate(element => {
       const handle = getComputedStyle(element, '::after');
@@ -354,6 +360,7 @@ async function check(browser, origin, language, theme, palette = theme) {
 
     await toolbarAction(page, 'fullscreen');
     await page.waitForFunction(() => document.body.hasAttribute('data-gc-page-fullscreen'));
+    await checkPlayerClearance();
     assert.equal(await normalPosition(), 'fixed');
     const fullPortraitShelf = await historyButton.boundingBox();
     assert.ok(Math.abs(fullPortraitShelf.y + fullPortraitShelf.height - 640) <= 1);
@@ -362,6 +369,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await checkConnection(historyButton, history);
     await page.setViewportSize({ width: 568, height: 310 });
     await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header > span')).display === 'block');
+    await checkPlayerClearance();
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
     const box = await history.boundingBox();
@@ -455,6 +463,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     }, { key: gameKey, auction });
     await page.reload();
     await page.locator('#actions button:enabled').first().waitFor();
+    await checkPlayerClearance();
     const auctionCards = await page.locator('#hand').boundingBox();
     assert.ok(auctionCards.y + auctionCards.height <= (await scoreButton.boundingBox()).y + 1,
       'hand and bidding controls are above the history shelves');

@@ -1,3 +1,7 @@
+## 1.12.6
+
+- Stół zajmuje mniej miejsca, a awatar gracza „Ty” ma własny rząd pod owalem na karty.
+
 ## 1.12.5
 
 - Półka punktacji i historii ma kryjące tło z palety motywu.

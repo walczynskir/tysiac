@@ -1,3 +1,7 @@
+## 1.9.19
+
+- Galeria używa wspólnego kadru, ilustracji i pasa palety nad miniaturami standardowych motywów.
+
 ## 1.9.18
 
 - A+ powiększa wskazówki i etykiety działań przy stole.

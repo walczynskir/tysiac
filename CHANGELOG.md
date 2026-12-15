@@ -1,3 +1,7 @@
+## 1.12.1
+
+- Uchwyt wysuwanych listew punktacji i historii składa się z dwóch krótkich kresek.
+
 ## 1.12.0
 
 - Panel punktacji i historii odsłania się w trakcie przeciągania. Listwy mają niższą widoczną powierzchnię i zachowują pole dotykowe co najmniej 44 px.

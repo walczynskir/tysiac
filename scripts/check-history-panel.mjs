@@ -128,7 +128,8 @@ async function check(browser, origin, language, theme) {
         visible: handle.content === '""',
         height: element.getBoundingClientRect().height,
         width: handle.inlineSize,
-        thickness: handle.borderBlockStartWidth,
+        lines: [handle.borderBlockStartWidth, handle.borderBlockEndWidth],
+        gripHeight: handle.blockSize,
         inset: handle.insetBlockStart
       };
     });
@@ -137,8 +138,9 @@ async function check(browser, origin, language, theme) {
       assert.equal(handle.visible, visible);
       if (visible) {
         assert.equal(handle.width, '18px');
-        assert.equal(handle.thickness, '2px');
-        assert.equal(handle.inset, target === scoreHandle || target === historyHandle ? '7px' : '8px');
+        assert.deepEqual(handle.lines, ['2px', '2px']);
+        assert.equal(handle.gripHeight, '6px');
+        assert.equal(handle.inset, '7px');
         assert.ok(handle.height >= 44);
       }
     };

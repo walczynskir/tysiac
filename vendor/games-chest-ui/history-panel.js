@@ -1,22 +1,34 @@
-function bindVerticalSwipe(control, direction, swipe) {
+function bindVerticalSwipe(control, direction, { begin, move, finish }) {
   let start;
   let suppressClick = false;
   control.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
-    start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
     control.setPointerCapture(event.pointerId);
+  });
+  control.addEventListener('pointermove', event => {
+    if (event.pointerId !== start?.id) return;
+    const dx = event.clientX - start.x;
+    const dy = (event.clientY - start.y) * direction;
+    if (Math.hypot(dx, dy) >= 12) suppressClick = true;
+    if (!start.dragging && dy >= 6 && dy > Math.abs(dx)) start.dragging = begin();
+    if (start.dragging) move(Math.max(0, dy));
   });
   control.addEventListener('pointerup', event => {
     if (event.pointerId !== start?.id) return;
     const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
+    const dy = (event.clientY - start.y) * direction;
+    const dragging = start.dragging;
     start = undefined;
-    suppressClick = Math.hypot(dx, dy) >= 12;
-    if (dy * direction >= 32 && Math.abs(dy) > Math.abs(dx)) swipe();
+    suppressClick ||= dragging || Math.hypot(dx, dy) >= 12;
+    if (dragging) finish(dy >= 32 && dy > Math.abs(dx), Math.max(0, dy));
   });
   control.addEventListener('lostpointercapture', event => {
-    if (event.pointerId === start?.id) start = undefined;
+    if (event.pointerId !== start?.id) return;
+    const dragging = start.dragging;
+    start = undefined;
+    if (dragging) finish(false, 0);
   });
   control.addEventListener('click', event => {
     if (!suppressClick || !event.detail) return;
@@ -95,6 +107,47 @@ export function mountHistoryPanel(root, { layout } = {}) {
     panel?.button.focus({ preventScroll: true });
   }
 
+  function bindShelfSwipe(control, id, panel, opening) {
+    const { section, scroll } = panel;
+    let previous;
+    bindVerticalSwipe(control, opening ? -1 : 1, {
+      begin() {
+        if (opening ? active === id : active !== id) return false;
+        previous = active;
+        if (opening) select(id);
+        section.setAttribute('data-gc-history-dragging', '');
+        return true;
+      },
+      move(distance) {
+        if (active !== id) return;
+        const offset = opening ? Math.max(0, section.offsetHeight - distance)
+          : Math.min(section.offsetHeight, distance);
+        section.style.setProperty('--gc-history-drag-offset', offset + 'px');
+      },
+      finish(commit, distance) {
+        section.removeAttribute('data-gc-history-dragging');
+        section.style.removeProperty('--gc-history-drag-offset');
+        if (active !== id) return;
+        if (!commit) {
+          select(previous);
+          return;
+        }
+        if (!opening) {
+          close();
+          return;
+        }
+        scroll.focus({ preventScroll: true });
+        const offset = Math.max(0, section.offsetHeight - distance);
+        if (offset > 0 && !view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          section.animate([
+            { transform: 'translateY(' + offset + 'px)', clipPath: 'inset(0 0 ' + offset + 'px 0)' },
+            { transform: 'translateY(0)', clipPath: 'inset(0)' }
+          ], { duration: 180, easing: 'ease-out' });
+        }
+      }
+    });
+  }
+
   const trackSize = new view.ResizeObserver(() => {
     const panel = panels.get(active);
     if (!panel?.position) return;
@@ -108,11 +161,11 @@ export function mountHistoryPanel(root, { layout } = {}) {
     trackSize.observe(panel.scroll);
     const open = () => select(id, { reveal: true });
     panel.button.addEventListener('click', () => active === id ? close() : open());
-    bindVerticalSwipe(panel.button, -1, open);
+    bindShelfSwipe(panel.button, id, panel, true);
     const handle = panel.section.querySelector('[data-gc-history-close]');
     if (handle) {
       handle.addEventListener('click', close);
-      bindVerticalSwipe(handle, 1, close);
+      bindShelfSwipe(handle, id, panel, false);
     }
     panel.scroll.addEventListener('scroll', () => {
       const { scroll, position } = panel;

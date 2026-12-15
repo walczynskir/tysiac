@@ -50,10 +50,10 @@
   display: grid;
   flex: 1 1 0;
   place-items: center;
-  padding: 11px .65em .16em;
-  border-width: 1px 0 0;
-  border-color: var(--palette-line);
-  box-shadow: 0 1px 5px rgb(15 23 32 / 12%);
+  isolation: isolate;
+  padding: 10px .65em 5px;
+  border: 0;
+  background: transparent;
   text-align: center;
   font-size: .95em;
   font-weight: 600;
@@ -61,12 +61,24 @@
   overflow-wrap: anywhere;
 }
 
+.gc-history-panel__triggers > [data-gc-history-trigger]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px 0;
+  border-block-start: 1px solid var(--palette-line);
+  border-radius: inherit;
+  background: var(--gc-history-shelf-surface, var(--palette-paper));
+  box-shadow: 0 1px 5px rgb(15 23 32 / 12%);
+  pointer-events: none;
+}
+
 .gc-history-panel__triggers > [aria-expanded="false"]::after,
 .gc-history-panel__header > [data-gc-history-close]::after {
   content: "";
   position: absolute;
   inset-inline: 0;
-  inset-block-start: 5px;
+  inset-block-start: 8px;
   inline-size: 18px;
   block-size: 0;
   margin-inline: auto;
@@ -78,20 +90,14 @@
 /* Cover the join at the open control only. */
 :root .gc-history-panel__triggers > [aria-expanded="true"] {
   z-index: 1;
-  border-block-start-color: transparent;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
-  box-shadow: none;
 }
 
 .gc-history-panel__triggers > [aria-expanded="true"]::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: -2px;
-  block-size: 2px;
-  background: inherit;
-  pointer-events: none;
+  inset-block-start: -1px;
+  border-block-start-width: 0;
+  box-shadow: none;
 }
 
 .gc-history-panel__section {
@@ -109,6 +115,12 @@
   border-radius: var(--palette-game-panel-radius);
   background: var(--palette-paper);
   color: var(--palette-ink);
+}
+
+/* The top of the panel follows the pointer while its lower edge stays behind the shelf. */
+.gc-history-panel__section[data-gc-history-dragging] {
+  transform: translateY(var(--gc-history-drag-offset, 0px));
+  clip-path: inset(0 0 var(--gc-history-drag-offset, 0px) 0);
 }
 
 /* Only the corners meeting the expanded shelf are square. */
@@ -167,14 +179,14 @@
 
 @media (orientation: landscape) and (max-height: 520px) {
   :root [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"] {
-    border-color: var(--palette-primary-border);
+    --gc-history-shelf-surface: var(--palette-primary-bg);
     border-radius: var(--palette-control-radius);
-    background: var(--palette-primary-bg);
     color: var(--palette-primary-ink);
   }
 
   [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]::before {
-    content: none;
+    inset-block-start: 4px;
+    border-block-start: 1px solid var(--palette-primary-border);
   }
 
   [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]:focus-visible {

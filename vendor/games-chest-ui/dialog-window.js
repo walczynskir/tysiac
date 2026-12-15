@@ -73,6 +73,7 @@
 
   function mountConfirmation(dialog, {
     restoreFocus = opener => opener?.focus({ preventScroll: true }),
+    beforeConfirm,
   } = {}) {
     const description = dialog.querySelector('[data-gc-confirmation-description]');
     const cancel = dialog.querySelector('[data-gc-confirmation-cancel]');
@@ -93,7 +94,9 @@
     view.close.autofocus = false;
     cancel.autofocus = true;
     cancel.addEventListener('click', () => dialog.close());
-    accept.addEventListener('click', () => dialog.close('confirm'));
+    accept.addEventListener('click', () => {
+      if (beforeConfirm?.() !== false) dialog.close('confirm');
+    });
 
     return ({ opener: source, heading, closeLabel }) => {
       if (dialog.open) return;

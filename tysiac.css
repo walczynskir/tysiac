@@ -370,12 +370,17 @@ dialog::backdrop { background: #061a16a0; }
   color: var(--ink);
   outline: 1px solid var(--gc-theme-current);
 }
-.theme-preview { padding: 10px 12px; }
-.theme-preview main { width: 100%; }
-.theme-preview .table { min-block-size: 314px; box-shadow: none; }
-.theme-preview .hand-panel { margin-block-start: 10px; }
-.theme-preview .hand { --gaps: 4; justify-content: center; min-block-size: 90px; }
-.theme-preview .hand .card { padding: 4px; }
+.theme-preview { --card-width: 72px; --card-height: 94px; }
+.theme-preview main { display: grid; align-content: center; min-block-size: 100dvh; }
+.theme-preview .table {
+  min-block-size: 314px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.theme-preview .trick-wheel { grid-template-columns: repeat(3, 82px); }
+.theme-preview .hand { --gaps: 4; }
+.theme-preview .card { display: grid; place-items: center; font-size: 28px; }
 .theme-preview .mini-back { inline-size: 31px; block-size: 43px; }
 .theme-preview .opponents { margin-block-end: -35px; }
 

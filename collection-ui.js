@@ -40,7 +40,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
         };
       }),
       featured: featuredThemes, current: prefs.theme, trigger: selector,
-      preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.4.5', label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.9.19', label),
       choose: updateTheme, onClose: resume
     });
   }

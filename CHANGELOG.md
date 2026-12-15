@@ -1,3 +1,7 @@
+## 1.12.2
+
+- Otwarty panel punktacji i historii jest węższy od stołu. Aktywna listwa łączy się z jego obrysem.
+
 ## 1.12.1
 
 - Uchwyt wysuwanych listew punktacji i historii składa się z dwóch krótkich kresek.

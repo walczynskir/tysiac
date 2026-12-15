@@ -156,6 +156,8 @@ async function check(browser, origin, language, theme) {
         apparentHeight: bounds.height - parseFloat(bridge.insetBlockStart) - parseFloat(bridge.insetBlockEnd),
         centerOffset: text.left + text.width / 2 - (bounds.left + bounds.width / 2),
         surface: bridge.backgroundColor,
+        startInset: parseFloat(bridge.insetInlineStart),
+        endInset: parseFloat(bridge.insetInlineEnd),
         topBorder: bridge.borderBlockStartWidth,
         topRadius: rail.borderStartStartRadius,
         bottomRadius: rail.borderEndEndRadius,
@@ -180,6 +182,15 @@ async function check(browser, origin, language, theme) {
         };
       });
       const bothVisible = await historyButton.isVisible();
+      const bounds = await section.boundingBox();
+      const rails = await page.locator('.gc-history-panel__triggers').boundingBox();
+      const left = bounds.x - rails.x;
+      const right = rails.x + rails.width - bounds.x - bounds.width;
+      const start = language === 'ar' ? right : left;
+      const end = language === 'ar' ? left : right;
+      assert.ok(left >= 8 && right >= 8 && Math.abs(left - right) <= 1);
+      assert.ok(Math.abs(shelf.startInset - (section === score || !bothVisible ? start : 0)) <= 1);
+      assert.ok(Math.abs(shelf.endInset - (section === history || !bothVisible ? end : 0)) <= 1);
       assert.equal(shelf.surface, panel.surface);
       assert.equal(shelf.bottomRadius, shelf.themeRadius);
       assert.equal(panel.bottomStart, section === score || !bothVisible ? '0px' : panel.top);
@@ -307,6 +318,7 @@ async function check(browser, origin, language, theme) {
     assert.ok(Math.abs(fullPortraitShelf.y + fullPortraitShelf.height - 640) <= 1);
     await historyButton.tap();
     await waitForAnchorOffset(previousOffset);
+    await checkConnection(historyButton, history);
     await page.setViewportSize({ width: 568, height: 310 });
     await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header > span')).display === 'block');
     await waitForAnchorOffset(previousOffset);

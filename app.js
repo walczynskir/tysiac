@@ -2,6 +2,7 @@ import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.j
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
 import { languages, translate } from './locale.js?v=1.9.8';
@@ -32,6 +33,7 @@ const $ = id => document.getElementById(id);
 const scorecard = mountScorecard($('match-scores'));
 const breakdownTable = $('score-breakdown');
 const breakdownCard = mountScorecard(breakdownTable);
+const historyPanel = mountHistoryPanel($('game-history'));
 const updateNewGame = GamesChestNewGame.mount($('new-game-controls'), {
   startId: 'new', dialog: $('new-dialog'), optionsId: 'new-options'
 });
@@ -153,14 +155,13 @@ function act(action, human = true) {
   chosen = null;
   discardSelection.clear();
   if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
-  if (game.phase === 'round' || game.phase === 'finished') $('score').open = true;
-  if (action.type === 'next') $('score').open = false;
+  if (action.type === 'next' || game.phase === 'round' || game.phase === 'finished') updateScorePanel();
   // Keep the old positions before render replaces the current trick.
   const collected = action.type === 'collect' ? previousCards.map(node =>
     ({ node, origin: node.getBoundingClientRect() })) : [];
   render();
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (action.type === 'bomb') {
+  if (action.type === 'bomb' && historyPanel.active === 'score') {
     $('score').scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'smooth' });
   }
   if (reduceMotion) return;
@@ -198,7 +199,7 @@ function restore(from, to) {
   game = from.pop();
   chosen = null;
   discardSelection.clear();
-  $('score').open = ['round', 'finished'].includes(game.phase);
+  updateScorePanel();
   saveMatch();
   render();
 }
@@ -428,6 +429,12 @@ function tableHint() {
   return t({ contract: 'declare', play: 'yourPlay' }[game.phase]) ?? '';
 }
 
+function updateScorePanel() {
+  if (historyPanel.active === 'trick-history') return;
+  if (game.phase === 'round' || game.phase === 'finished') historyPanel.select('score');
+  else if (historyPanel.active === 'score') historyPanel.select(undefined);
+}
+
 function renderScores() {
   const columns = game.scores.map((_, player) => ({ label: name(player) }));
   const entries = [...game.history.entries()];
@@ -467,10 +474,11 @@ function renderScores() {
   ] });
 }
 
-function renderHistoryTricks(tricks) {
+function renderHistoryTricks(number, tricks) {
   const list = make('ol', null, 'history-tricks');
   for (const [index, trick] of [...tricks.entries()].reverse()) {
     const row = make('li');
+    row.dataset.gcHistoryAnchor = `trick-${number}-${index + 1}`;
     const heading = make('p', `${t('trick')} ${index + 1} · ${t('trickWinner')} ${name(trick.winner)}`);
     const cards = make('ul', null, 'history-trick-cards');
     cards.style.setProperty('--players', game.players);
@@ -492,28 +500,52 @@ function renderHistoryTricks(tricks) {
   return list;
 }
 
+const historyDeals = new WeakMap();
+function fillHistoryDeal(section) {
+  if (!section.open) return;
+  const { number, tricks, labels } = historyDeals.get(section);
+  const signature = JSON.stringify([tricks, labels]);
+  const current = section.querySelector('ol');
+  if (current?.dataset.signature === signature) return;
+  const list = renderHistoryTricks(number, tricks);
+  list.dataset.signature = signature;
+  if (current) current.replaceWith(list);
+  else section.append(list);
+}
+
 function renderTrickHistory() {
-  $('trick-history').hidden = !prefs.trickHistory;
+  historyPanel.setAvailable('trick-history', prefs.trickHistory);
   if (!prefs.trickHistory) return;
   const container = $('trick-history-list');
-  const previousLatest = container.firstElementChild?.dataset.deal;
-  const open = new Map([...container.children].map(section => [section.dataset.deal, section.open]));
+  const sections = new Map([...container.children].map(section => [Number(section.dataset.deal), section]));
+  const keepOpen = [...sections.values()].some(section => section.open);
+  const labels = [prefs.language, ...prefs.names];
   const deals = new Map(game.history.map((entry, index) => [index + 1, entry.tricks]));
   deals.set(game.round, game.tricks);
   const recorded = [...deals].filter(([, tricks]) => tricks?.length).reverse();
-  container.replaceChildren(...recorded.map(([number, tricks], index) => {
-    const section = make('details');
-    section.dataset.deal = number;
-    section.open = previousLatest === String(recorded[0][0]) ? open.get(String(number)) ?? false : index === 0;
-    section.append(make('summary', `${t('round')} ${number}`));
-    const fill = () => {
-      if (section.open && !section.querySelector('ol')) section.append(renderHistoryTricks(tricks));
-    };
-    section.addEventListener('toggle', fill);
-    fill();
-    return section;
-  }));
-  $('trick-history-empty').hidden = recorded.length > 0;
+  historyPanel.update('trick-history', () => {
+    for (const [index, [number, tricks]] of recorded.entries()) {
+      let section = sections.get(number);
+      if (section) sections.delete(number);
+      else {
+        section = make('details');
+        section.dataset.deal = number;
+        section.open = index === 0 && !keepOpen;
+        const summary = make('summary');
+        summary.dataset.gcHistoryAnchor = `deal-${number}`;
+        section.append(summary);
+        section.addEventListener('toggle', () => fillHistoryDeal(section));
+      }
+      const title = `${t('round')} ${number}`;
+      if (section.firstElementChild.textContent !== title) section.firstElementChild.textContent = title;
+      historyDeals.set(section, { number, tricks, labels });
+      fillHistoryDeal(section);
+      const current = container.children[index];
+      if (current !== section) container.insertBefore(section, current ?? null);
+    }
+    for (const section of sections.values()) section.remove();
+    $('trick-history-empty').hidden = recorded.length > 0;
+  });
 }
 
 function render() {
@@ -748,10 +780,9 @@ function beginMatch(variant) {
   chosen = null;
   discardSelection.clear();
   past.length = future.length = 0;
-  $('trick-history').open = false;
+  historyPanel.reset();
   $('trick-history-list').replaceChildren();
   saveMatch();
-  $('score').open = false;
   render();
 }
 $('new').onclick = () => matchResult(game, hasStarted) === 'abandoned' ? openNewGame(false, $('new'))
@@ -769,6 +800,6 @@ const { renderThemeControl, renderProgress, renderBackup } = bindCollection({
 });
 $('game-picker').addEventListener('close', schedule);
 $('game-picker-button').addEventListener('click', () => clearTimeout(timer));
-$('score').open = ['round', 'finished'].includes(game.phase);
+updateScorePanel();
 if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
 render();

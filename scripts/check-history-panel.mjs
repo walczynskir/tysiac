@@ -59,7 +59,7 @@ async function check(browser, origin, language) {
     await context.addInitScript(({ match, gameKey, profileKey, language }) => {
       if (localStorage.getItem(gameKey)) return;
       localStorage.setItem(gameKey, JSON.stringify({ ...match, matchId: 'history-pilot', started: true, matchBombMode: 'off' }));
-      localStorage.setItem(profileKey, JSON.stringify({ prefs: { language, large: true, trickHistory: true } }));
+      localStorage.setItem(profileKey, JSON.stringify({ prefs: { language, large: true, trickHistory: true, theme: language === 'ar' ? 'porcelain' : 'classic' } }));
       localStorage.setItem('games-chest-tysiac-hide-welcome', 'true');
     }, { match, gameKey, profileKey, language });
     const page = await context.newPage();
@@ -89,6 +89,28 @@ async function check(browser, origin, language) {
       return [x, y + window.scrollY, width, height];
     });
 
+    const shelfStyle = button => button.evaluate(element => {
+      const rail = getComputedStyle(element);
+      const bridge = getComputedStyle(element, '::before');
+      const chevron = getComputedStyle(element, '::after');
+      return {
+        arrow: Math.sign(new DOMMatrixReadOnly(chevron.transform).a),
+        stroke: chevron.borderBottomWidth,
+        connection: bridge.content === '""',
+        surface: rail.backgroundColor,
+        topBorder: rail.borderBlockStartColor,
+        topRadius: rail.borderStartStartRadius
+      };
+    });
+    const checkConnection = async (button, section) => {
+      const shelf = await shelfStyle(button);
+      assert.equal(shelf.arrow, 1);
+      assert.equal(shelf.connection, true);
+      assert.equal(shelf.topRadius, '0px');
+      assert.equal(shelf.topBorder, 'rgba(0, 0, 0, 0)');
+      assert.equal(shelf.surface, await section.evaluate(element => getComputedStyle(element).backgroundColor));
+    };
+
     assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
     assert.ok(await page.locator('#large').isChecked());
     assert.equal(await pageWidth(), 320);
@@ -105,16 +127,28 @@ async function check(browser, origin, language) {
     const initialViewport = await viewport();
     assert.equal(initialViewport[0], 0);
     assert.ok(Math.abs((first.y + first.height) - 640) <= 1);
-    assert.ok(Math.abs(first.width + second.width - 320) <= 1);
+    const gap = Math.max(first.x, second.x) - (Math.min(first.x, second.x) + first.width);
+    assert.ok(gap >= 4 && gap <= 10);
+    assert.ok(Math.abs(first.width + second.width + gap - 320) <= 1);
+    for (const button of [scoreButton, historyButton]) {
+      const shelf = await shelfStyle(button);
+      assert.equal(shelf.arrow, -1);
+      assert.equal(shelf.stroke, '2px');
+      assert.equal(shelf.connection, false);
+      if (language === 'ar') assert.ok(parseFloat(shelf.topRadius) > 0);
+    }
     assert.ok((await page.locator('#hand').boundingBox()).y +
       (await page.locator('#hand').boundingBox()).height <= first.y + 1, 'hand fits above the dock');
     const initialTable = await tableGeometry();
     await scoreButton.tap();
     assert.ok(await score.isVisible());
+    await checkConnection(scoreButton, score);
     assert.ok(await score.locator('tbody tr').count() >= 3);
     await historyButton.tap();
     assert.ok(await history.isVisible());
     assert.ok(await score.isHidden());
+    assert.equal((await shelfStyle(scoreButton)).arrow, -1);
+    await checkConnection(historyButton, history);
     const expanded = await history.boundingBox();
     assert.ok(Math.abs(expanded.y + expanded.height - (await historyButton.boundingBox()).y) <= 1);
     assert.ok(expanded.y < initialTable[1] + initialTable[3], 'history covers part of the table');
@@ -150,9 +184,12 @@ async function check(browser, origin, language) {
     const box = await history.boundingBox();
     assert.ok(language === 'ar' ? 568 - box.x - box.width < 10 : box.x < 10);
     assert.equal(await pageWidth(), 568);
+    assert.equal((await shelfStyle(historyButton)).connection, false);
+    assert.equal((await shelfStyle(historyButton)).arrow, 1);
     const table = await tableGeometry();
     await history.locator('[data-gc-history-close]').tap();
     assert.ok(await history.isHidden());
+    assert.equal((await shelfStyle(historyButton)).arrow, -1);
     assert.deepEqual(await tableGeometry(), table);
     assert.ok(await historyButton.evaluate(button => button === document.activeElement));
     await historyButton.tap();
@@ -190,6 +227,10 @@ async function check(browser, origin, language) {
     const single = await scoreButton.boundingBox();
     const row = await page.locator('.gc-history-panel__triggers').boundingBox();
     assert.ok(Math.abs(single.width - row.width) <= 1);
+    assert.equal((await shelfStyle(scoreButton)).arrow, -1);
+    await scoreButton.tap();
+    await checkConnection(scoreButton, score);
+    await scoreButton.tap();
     const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), gameKey);
     await page.reload();
     await page.waitForFunction(() => document.querySelector('#large').checked);

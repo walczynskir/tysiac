@@ -14,8 +14,9 @@
 .gc-history-panel__triggers {
   grid-row: 2;
   display: flex;
+  gap: .35em;
   padding-block-end: env(safe-area-inset-bottom);
-  background: var(--palette-paper);
+  background: var(--palette-bg);
   pointer-events: auto;
 }
 
@@ -33,16 +34,50 @@
 }
 
 :root .gc-history-panel__triggers > [data-gc-history-trigger] {
+  position: relative;
+  display: flex;
   flex: 1 1 0;
-  padding: .3em .5em;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55em;
+  padding: .3em .75em;
+  text-align: start;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
+.gc-history-panel__triggers > [data-gc-history-trigger]::after {
+  content: "";
+  flex: none;
+  inline-size: .55em;
+  block-size: .55em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  direction: ltr;
+  transform: translateY(.12em) rotate(225deg);
+}
+
+.gc-history-panel__triggers > [aria-expanded="true"]::after {
+  transform: translateY(-.12em) rotate(45deg);
+}
+
+/* Cover the join at the open control only, leaving the other control outlined. */
 :root .gc-history-panel__triggers > [aria-expanded="true"] {
-  border-color: var(--palette-primary-border);
-  background: var(--palette-primary-bg);
-  color: var(--palette-primary-ink);
+  z-index: 1;
+  border-block-start-color: transparent;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  font-weight: 750;
+}
+
+.gc-history-panel__triggers > [aria-expanded="true"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: -2px;
+  block-size: 2px;
+  background: inherit;
+  pointer-events: none;
 }
 
 .gc-history-panel__section {
@@ -54,12 +89,12 @@
   box-shadow: 0 -4px 18px rgb(15 23 32 / 18%);
   pointer-events: auto;
   border: 1px solid var(--palette-control-line);
-  border-radius: var(--palette-game-panel-radius);
+  border-radius: var(--palette-game-panel-radius) var(--palette-game-panel-radius) 0 0;
   background: var(--palette-paper);
   color: var(--palette-ink);
 }
 
-.gc-history-panel [hidden] { display: none; }
+:root .gc-history-panel [hidden] { display: none; }
 
 .gc-history-panel__header { display: none; }
 
@@ -77,11 +112,21 @@
   outline-offset: -3px;
 }
 
-.gc-history-panel__triggers > [aria-expanded="true"]:focus-visible {
-  outline-color: var(--palette-primary-ink);
-}
-
 @media (orientation: landscape) and (max-height: 520px) {
+  :root [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"] {
+    border-color: var(--palette-primary-border);
+    border-radius: var(--palette-control-radius);
+    background: var(--palette-primary-bg);
+    color: var(--palette-primary-ink);
+  }
+
+  [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]::before {
+    content: none;
+  }
+
+  [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]:focus-visible {
+    outline-color: var(--palette-primary-ink);
+  }
   [data-gc-page-fullscreen] .gc-history-panel__section {
     align-self: stretch;
     justify-self: start;
@@ -89,6 +134,7 @@
     margin-inline-start: 6px;
     inline-size: min(60vw, 26rem);
     max-block-size: none;
+    border-radius: var(--palette-game-panel-radius);
     box-shadow: 0 8px 24px rgb(15 23 32 / 22%);
   }
 

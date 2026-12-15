@@ -1,3 +1,7 @@
+## 1.10.2
+
+- Punktacja i Historia lew mają osobne listwy ze strzałką wskazującą kierunek otwierania lub zamykania. Otwarta listwa łączy się z panelem nad nią.
+
 ## 1.10.1
 
 - Punktacja i Historia lew pozostają przy dolnej krawędzi ekranu. Otwarcie przykrywa grę nad przyciskami i nie powoduje przewinięcia strony.

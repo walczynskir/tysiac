@@ -97,6 +97,7 @@ export function mountHistoryPanel(root, { layout } = {}) {
     const previous = panels.get(active);
     if (previous) {
       previous.position = capture(previous);
+      previous.button.removeAttribute('data-gc-history-stowed');
       previous.animation?.cancel();
     }
     active = id;
@@ -118,7 +119,7 @@ export function mountHistoryPanel(root, { layout } = {}) {
   }
 
   function bindShelfSwipe(control, id, panel, opening) {
-    const { section, scroll, surface } = panel;
+    const { button, section, scroll, surface } = panel;
     let previous;
     bindVerticalSwipe(control, opening ? -1 : 1, {
       begin() {
@@ -131,12 +132,14 @@ export function mountHistoryPanel(root, { layout } = {}) {
       },
       move(distance) {
         if (active !== id) return;
-        const offset = opening ? Math.max(0, section.offsetHeight - distance)
-          : Math.min(section.offsetHeight, distance);
+        const height = section.offsetHeight;
+        const offset = opening ? Math.max(0, height - distance) : Math.min(height, distance);
+        button.toggleAttribute('data-gc-history-stowed', !opening && offset === height);
         section.style.setProperty('--gc-history-drag-offset', offset + 'px');
       },
       finish(commit) {
         const offset = parseFloat(section.style.getPropertyValue('--gc-history-drag-offset')) || 0;
+        button.removeAttribute('data-gc-history-stowed');
         section.removeAttribute('data-gc-history-dragging');
         section.style.removeProperty('--gc-history-drag-offset');
         if (active !== id) return;

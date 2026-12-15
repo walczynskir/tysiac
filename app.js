@@ -2,7 +2,7 @@ import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.j
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.70.1';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
 import { languages, translate } from './locale.js?v=1.9.8';
@@ -33,7 +33,9 @@ const $ = id => document.getElementById(id);
 const scorecard = mountScorecard($('match-scores'));
 const breakdownTable = $('score-breakdown');
 const breakdownCard = mountScorecard(breakdownTable);
-const historyPanel = mountHistoryPanel($('game-history'));
+const historyPanel = mountHistoryPanel($('game-history'), { layout: document.documentElement });
+const installControl = document.querySelector('.game-install');
+if (installControl) document.querySelector('main').after(installControl);
 const updateNewGame = GamesChestNewGame.mount($('new-game-controls'), {
   startId: 'new', dialog: $('new-dialog'), optionsId: 'new-options'
 });
@@ -155,15 +157,11 @@ function act(action, human = true) {
   chosen = null;
   discardSelection.clear();
   if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
-  if (action.type === 'next' || game.phase === 'round' || game.phase === 'finished') updateScorePanel();
   // Keep the old positions before render replaces the current trick.
   const collected = action.type === 'collect' ? previousCards.map(node =>
     ({ node, origin: node.getBoundingClientRect() })) : [];
   render();
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (action.type === 'bomb' && historyPanel.active === 'score') {
-    $('score').scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'smooth' });
-  }
   if (reduceMotion) return;
   if (origin) {
     const card = $('trick').lastElementChild.querySelector('.card');
@@ -199,7 +197,6 @@ function restore(from, to) {
   game = from.pop();
   chosen = null;
   discardSelection.clear();
-  updateScorePanel();
   saveMatch();
   render();
 }
@@ -427,12 +424,6 @@ function tableHint() {
     return `${t('exchange')} · ${name(game.pagat ? 1 : (1 + game.exchanged) % game.players)}`;
   }
   return t({ contract: 'declare', play: 'yourPlay' }[game.phase]) ?? '';
-}
-
-function updateScorePanel() {
-  if (historyPanel.active === 'trick-history') return;
-  if (game.phase === 'round' || game.phase === 'finished') historyPanel.select('score');
-  else if (historyPanel.active === 'score') historyPanel.select(undefined);
 }
 
 function renderScores() {
@@ -800,6 +791,5 @@ const { renderThemeControl, renderProgress, renderBackup } = bindCollection({
 });
 $('game-picker').addEventListener('close', schedule);
 $('game-picker-button').addEventListener('click', () => clearTimeout(timer));
-updateScorePanel();
 if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
 render();

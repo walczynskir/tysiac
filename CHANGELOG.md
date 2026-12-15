@@ -1,3 +1,7 @@
+## 1.11.2
+
+- Lżejsze listwy punktacji i historii odziedziczają narożniki motywu. Odstęp między nimi pokazuje tło gry.
+
 ## 1.11.1
 
 - W zwykłym widoku listwy punktacji i historii przewijają się razem ze stołem. W pełnym ekranie przylegają do dolnej krawędzi.

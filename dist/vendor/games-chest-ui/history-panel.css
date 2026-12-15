@@ -22,8 +22,7 @@
 
 .gc-history-panel__triggers {
   display: flex;
-  gap: .35em;
-  background: var(--palette-bg);
+  gap: .45em;
 }
 
 [data-gc-page-fullscreen] .gc-history-panel__triggers {
@@ -54,9 +53,10 @@
   padding: 11px .65em .16em;
   border-width: 1px 0 0;
   border-color: var(--palette-line);
-  border-radius: min(var(--palette-control-radius), 10px) min(var(--palette-control-radius), 10px) 0 0;
-  box-shadow: 0 -2px 6px rgb(15 23 32 / 10%);
+  box-shadow: 0 1px 5px rgb(15 23 32 / 12%);
   text-align: center;
+  font-size: .95em;
+  font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -67,10 +67,10 @@
   position: absolute;
   inset-inline: 0;
   inset-block-start: 5px;
-  inline-size: 22px;
+  inline-size: 18px;
   block-size: 0;
   margin-inline: auto;
-  border-block-start: 3px solid var(--palette-muted, var(--palette-ink));
+  border-block-start: 2px solid var(--palette-muted, var(--palette-ink));
   border-radius: 999px;
   pointer-events: none;
 }
@@ -106,9 +106,20 @@
   box-shadow: 0 -4px 18px rgb(15 23 32 / 18%);
   pointer-events: auto;
   border: 1px solid var(--palette-control-line);
-  border-radius: var(--palette-game-panel-radius) var(--palette-game-panel-radius) 0 0;
+  border-radius: var(--palette-game-panel-radius);
   background: var(--palette-paper);
   color: var(--palette-ink);
+}
+
+/* Only the corners meeting the expanded shelf are square. */
+.gc-history-panel:where(:has(> .gc-history-panel__triggers > [aria-expanded="true"]:nth-child(1 of :not([hidden]))))
+  .gc-history-panel__section {
+  border-end-start-radius: 0;
+}
+
+.gc-history-panel:where(:has(> .gc-history-panel__triggers > [aria-expanded="true"]:nth-last-child(1 of :not([hidden]))))
+  .gc-history-panel__section {
+  border-end-end-radius: 0;
 }
 
 [data-gc-page-fullscreen] .gc-history-panel__section {
@@ -157,7 +168,7 @@
 @media (orientation: landscape) and (max-height: 520px) {
   :root [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"] {
     border-color: var(--palette-primary-border);
-    border-radius: min(var(--palette-control-radius), 10px) min(var(--palette-control-radius), 10px) 0 0;
+    border-radius: var(--palette-control-radius);
     background: var(--palette-primary-bg);
     color: var(--palette-primary-ink);
   }

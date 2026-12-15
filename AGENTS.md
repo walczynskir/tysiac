@@ -86,6 +86,6 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 ## Punktacja i historia lew
 
 - Moduł `history-panel` z `@games-chest/ui` umieszcza „Punktację” i opcjonalną „Historię lew” pod stołem, tak by w zwykłym widoku przewijały się razem z grą. Pełny ekran przypina listwy do dolnej krawędzi widocznego ekranu. W pionie otwarta sekcja zasłania grę nad przyciskami, a w niskim poziomym pełnym ekranie wyświetla się z boku.
-- Listwy mają wyśrodkowane etykiety, pole dotykowe o wysokości co najmniej 44 px i mikrouchwyty. Po otwarciu uchwyt pojawia się na górnej krawędzi panelu. Biblioteka łączy otwartą listwę z panelem nad nią.
+- Listwy mają wyśrodkowane etykiety, pole dotykowe o wysokości co najmniej 44 px i mikrouchwyty. Po otwarciu uchwyt pojawia się na górnej krawędzi panelu. Biblioteka ustala narożniki z palety i łączy otwartą listwę z panelem nad nią.
 - Boki listew wyrównuj do obszaru gry. Pociągnięcie listwy w górę otwiera panel, a dotknięcie uchwytu lub pociągnięcie go w dół zamyka. Gesty nie przejmują przewijania treści panelu.
 - Zachowuj rozwinięte rozdania w DOM. Przekazuj stabilne identyfikatory rozdań i lew w `data-gc-history-anchor`. Przed wydaniem sprawdzaj dotyk, zmianę rozmiaru, powrót fokusu i zapis przez `npm run test:history-panel`. W WebKit dodaj `-- webkit`.

@@ -75,18 +75,18 @@ async function drag(page, control, dx, dy) {
   }
 }
 
-async function check(browser, origin, language) {
+async function check(browser, origin, language, theme) {
   const context = await browser.newContext({
     viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, serviceWorkers: 'block'
   });
   const errors = [];
   try {
-    await context.addInitScript(({ match, gameKey, profileKey, language }) => {
+    await context.addInitScript(({ match, gameKey, profileKey, language, theme }) => {
       if (localStorage.getItem(gameKey)) return;
       localStorage.setItem(gameKey, JSON.stringify({ ...match, matchId: 'history-pilot', started: true, matchBombMode: 'off' }));
-      localStorage.setItem(profileKey, JSON.stringify({ prefs: { language, large: true, trickHistory: true, theme: language === 'ar' ? 'porcelain' : 'classic' } }));
+      localStorage.setItem(profileKey, JSON.stringify({ prefs: { language, large: true, trickHistory: true, theme } }));
       localStorage.setItem('games-chest-tysiac-hide-welcome', 'true');
-    }, { match, gameKey, profileKey, language });
+    }, { match, gameKey, profileKey, language, theme });
     const page = await context.newPage();
     page.setDefaultTimeout(7500);
     page.on('pageerror', error => errors.push(error.message));
@@ -130,8 +130,8 @@ async function check(browser, origin, language) {
       const handle = await handleStyle(target);
       assert.equal(handle.visible, visible);
       if (visible) {
-        assert.equal(handle.width, '22px');
-        assert.equal(handle.thickness, '3px');
+        assert.equal(handle.width, '18px');
+        assert.equal(handle.thickness, '2px');
         assert.equal(handle.inset, target === scoreHandle || target === historyHandle ? '7px' : '5px');
         assert.ok(handle.height >= 44);
       }
@@ -149,6 +149,8 @@ async function check(browser, origin, language) {
         surface: rail.backgroundColor,
         topBorder: rail.borderBlockStartColor,
         topRadius: rail.borderStartStartRadius,
+        bottomRadius: rail.borderEndEndRadius,
+        themeRadius: rail.getPropertyValue('--palette-control-radius').trim(),
         inlineBorder: rail.borderInlineStartWidth
       };
     });
@@ -159,7 +161,20 @@ async function check(browser, origin, language) {
       assert.equal(shelf.connection, true);
       assert.equal(shelf.topRadius, '0px');
       assert.equal(shelf.topBorder, 'rgba(0, 0, 0, 0)');
-      assert.equal(shelf.surface, await section.evaluate(element => getComputedStyle(element).backgroundColor));
+      const panel = await section.evaluate(element => {
+        const style = getComputedStyle(element);
+        return {
+          surface: style.backgroundColor,
+          bottomStart: style.borderEndStartRadius,
+          bottomEnd: style.borderEndEndRadius,
+          top: style.borderStartStartRadius
+        };
+      });
+      const bothVisible = await historyButton.isVisible();
+      assert.equal(shelf.surface, panel.surface);
+      assert.equal(shelf.bottomRadius, shelf.themeRadius);
+      assert.equal(panel.bottomStart, section === score || !bothVisible ? '0px' : panel.top);
+      assert.equal(panel.bottomEnd, section === history || !bothVisible ? '0px' : panel.top);
     };
 
     assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
@@ -186,13 +201,18 @@ async function check(browser, origin, language) {
     assert.ok(boardToShelf >= 0 && boardToShelf <= 16);
     assert.ok(Math.abs(first.width + second.width + gap - board.width) <= 1);
     assert.ok(Math.abs(Math.min(first.x, second.x) - board.x) <= 1);
+    assert.equal(await page.locator('html').getAttribute('data-gc-palette'), theme);
+    assert.equal(await page.locator('.gc-history-panel__triggers').evaluate(element => getComputedStyle(element).backgroundColor),
+      'rgba(0, 0, 0, 0)');
     for (const button of [scoreButton, historyButton]) {
       const shelf = await shelfStyle(button);
       await checkHandle(button, true);
       assert.ok(Math.abs(shelf.centerOffset) <= 1);
       assert.equal(shelf.inlineBorder, '0px');
       assert.equal(shelf.connection, false);
-      if (language === 'ar') assert.ok(parseFloat(shelf.topRadius) > 0);
+      assert.equal(shelf.topRadius, shelf.themeRadius);
+      assert.equal(shelf.bottomRadius, shelf.themeRadius);
+      assert.equal(parseFloat(shelf.themeRadius) > 0, theme !== 'classic');
     }
     assert.ok((await page.locator('#hand').boundingBox()).y +
       (await page.locator('#hand').boundingBox()).height <= first.y + 1, 'hand fits above the dock');
@@ -364,7 +384,7 @@ async function check(browser, origin, language) {
       assert.ok(await page.locator('#game-install-instructions').isVisible());
     }
     assert.deepEqual(errors, []);
-    console.log(`Tysiąc · ${browserName} · ${language} · 320 × 640 / 568 × 310 · A+ · ruch, obrót, fokus i zapis OK`);
+    console.log(`Tysiąc · ${browserName} · ${language} · ${theme} · 320 × 640 / 568 × 310 · A+ · ruch, obrót, fokus i zapis OK`);
   } finally {
     await context.close();
   }
@@ -375,7 +395,9 @@ try {
   const channel = browserName === 'chromium' ? process.env.GC_BROWSER_CHANNEL : undefined;
   const browser = await engines[browserName].launch({ channel });
   try {
-    for (const language of ['pl', 'ar']) await check(browser, `http://127.0.0.1:${server.address().port}`, language);
+    for (const [language, theme] of [['pl', 'classic'], ['pl', 'tropics'], ['ar', 'porcelain']]) {
+      await check(browser, `http://127.0.0.1:${server.address().port}`, language, theme);
+    }
   } finally {
     await browser.close();
   }

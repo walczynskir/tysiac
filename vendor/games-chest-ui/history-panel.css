@@ -24,6 +24,8 @@
 .gc-history-panel__triggers {
   display: flex;
   gap: .45em;
+  border-radius: var(--palette-game-panel-radius);
+  background: color-mix(in srgb, var(--palette-paper) 24%, transparent);
 }
 
 [data-gc-page-fullscreen] .gc-history-panel__triggers {
@@ -53,7 +55,9 @@
   flex: 1 1 0;
   place-items: center;
   isolation: isolate;
-  padding: 10px .65em 5px;
+  padding-block: 10px 5px;
+  padding-inline: calc(.65em + var(--gc-history-trigger-start, 0px))
+    calc(.65em + var(--gc-history-trigger-end, 0px));
   border: 0;
   background: transparent;
   text-align: center;
@@ -64,11 +68,20 @@
   cursor: grab;
 }
 
+.gc-history-panel__triggers > [data-gc-history-trigger]:where(:nth-child(1 of :not([hidden]))) {
+  --gc-history-trigger-start: var(--gc-history-open-inset);
+}
+
+.gc-history-panel__triggers > [data-gc-history-trigger]:where(:nth-last-child(1 of :not([hidden]))) {
+  --gc-history-trigger-end: var(--gc-history-open-inset);
+}
+
 .gc-history-panel__triggers > [data-gc-history-trigger]::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 4px 0;
+  inset-block: 4px;
+  inset-inline: var(--gc-history-trigger-start, 0px) var(--gc-history-trigger-end, 0px);
   border-block-start: 1px solid var(--palette-line);
   border-radius: inherit;
   background: var(--gc-history-shelf-surface, var(--palette-paper));
@@ -80,7 +93,7 @@
 .gc-history-panel__header > [data-gc-history-close]::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
+  inset-inline: var(--gc-history-trigger-start, 0px) var(--gc-history-trigger-end, 0px);
   inset-block-start: 7px;
   box-sizing: border-box;
   inline-size: 18px;
@@ -106,12 +119,10 @@
 }
 
 .gc-history-panel__triggers > [aria-expanded="true"]:where(:nth-child(1 of :not([hidden])))::before {
-  inset-inline-start: var(--gc-history-open-inset);
   border-inline-start: 1px solid var(--palette-control-line);
 }
 
 .gc-history-panel__triggers > [aria-expanded="true"]:where(:nth-last-child(1 of :not([hidden])))::before {
-  inset-inline-end: var(--gc-history-open-inset);
   border-inline-end: 1px solid var(--palette-control-line);
 }
 
@@ -223,7 +234,6 @@
 
   [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]::before {
     inset-block-start: 4px;
-    inset-inline: 0;
     border: 0;
     border-block-start: 1px solid var(--palette-primary-border);
   }

@@ -35,39 +35,40 @@
 
 :root .gc-history-panel__triggers > [data-gc-history-trigger] {
   position: relative;
-  display: flex;
+  display: grid;
   flex: 1 1 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: .55em;
-  padding: .3em .75em;
-  text-align: start;
+  place-items: center;
+  padding: 11px .65em .16em;
+  border-width: 1px 0 0;
+  border-color: var(--palette-line);
+  border-radius: min(var(--palette-control-radius), 10px) min(var(--palette-control-radius), 10px) 0 0;
+  box-shadow: 0 -2px 6px rgb(15 23 32 / 10%);
+  text-align: center;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.gc-history-panel__triggers > [data-gc-history-trigger]::after {
+.gc-history-panel__triggers > [aria-expanded="false"]::after,
+.gc-history-panel__section::after {
   content: "";
-  flex: none;
-  inline-size: .55em;
-  block-size: .55em;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  direction: ltr;
-  transform: translateY(.12em) rotate(225deg);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 5px;
+  inline-size: 22px;
+  block-size: 0;
+  margin-inline: auto;
+  border-block-start: 3px solid var(--palette-muted, var(--palette-ink));
+  border-radius: 999px;
+  pointer-events: none;
 }
 
-.gc-history-panel__triggers > [aria-expanded="true"]::after {
-  transform: translateY(-.12em) rotate(45deg);
-}
-
-/* Cover the join at the open control only, leaving the other control outlined. */
+/* Cover the join at the open control only. */
 :root .gc-history-panel__triggers > [aria-expanded="true"] {
   z-index: 1;
   border-block-start-color: transparent;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
-  font-weight: 750;
+  box-shadow: none;
 }
 
 .gc-history-panel__triggers > [aria-expanded="true"]::before {
@@ -81,11 +82,14 @@
 }
 
 .gc-history-panel__section {
+  position: relative;
+  box-sizing: border-box;
   grid-row: 1;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
   max-block-size: min(100%, 66dvh, 34rem);
+  padding-block-start: 11px;
   box-shadow: 0 -4px 18px rgb(15 23 32 / 18%);
   pointer-events: auto;
   border: 1px solid var(--palette-control-line);
@@ -115,7 +119,7 @@
 @media (orientation: landscape) and (max-height: 520px) {
   :root [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"] {
     border-color: var(--palette-primary-border);
-    border-radius: var(--palette-control-radius);
+    border-radius: min(var(--palette-control-radius), 10px) min(var(--palette-control-radius), 10px) 0 0;
     background: var(--palette-primary-bg);
     color: var(--palette-primary-ink);
   }
@@ -127,6 +131,7 @@
   [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]:focus-visible {
     outline-color: var(--palette-primary-ink);
   }
+
   [data-gc-page-fullscreen] .gc-history-panel__section {
     align-self: stretch;
     justify-self: start;

@@ -1,3 +1,7 @@
+## 1.10.3
+
+- Lżejsze listwy punktacji i historii lew z wyśrodkowanymi napisami i mikrouchwytami. Uchwyt otwartej listwy pojawia się na górnej krawędzi panelu.
+
 ## 1.10.2
 
 - Punktacja i Historia lew mają osobne listwy ze strzałką wskazującą kierunek otwierania lub zamykania. Otwarta listwa łączy się z panelem nad nią.

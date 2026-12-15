@@ -89,22 +89,44 @@ async function check(browser, origin, language) {
       return [x, y + window.scrollY, width, height];
     });
 
+    const handleStyle = target => target.evaluate(element => {
+      const handle = getComputedStyle(element, '::after');
+      return {
+        visible: handle.content === '""',
+        width: handle.inlineSize,
+        thickness: handle.borderBlockStartWidth,
+        inset: handle.insetBlockStart
+      };
+    });
+    const checkHandle = async (target, visible) => {
+      const handle = await handleStyle(target);
+      assert.equal(handle.visible, visible);
+      if (visible) {
+        assert.equal(handle.width, '22px');
+        assert.equal(handle.thickness, '3px');
+        assert.equal(handle.inset, '5px');
+      }
+    };
     const shelfStyle = button => button.evaluate(element => {
       const rail = getComputedStyle(element);
       const bridge = getComputedStyle(element, '::before');
-      const chevron = getComputedStyle(element, '::after');
+      const label = element.ownerDocument.createRange();
+      label.selectNodeContents(element);
+      const bounds = element.getBoundingClientRect();
+      const text = label.getBoundingClientRect();
       return {
-        arrow: Math.sign(new DOMMatrixReadOnly(chevron.transform).a),
-        stroke: chevron.borderBottomWidth,
         connection: bridge.content === '""',
+        centerOffset: text.left + text.width / 2 - (bounds.left + bounds.width / 2),
         surface: rail.backgroundColor,
         topBorder: rail.borderBlockStartColor,
-        topRadius: rail.borderStartStartRadius
+        topRadius: rail.borderStartStartRadius,
+        inlineBorder: rail.borderInlineStartWidth
       };
     });
     const checkConnection = async (button, section) => {
       const shelf = await shelfStyle(button);
-      assert.equal(shelf.arrow, 1);
+      await checkHandle(button, false);
+      await checkHandle(section, true);
       assert.equal(shelf.connection, true);
       assert.equal(shelf.topRadius, '0px');
       assert.equal(shelf.topBorder, 'rgba(0, 0, 0, 0)');
@@ -132,8 +154,9 @@ async function check(browser, origin, language) {
     assert.ok(Math.abs(first.width + second.width + gap - 320) <= 1);
     for (const button of [scoreButton, historyButton]) {
       const shelf = await shelfStyle(button);
-      assert.equal(shelf.arrow, -1);
-      assert.equal(shelf.stroke, '2px');
+      await checkHandle(button, true);
+      assert.ok(Math.abs(shelf.centerOffset) <= 1);
+      assert.equal(shelf.inlineBorder, '0px');
       assert.equal(shelf.connection, false);
       if (language === 'ar') assert.ok(parseFloat(shelf.topRadius) > 0);
     }
@@ -147,7 +170,7 @@ async function check(browser, origin, language) {
     await historyButton.tap();
     assert.ok(await history.isVisible());
     assert.ok(await score.isHidden());
-    assert.equal((await shelfStyle(scoreButton)).arrow, -1);
+    await checkHandle(scoreButton, true);
     await checkConnection(historyButton, history);
     const expanded = await history.boundingBox();
     assert.ok(Math.abs(expanded.y + expanded.height - (await historyButton.boundingBox()).y) <= 1);
@@ -185,11 +208,12 @@ async function check(browser, origin, language) {
     assert.ok(language === 'ar' ? 568 - box.x - box.width < 10 : box.x < 10);
     assert.equal(await pageWidth(), 568);
     assert.equal((await shelfStyle(historyButton)).connection, false);
-    assert.equal((await shelfStyle(historyButton)).arrow, 1);
+    await checkHandle(historyButton, false);
+    await checkHandle(history, true);
     const table = await tableGeometry();
     await history.locator('[data-gc-history-close]').tap();
     assert.ok(await history.isHidden());
-    assert.equal((await shelfStyle(historyButton)).arrow, -1);
+    await checkHandle(historyButton, true);
     assert.deepEqual(await tableGeometry(), table);
     assert.ok(await historyButton.evaluate(button => button === document.activeElement));
     await historyButton.tap();
@@ -227,7 +251,7 @@ async function check(browser, origin, language) {
     const single = await scoreButton.boundingBox();
     const row = await page.locator('.gc-history-panel__triggers').boundingBox();
     assert.ok(Math.abs(single.width - row.width) <= 1);
-    assert.equal((await shelfStyle(scoreButton)).arrow, -1);
+    await checkHandle(scoreButton, true);
     await scoreButton.tap();
     await checkConnection(scoreButton, score);
     await scoreButton.tap();

@@ -89,7 +89,7 @@
   pointer-events: none;
 }
 
-.gc-history-panel__triggers > [aria-expanded="false"]::after,
+.gc-history-panel__triggers > :is([aria-expanded="false"], [data-gc-history-stowed])::after,
 .gc-history-panel__header > [data-gc-history-close]::after {
   content: "";
   position: absolute;
@@ -105,24 +105,24 @@
 }
 
 /* Cover the join at the open control only. */
-:root .gc-history-panel__triggers > [aria-expanded="true"] {
+:root .gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed])) {
   z-index: 1;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
 
-.gc-history-panel__triggers > [aria-expanded="true"]::before {
+.gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed]))::before {
   inset-block-start: -1px;
   border-block: 0 solid var(--palette-control-line);
   border-block-end-width: 1px;
   box-shadow: none;
 }
 
-.gc-history-panel__triggers > [aria-expanded="true"]:where(:nth-child(1 of :not([hidden])))::before {
+.gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed])):where(:nth-child(1 of :not([hidden])))::before {
   border-inline-start: 1px solid var(--palette-control-line);
 }
 
-.gc-history-panel__triggers > [aria-expanded="true"]:where(:nth-last-child(1 of :not([hidden])))::before {
+.gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed])):where(:nth-last-child(1 of :not([hidden])))::before {
   border-inline-end: 1px solid var(--palette-control-line);
 }
 
@@ -156,6 +156,12 @@
 /* The outer section clips at the shelf while the surface and its shadow move together. */
 .gc-history-panel__section[data-gc-history-dragging] > .gc-history-panel__surface {
   transform: translateY(var(--gc-history-drag-offset, 0px));
+}
+
+/* The surface is fully behind the shelf while the handle still has pointer capture. */
+.gc-history-panel:where(:has(> .gc-history-panel__triggers > [data-gc-history-stowed]))
+  .gc-history-panel__section[data-gc-history-dragging] > .gc-history-panel__surface {
+  opacity: 0;
 }
 
 /* Only the corners meeting the expanded shelf are square. */
@@ -225,14 +231,14 @@
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  :root [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"] {
+  :root [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed])) {
     --gc-history-shelf-surface: var(--palette-primary-bg);
     --gc-history-focus-color: var(--palette-primary-ink);
     border-radius: var(--palette-control-radius);
     color: var(--palette-primary-ink);
   }
 
-  [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]::before {
+  [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed]))::before {
     inset-block-start: 4px;
     border: 0;
     border-block-start: 1px solid var(--palette-primary-border);

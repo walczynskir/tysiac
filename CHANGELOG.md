@@ -1,3 +1,7 @@
+## 1.12.8
+
+- Przy pełnym wsunięciu Punktacji lub Historii lew listwa wraca do zamkniętego kształtu jeszcze w trakcie przeciągania.
+
 ## 1.12.7
 
 - Przywrócono pełniejsze proporcje owalu stołu, także podczas licytacji. Portret „Ty” ma odstęp od dolnej krawędzi owalu.

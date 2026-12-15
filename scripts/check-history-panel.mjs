@@ -441,7 +441,24 @@ async function check(browser, origin, language, theme, palette = theme) {
     await checkHandle(scoreButton, true);
     await scoreButton.tap();
     await checkConnection(scoreButton, score);
-    await scoreButton.tap();
+    const scoreHeight = (await score.boundingBox()).height;
+    await drag(page, scoreHandle, 0, scoreHeight + 3, async () => {
+      await page.waitForFunction(() => {
+        const section = document.querySelector('#score');
+        const offset = parseFloat(section.style.getPropertyValue('--gc-history-drag-offset'));
+        return offset === section.offsetHeight;
+      });
+      const preview = await shelfStyle(scoreButton);
+      assert.equal(preview.connection, false, 'a fully lowered panel shows the closed drawer before release');
+      assert.equal(preview.topRadius, singleDrawer.topRadius);
+      assert.equal(preview.bottomRadius, singleDrawer.bottomRadius);
+      assert.equal(await score.locator('.gc-history-panel__surface').evaluate(surface => getComputedStyle(surface).opacity), '0');
+      await checkHandle(scoreButton, true);
+    });
+    assert.ok(await score.isHidden());
+    assert.equal((await shelfStyle(scoreButton)).connection, false);
+    await checkHandle(scoreButton, true);
+    assert.deepEqual(await outlines(scoreButton), ['none', 'none']);
     await toolbarAction(page, 'fullscreen');
     await page.waitForFunction(() => !document.body.hasAttribute('data-gc-page-fullscreen'));
     assert.equal(await normalPosition(), 'relative');
@@ -488,7 +505,7 @@ try {
   const channel = browserName === 'chromium' ? process.env.GC_BROWSER_CHANNEL : undefined;
   const browser = await engines[browserName].launch({ channel });
   try {
-    for (const [language, theme, palette] of [['pl', 'classic'], ['pl', 'tropics'], ['ar', 'porcelain'], ['ar', 'night-sky', 'navy']]) {
+    for (const [language, theme, palette] of [['pl', 'classic'], ['pl', 'tropics'], ['ar', 'porcelain'], ['ar', 'night-sky', 'navy'], ['pl', 'energy']]) {
       await check(browser, `http://127.0.0.1:${server.address().port}`, language, theme, palette);
     }
   } finally {

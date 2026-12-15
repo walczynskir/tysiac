@@ -1,3 +1,7 @@
+## 1.12.9
+
+- W pełnym ekranie owal stołu korzysta z dostępnej wysokości. Przeciwnicy i ich karty mają osobne miejsce nad owalem.
+
 ## 1.12.8
 
 - Przy pełnym wsunięciu Punktacji lub Historii lew listwa wraca do zamkniętego kształtu jeszcze w trakcie przeciągania.

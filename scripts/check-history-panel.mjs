@@ -121,12 +121,17 @@ async function check(browser, origin, language, theme, palette = theme) {
       const { x, y, width, height } = table.getBoundingClientRect();
       return [x, y + window.scrollY, width, height];
     });
-    const checkPlayerClearance = async () => {
+    const checkTableClearance = async () => {
       const felt = await page.locator('.trick-felt').boundingBox();
       const player = await page.locator('#human .seat-avatar').boundingBox();
+      const opponentsBottom = await page.locator('#opponents').evaluate(opponents => {
+        const parts = opponents.querySelectorAll('.seat-avatar, .seat-data, .mini-back, .trick-count, .bomb-badge');
+        return Math.max(...Array.from(parts, part => part.getBoundingClientRect().bottom));
+      });
+      assert.ok(felt.y > opponentsBottom, 'opponent portraits and cards clear the playing surface');
       assert.ok(player.y >= felt.y + felt.height + 4, 'the player portrait clears the playing surface');
     };
-    await checkPlayerClearance();
+    await checkTableClearance();
 
     const handleStyle = target => target.evaluate(element => {
       const handle = getComputedStyle(element, '::after');
@@ -360,7 +365,7 @@ async function check(browser, origin, language, theme, palette = theme) {
 
     await toolbarAction(page, 'fullscreen');
     await page.waitForFunction(() => document.body.hasAttribute('data-gc-page-fullscreen'));
-    await checkPlayerClearance();
+    await checkTableClearance();
     assert.equal(await normalPosition(), 'fixed');
     const fullPortraitShelf = await historyButton.boundingBox();
     assert.ok(Math.abs(fullPortraitShelf.y + fullPortraitShelf.height - 640) <= 1);
@@ -369,7 +374,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await checkConnection(historyButton, history);
     await page.setViewportSize({ width: 568, height: 310 });
     await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header > span')).display === 'block');
-    await checkPlayerClearance();
+    await checkTableClearance();
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
     const box = await history.boundingBox();
@@ -480,7 +485,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     }, { key: gameKey, auction });
     await page.reload();
     await page.locator('#actions button:enabled').first().waitFor();
-    await checkPlayerClearance();
+    await checkTableClearance();
     const auctionFelt = await page.locator('.trick-felt').boundingBox();
     assert.ok(auctionFelt.height >= 110, 'the playing surface retains its height during bidding');
     const auctionCards = await page.locator('#hand').boundingBox();

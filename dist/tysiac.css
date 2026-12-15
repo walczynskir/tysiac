@@ -43,7 +43,7 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 #table-action:focus-visible { outline: 2px solid var(--gc-theme-current, #edce7b); outline-offset: -4px; }
 .opponents {
   display: flex; justify-content: center; gap: 6px; inline-size: min(100%, 520px);
-  margin-inline: auto; margin-block-end: -18px; z-index: 2; pointer-events: none;
+  margin-inline: auto; margin-block-end: 4px; z-index: 2; pointer-events: none;
 }
 .opponents:has(.seat:nth-child(2)) { justify-content: space-between; }
 .seat { position: relative; display: grid; justify-items: center; gap: 3px; inline-size: min(40%, 145px); min-inline-size: 0; }
@@ -112,8 +112,9 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
   #table-hint { font-size: .7em; }
 }
 .trick-felt {
+  --table-felt-min-size: clamp(112px, 32vw, 176px);
   display: grid; place-items: center; inline-size: min(100%, 520px);
-  min-block-size: clamp(112px, 32vw, 176px); margin-inline: auto;
+  min-block-size: var(--table-felt-min-size); margin-inline: auto;
   padding-block: 12px 8px;
 }
 #bid-log {
@@ -279,6 +280,9 @@ dialog::backdrop { background: #061a16a0; }
 .focus-game .table {
   padding: 6px 8px; gap: 2px;
 }
+.focus-game .trick-felt {
+  min-block-size: clamp(var(--table-felt-min-size), min(55vw, calc(40dvh - 128px)), 252px);
+}
 .focus-game .seat { gap: 1px; }
 .focus-game .seat-data { display: flex; align-items: center; gap: 4px; }
 .focus-game .seat-bid { flex: none; margin: 0; }
@@ -371,7 +375,7 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .round-header { grid-area: round; line-height: 1.2; }
   .focus-game .table { grid-area: table; min-block-size: 212px; }
   .focus-game .hand-panel { grid-area: hand; align-content: center; }
-  .focus-game .opponents { margin-block-end: -7px; }
+  .focus-game .opponents { margin-block-end: 2px; }
   .focus-game .seat {
     grid-template: "avatar name" auto "avatar cards" auto / auto minmax(0, 1fr);
     align-items: center; justify-items: start; gap: 1px 5px;

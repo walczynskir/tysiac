@@ -120,6 +120,9 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
   min-block-size: var(--table-felt-min-size); margin-inline: auto;
   padding-block: 12px 8px;
 }
+.gc-game-page .trick-felt {
+  min-block-size: clamp(var(--table-felt-min-size), min(55vw, calc(40dvh - 128px)), 252px);
+}
 #bid-log {
   position: relative; inline-size: min(70%, 17rem); max-block-size: 100px;
   overflow: auto; overscroll-behavior: contain; margin: 0; padding: 0 5px;
@@ -282,9 +285,6 @@ dialog::backdrop { background: #061a16a0; }
 .focus-game #status { margin-block-start: 1px; min-block-size: 0; font-size: .9em; }
 .focus-game .table {
   padding: 6px 8px; gap: 2px;
-}
-.focus-game .trick-felt {
-  min-block-size: clamp(var(--table-felt-min-size), min(55vw, calc(40dvh - 128px)), 252px);
 }
 .focus-game .seat { gap: 1px; }
 .focus-game .seat-cards { block-size: 28px; }

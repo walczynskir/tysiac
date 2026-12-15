@@ -1,3 +1,7 @@
+## 1.12.11
+
+- Owal stołu w zwykłym widoku korzysta z tej samej skali wysokości co w pełnym ekranie.
+
 ## 1.12.10
 
 - Panel gry zachowuje wysokość po przejściu od rozliczenia bomby do licytacji następnego rozdania. Przyciski mają zarezerwowany rząd, a stawki mieszczą się obok nazw graczy.

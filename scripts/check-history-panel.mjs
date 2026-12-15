@@ -275,11 +275,15 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.ok((await page.locator('#hand').boundingBox()).y +
       (await page.locator('#hand').boundingBox()).height <= first.y + 1, 'hand fits above the dock');
     const initialTable = await tableGeometry();
-    await page.evaluate(() => window.scrollTo(0, 128));
-    await page.waitForFunction(() => window.scrollY === 128);
+    const scrollPage = async top => {
+      await page.evaluate(y => window.scrollTo(0, y), top);
+      await page.waitForFunction(y => window.scrollY === y, top);
+    };
+    const dockScroll = Math.max(0, Math.ceil(first.y + first.height + 24 - page.viewportSize().height));
+    await scrollPage(dockScroll);
     const initialViewport = await viewport();
-    assert.ok(Math.abs((await scoreButton.boundingBox()).y - first.y + 128) <= 1);
-    assert.ok(Math.abs((await page.locator('.game-panel').boundingBox()).y - board.y + 128) <= 1);
+    assert.ok(Math.abs((await scoreButton.boundingBox()).y - first.y + dockScroll) <= 1);
+    assert.ok(Math.abs((await page.locator('.game-panel').boundingBox()).y - board.y + dockScroll) <= 1);
     await scoreButton.tap();
     assert.ok(await score.isVisible());
     await checkConnection(scoreButton, score);
@@ -336,12 +340,10 @@ async function check(browser, origin, language, theme, palette = theme) {
       initialTable[3], 'history covers part of the table');
     assert.deepEqual(await tableGeometry(), initialTable);
     assert.deepEqual(await viewport(), initialViewport);
-    await page.evaluate(() => window.scrollTo(0, 152));
-    await page.waitForFunction(() => window.scrollY === 152);
+    await scrollPage(dockScroll + 24);
     assert.ok(Math.abs((await history.boundingBox()).y - expanded.y + 24) <= 1);
-    assert.ok(Math.abs((await historyButton.boundingBox()).y - second.y + 152) <= 1);
-    await page.evaluate(() => window.scrollTo(0, 128));
-    await page.waitForFunction(() => window.scrollY === 128);
+    assert.ok(Math.abs((await historyButton.boundingBox()).y - second.y + dockScroll + 24) <= 1);
+    await scrollPage(dockScroll);
     await oldDeal.locator('summary').tap();
     await anchor.waitFor();
     await anchor.evaluate(async row => {
@@ -363,8 +365,13 @@ async function check(browser, origin, language, theme, palette = theme) {
     await historyButton.tap();
     assert.ok(await history.isHidden());
 
+    const portraitFelt = page.locator('.trick-felt');
+    const normalFelt = await portraitFelt.boundingBox();
     await toolbarAction(page, 'fullscreen');
     await page.waitForFunction(() => document.body.hasAttribute('data-gc-page-fullscreen'));
+    const fullFelt = await portraitFelt.boundingBox();
+    assert.ok(Math.abs(fullFelt.height - normalFelt.height) <= 1,
+      'table felt has the same height in both portrait views');
     await checkTableClearance();
     assert.equal(await normalPosition(), 'fixed');
     const fullPortraitShelf = await historyButton.boundingBox();

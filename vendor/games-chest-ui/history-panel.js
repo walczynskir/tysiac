@@ -1,3 +1,31 @@
+function bindVerticalSwipe(control, direction, swipe) {
+  let start;
+  let suppressClick = false;
+  control.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    control.setPointerCapture(event.pointerId);
+  });
+  control.addEventListener('pointerup', event => {
+    if (event.pointerId !== start?.id) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = undefined;
+    suppressClick = Math.hypot(dx, dy) >= 12;
+    if (dy * direction >= 32 && Math.abs(dy) > Math.abs(dx)) swipe();
+  });
+  control.addEventListener('lostpointercapture', event => {
+    if (event.pointerId === start?.id) start = undefined;
+  });
+  control.addEventListener('click', event => {
+    if (!suppressClick || !event.detail) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+}
+
 /* Pair disclosures with scrollable panels without taking ownership of their contents. */
 export function mountHistoryPanel(root, { layout } = {}) {
   const view = root.ownerDocument.defaultView;
@@ -78,14 +106,20 @@ export function mountHistoryPanel(root, { layout } = {}) {
 
   for (const [id, panel] of panels) {
     trackSize.observe(panel.scroll);
-    panel.button.addEventListener('click', () => active === id ? close() : select(id, { reveal: true }));
-    panel.section.querySelector('[data-gc-history-close]')?.addEventListener('click', close);
+    const open = () => select(id, { reveal: true });
+    panel.button.addEventListener('click', () => active === id ? close() : open());
+    bindVerticalSwipe(panel.button, -1, open);
+    const handle = panel.section.querySelector('[data-gc-history-close]');
+    if (handle) {
+      handle.addEventListener('click', close);
+      bindVerticalSwipe(handle, 1, close);
+    }
     panel.scroll.addEventListener('scroll', () => {
       const { scroll, position } = panel;
-      // A viewport change can clamp scroll before the size observer runs.
+      // A viewport change may clamp scroll towards the top before the size observer runs.
       if (active !== id || !position) return;
       const sameSize = scroll.clientWidth === position.width && scroll.clientHeight === position.height;
-      if (sameSize || (position.top === 0 && scroll.scrollTop > 0)) panel.position = capture(panel);
+      if (sameSize || scroll.scrollTop > position.top) panel.position = capture(panel);
     });
   }
 

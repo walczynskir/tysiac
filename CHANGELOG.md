@@ -1,3 +1,7 @@
+## 1.11.0
+
+- Listwy punktacji i historii lew wyrównane do panelu gry. Listwę można otworzyć pociągnięciem w górę, a panel zamknąć dotknięciem uchwytu lub pociągnięciem go w dół.
+
 ## 1.10.3
 
 - Lżejsze listwy punktacji i historii lew z wyśrodkowanymi napisami i mikrouchwytami. Uchwyt otwartej listwy pojawia się na górnej krawędzi panelu.

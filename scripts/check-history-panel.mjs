@@ -50,6 +50,31 @@ async function toolbarAction(page, id) {
   return page.getByRole('button', { name: label, exact: true }).tap();
 }
 
+async function drag(page, control, dx, dy) {
+  const box = await control.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  if (browserName === 'chromium') {
+    const input = await page.context().newCDPSession(page);
+    try {
+      await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let step = 1; step <= 5; step++) {
+        await input.send('Input.dispatchTouchEvent', {
+          type: 'touchMove', touchPoints: [{ x: x + dx * step / 5, y: y + dy * step / 5 }]
+        });
+      }
+      await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+      await input.detach();
+    }
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 5 });
+    await page.mouse.up();
+  }
+}
+
 async function check(browser, origin, language) {
   const context = await browser.newContext({
     viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, serviceWorkers: 'block'
@@ -71,6 +96,8 @@ async function check(browser, origin, language) {
     const historyButton = page.locator('#trick-history-title');
     const score = page.locator('#score');
     const scoreButton = page.locator('#score-title');
+    const historyHandle = history.locator('[data-gc-history-close]');
+    const scoreHandle = score.locator('[data-gc-history-close]');
     const oldDeal = history.locator('details[data-deal="1"]');
     const scroll = history.locator('[data-gc-history-scroll]');
     const anchor = history.locator('[data-gc-history-anchor="trick-1-6"]');
@@ -93,6 +120,7 @@ async function check(browser, origin, language) {
       const handle = getComputedStyle(element, '::after');
       return {
         visible: handle.content === '""',
+        height: element.getBoundingClientRect().height,
         width: handle.inlineSize,
         thickness: handle.borderBlockStartWidth,
         inset: handle.insetBlockStart
@@ -104,7 +132,8 @@ async function check(browser, origin, language) {
       if (visible) {
         assert.equal(handle.width, '22px');
         assert.equal(handle.thickness, '3px');
-        assert.equal(handle.inset, '5px');
+        assert.equal(handle.inset, target === scoreHandle || target === historyHandle ? '7px' : '5px');
+        assert.ok(handle.height >= 44);
       }
     };
     const shelfStyle = button => button.evaluate(element => {
@@ -126,7 +155,7 @@ async function check(browser, origin, language) {
     const checkConnection = async (button, section) => {
       const shelf = await shelfStyle(button);
       await checkHandle(button, false);
-      await checkHandle(section, true);
+      await checkHandle(section === score ? scoreHandle : historyHandle, true);
       assert.equal(shelf.connection, true);
       assert.equal(shelf.topRadius, '0px');
       assert.equal(shelf.topBorder, 'rgba(0, 0, 0, 0)');
@@ -151,7 +180,10 @@ async function check(browser, origin, language) {
     assert.ok(Math.abs((first.y + first.height) - 640) <= 1);
     const gap = Math.max(first.x, second.x) - (Math.min(first.x, second.x) + first.width);
     assert.ok(gap >= 4 && gap <= 10);
-    assert.ok(Math.abs(first.width + second.width + gap - 320) <= 1);
+    const boardWidth = async () => (await page.locator('.game-panel').boundingBox()).width;
+    const board = await page.locator('.game-panel').boundingBox();
+    assert.ok(Math.abs(first.width + second.width + gap - board.width) <= 1);
+    assert.ok(Math.abs(Math.min(first.x, second.x) - board.x) <= 1);
     for (const button of [scoreButton, historyButton]) {
       const shelf = await shelfStyle(button);
       await checkHandle(button, true);
@@ -167,7 +199,21 @@ async function check(browser, origin, language) {
     assert.ok(await score.isVisible());
     await checkConnection(scoreButton, score);
     assert.ok(await score.locator('tbody tr').count() >= 3);
-    await historyButton.tap();
+    await scoreHandle.tap();
+    assert.ok(await score.isHidden());
+    assert.ok(await scoreButton.evaluate(button => button === document.activeElement));
+    const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+    await drag(page, historyButton, language === 'ar' ? 45 : -45, -4);
+    assert.ok(await history.isHidden(), 'a horizontal drag is not an opening');
+    await drag(page, historyButton, 0, -72);
+    assert.ok(await history.isVisible(), 'an upward drag opens the section once');
+    assert.equal(await historyHandle.evaluate(element => getComputedStyle(element).touchAction), 'none');
+    assert.equal(await scroll.evaluate(element => getComputedStyle(element).touchAction), 'auto');
+    await drag(page, historyHandle, 0, 72);
+    assert.ok(await history.isHidden(), 'a downward drag on the handle closes the section');
+    assert.ok(await historyButton.evaluate(button => button === document.activeElement));
+    assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin);
+    await drag(page, historyButton, 0, -72);
     assert.ok(await history.isVisible());
     assert.ok(await score.isHidden());
     await checkHandle(scoreButton, true);
@@ -179,9 +225,10 @@ async function check(browser, origin, language) {
     assert.deepEqual(await viewport(), initialViewport);
     await oldDeal.locator('summary').tap();
     await anchor.waitFor();
-    await anchor.evaluate(row => {
+    await anchor.evaluate(async row => {
       const area = row.closest('[data-gc-history-scroll]');
       area.scrollTop += row.getBoundingClientRect().top - area.getBoundingClientRect().top + 8;
+      await new Promise(resolve => requestAnimationFrame(resolve));
     });
     const previousOffset = await anchorOffset();
     assert.ok(Math.abs(previousOffset + 8) <= 2);
@@ -201,17 +248,19 @@ async function check(browser, origin, language) {
     await historyButton.tap();
     await waitForAnchorOffset(previousOffset);
     await page.setViewportSize({ width: 568, height: 310 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header')).display === 'flex');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header > span')).display === 'block');
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
     const box = await history.boundingBox();
-    assert.ok(language === 'ar' ? 568 - box.x - box.width < 10 : box.x < 10);
+    const landscapeBoard = await page.locator('.game-panel').boundingBox();
+    const sideOffset = language === 'ar' ? landscapeBoard.x + landscapeBoard.width - box.x - box.width : box.x - landscapeBoard.x;
+    assert.ok(Math.abs(sideOffset) <= 1);
     assert.equal(await pageWidth(), 568);
     assert.equal((await shelfStyle(historyButton)).connection, false);
     await checkHandle(historyButton, false);
-    await checkHandle(history, true);
+    await checkHandle(historyHandle, false);
     const table = await tableGeometry();
-    await history.locator('[data-gc-history-close]').tap();
+    await historyHandle.tap();
     assert.ok(await history.isHidden());
     await checkHandle(historyButton, true);
     assert.deepEqual(await tableGeometry(), table);
@@ -219,9 +268,16 @@ async function check(browser, origin, language) {
     await historyButton.tap();
     await waitForAnchorOffset(previousOffset);
     await page.setViewportSize({ width: 320, height: 640 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header')).display === 'none');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header > span')).display === 'none');
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
+    if (browserName === 'chromium') {
+      const before = await scroll.evaluate(element => element.scrollTop);
+      await drag(page, scroll, 0, -72);
+      await page.waitForFunction(top => document.querySelector('#trick-history [data-gc-history-scroll]').scrollTop > top + 20, before);
+      assert.ok(await history.isVisible(), 'scrolling the contents does not close the section');
+      await scroll.evaluate((element, top) => { element.scrollTop = top; }, before);
+    }
     await scroll.focus();
     await page.keyboard.press('Escape');
     assert.ok(await history.isHidden());
@@ -251,6 +307,7 @@ async function check(browser, origin, language) {
     const single = await scoreButton.boundingBox();
     const row = await page.locator('.gc-history-panel__triggers').boundingBox();
     assert.ok(Math.abs(single.width - row.width) <= 1);
+    assert.ok(Math.abs(single.width - await boardWidth()) <= 1);
     await checkHandle(scoreButton, true);
     await scoreButton.tap();
     await checkConnection(scoreButton, score);

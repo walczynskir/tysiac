@@ -1,3 +1,7 @@
+## 1.12.3
+
+- Panel i jego cień przesuwają się razem podczas przeciągania. Po zamknięciu dotykiem listwa nie pokazuje obrysu fokusu.
+
 ## 1.12.2
 
 - Otwarty panel punktacji i historii jest węższy od stołu. Aktywna listwa łączy się z jego obrysem.

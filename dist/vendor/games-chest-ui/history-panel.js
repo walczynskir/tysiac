@@ -22,13 +22,13 @@ function bindVerticalSwipe(control, direction, { begin, move, finish }) {
     const dragging = start.dragging;
     start = undefined;
     suppressClick ||= dragging || Math.hypot(dx, dy) >= 12;
-    if (dragging) finish(dy >= 32 && dy > Math.abs(dx), Math.max(0, dy));
+    if (dragging) finish(dy >= 32 && dy > Math.abs(dx));
   });
   control.addEventListener('lostpointercapture', event => {
     if (event.pointerId !== start?.id) return;
     const dragging = start.dragging;
     start = undefined;
-    if (dragging) finish(false, 0);
+    if (dragging) finish(false);
   });
   control.addEventListener('click', event => {
     if (!suppressClick || !event.detail) return;
@@ -44,9 +44,16 @@ export function mountHistoryPanel(root, { layout } = {}) {
   const panels = new Map([...root.querySelectorAll('[data-gc-history-trigger]')].map(button => {
     const id = button.getAttribute('aria-controls');
     const section = root.ownerDocument.getElementById(id);
-    return [id, { button, section, scroll: section.querySelector('[data-gc-history-scroll]') }];
+    const scroll = section.querySelector('[data-gc-history-scroll]');
+    const surface = root.ownerDocument.createElement('div');
+    surface.className = 'gc-history-panel__surface';
+    surface.append(...section.childNodes);
+    section.append(surface);
+    return [id, { button, section, scroll, surface }];
   }));
   let active;
+  root.addEventListener('pointerdown', () => { root.dataset.gcHistoryInput = 'pointer'; }, true);
+  root.ownerDocument.addEventListener('keydown', () => { root.dataset.gcHistoryInput = 'keyboard'; }, true);
   if (layout) {
     const triggers = root.querySelector('.gc-history-panel__triggers');
     const syncBarSize = () => {
@@ -88,7 +95,10 @@ export function mountHistoryPanel(root, { layout } = {}) {
     const next = panels.get(id);
     if (next?.button.hidden || active === id) return;
     const previous = panels.get(active);
-    if (previous) previous.position = capture(previous);
+    if (previous) {
+      previous.position = capture(previous);
+      previous.animation?.cancel();
+    }
     active = id;
     for (const [key, panel] of panels) {
       panel.section.hidden = key !== active;
@@ -108,13 +118,14 @@ export function mountHistoryPanel(root, { layout } = {}) {
   }
 
   function bindShelfSwipe(control, id, panel, opening) {
-    const { section, scroll } = panel;
+    const { section, scroll, surface } = panel;
     let previous;
     bindVerticalSwipe(control, opening ? -1 : 1, {
       begin() {
         if (opening ? active === id : active !== id) return false;
         previous = active;
         if (opening) select(id);
+        panel.animation?.cancel();
         section.setAttribute('data-gc-history-dragging', '');
         return true;
       },
@@ -124,7 +135,8 @@ export function mountHistoryPanel(root, { layout } = {}) {
           : Math.min(section.offsetHeight, distance);
         section.style.setProperty('--gc-history-drag-offset', offset + 'px');
       },
-      finish(commit, distance) {
+      finish(commit) {
+        const offset = parseFloat(section.style.getPropertyValue('--gc-history-drag-offset')) || 0;
         section.removeAttribute('data-gc-history-dragging');
         section.style.removeProperty('--gc-history-drag-offset');
         if (active !== id) return;
@@ -137,11 +149,10 @@ export function mountHistoryPanel(root, { layout } = {}) {
           return;
         }
         scroll.focus({ preventScroll: true });
-        const offset = Math.max(0, section.offsetHeight - distance);
         if (offset > 0 && !view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          section.animate([
-            { transform: 'translateY(' + offset + 'px)', clipPath: 'inset(0 0 ' + offset + 'px 0)' },
-            { transform: 'translateY(0)', clipPath: 'inset(0)' }
+          panel.animation = surface.animate([
+            { transform: 'translateY(' + offset + 'px)' },
+            { transform: 'translateY(0)' }
           ], { duration: 180, easing: 'ease-out' });
         }
       }

@@ -77,7 +77,7 @@ async function drag(page, control, dx, dy, beforeRelease) {
   }
   await page.evaluate(() => Promise.all(
     [...document.querySelectorAll('.gc-history-panel__section')]
-      .flatMap(panel => panel.getAnimations()).map(animation => animation.finished)
+      .flatMap(panel => panel.getAnimations({ subtree: true })).map(animation => animation.finished)
   ));
 }
 
@@ -175,7 +175,7 @@ async function check(browser, origin, language, theme) {
       const panel = await section.evaluate(element => {
         const style = getComputedStyle(element);
         return {
-          surface: style.backgroundColor,
+          surface: getComputedStyle(element.querySelector('.gc-history-panel__surface')).backgroundColor,
           bottomStart: style.borderEndStartRadius,
           bottomEnd: style.borderEndEndRadius,
           top: style.borderStartStartRadius
@@ -250,6 +250,17 @@ async function check(browser, origin, language, theme) {
     await scoreHandle.tap();
     assert.ok(await score.isHidden());
     assert.ok(await scoreButton.evaluate(button => button === document.activeElement));
+    const outlines = target => target.evaluate(element => [
+      getComputedStyle(element).outlineStyle,
+      getComputedStyle(element, '::before').outlineStyle
+    ]);
+    assert.deepEqual(await outlines(scoreButton), ['none', 'none']);
+    await page.keyboard.press('Enter');
+    assert.ok(await score.isVisible());
+    await page.keyboard.press('Escape');
+    assert.ok(await score.isHidden());
+    assert.ok(await scoreButton.evaluate(button => button === document.activeElement));
+    assert.deepEqual(await outlines(scoreButton), ['none', 'solid']);
     const timeOrigin = await page.evaluate(() => performance.timeOrigin);
     await drag(page, historyButton, language === 'ar' ? 45 : -45, -4);
     assert.ok(await history.isHidden(), 'a horizontal drag is not an opening');
@@ -257,10 +268,12 @@ async function check(browser, origin, language, theme) {
       await page.waitForFunction(({ direction, distance }) => {
         const section = document.querySelector('#trick-history');
         if (!section.hasAttribute('data-gc-history-dragging')) return false;
-        const { transform } = getComputedStyle(section);
+        const surface = section.querySelector('.gc-history-panel__surface');
+        const { transform, clipPath } = getComputedStyle(surface);
         const offset = new DOMMatrixReadOnly(transform).f;
-        const expected = direction === 'up' ? section.offsetHeight - distance : distance;
-        return Math.abs(offset - expected) <= 2;
+        const expected = direction === 'up' ? surface.offsetHeight - distance : distance;
+        return Math.abs(offset - expected) <= 2 && clipPath === 'none' &&
+          getComputedStyle(section).clipPath !== 'none';
       }, { direction, distance });
     };
     await drag(page, historyButton, 0, -20, () => assertDragPreview('up', 20));
@@ -272,6 +285,7 @@ async function check(browser, origin, language, theme) {
     await drag(page, historyHandle, 0, 72, () => assertDragPreview('down', 72));
     assert.ok(await history.isHidden(), 'a downward drag on the handle closes the section');
     assert.ok(await historyButton.evaluate(button => button === document.activeElement));
+    assert.deepEqual(await outlines(historyButton), ['none', 'none']);
     assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin);
     await drag(page, historyButton, 0, -72);
     assert.ok(await history.isVisible());

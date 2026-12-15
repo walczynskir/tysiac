@@ -1,3 +1,7 @@
+## 1.12.4
+
+- Zamknięte listwy punktacji i historii są cofnięte w półce szerokiej jak stół. Ich zewnętrzne krawędzie pokrywają się z krawędziami wysuniętego panelu.
+
 ## 1.12.3
 
 - Panel i jego cień przesuwają się razem podczas przeciągania. Po zamknięciu dotykiem listwa nie pokazuje obrysu fokusu.

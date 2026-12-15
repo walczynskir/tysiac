@@ -147,17 +147,24 @@ async function check(browser, origin, language, theme) {
     const shelfStyle = button => button.evaluate(element => {
       const rail = getComputedStyle(element);
       const bridge = getComputedStyle(element, '::before');
+      const grip = getComputedStyle(element, '::after');
+      const startInset = parseFloat(bridge.insetInlineStart);
+      const endInset = parseFloat(bridge.insetInlineEnd);
       const label = element.ownerDocument.createRange();
       label.selectNodeContents(element);
       const bounds = element.getBoundingClientRect();
       const text = label.getBoundingClientRect();
+      const direction = rail.direction === 'rtl' ? -1 : 1;
+      const center = bounds.left + (bounds.width + direction * (startInset - endInset)) / 2;
       return {
         connection: parseFloat(bridge.insetBlockStart) < 0,
         apparentHeight: bounds.height - parseFloat(bridge.insetBlockStart) - parseFloat(bridge.insetBlockEnd),
-        centerOffset: text.left + text.width / 2 - (bounds.left + bounds.width / 2),
+        centerOffset: text.left + text.width / 2 - center,
+        apparentWidth: bounds.width - startInset - endInset,
+        gripInsets: [parseFloat(grip.insetInlineStart), parseFloat(grip.insetInlineEnd)],
         surface: bridge.backgroundColor,
-        startInset: parseFloat(bridge.insetInlineStart),
-        endInset: parseFloat(bridge.insetInlineEnd),
+        startInset,
+        endInset,
         topBorder: bridge.borderBlockStartWidth,
         topRadius: rail.borderStartStartRadius,
         bottomRadius: rail.borderEndEndRadius,
@@ -167,6 +174,7 @@ async function check(browser, origin, language, theme) {
     });
     const checkConnection = async (button, section) => {
       const shelf = await shelfStyle(button);
+      assert.ok(Math.abs(shelf.centerOffset) <= 1);
       await checkHandle(button, false);
       await checkHandle(section === score ? scoreHandle : historyHandle, true);
       assert.equal(shelf.connection, true);
@@ -222,12 +230,19 @@ async function check(browser, origin, language, theme) {
     assert.ok(Math.abs(first.width + second.width + gap - board.width) <= 1);
     assert.ok(Math.abs(Math.min(first.x, second.x) - board.x) <= 1);
     assert.equal(await page.locator('html').getAttribute('data-gc-palette'), theme);
-    assert.equal(await page.locator('.gc-history-panel__triggers').evaluate(element => getComputedStyle(element).backgroundColor),
+    assert.notEqual(await page.locator('.gc-history-panel__triggers').evaluate(element => getComputedStyle(element).backgroundColor),
       'rgba(0, 0, 0, 0)');
+    const closedScore = await shelfStyle(scoreButton);
+    const closedHistory = await shelfStyle(historyButton);
+    assert.ok(closedScore.startInset >= 8 && closedHistory.endInset >= 8);
+    assert.equal(closedScore.endInset, 0);
+    assert.equal(closedHistory.startInset, 0);
+    assert.ok(Math.abs(closedScore.apparentWidth - closedHistory.apparentWidth) <= 1);
     for (const button of [scoreButton, historyButton]) {
       const shelf = await shelfStyle(button);
       await checkHandle(button, true);
       assert.ok(Math.abs(shelf.centerOffset) <= 1);
+      assert.deepEqual(shelf.gripInsets, [shelf.startInset, shelf.endInset]);
       assert.equal(shelf.inlineBorder, '0px');
       assert.equal(shelf.apparentHeight, 36);
       assert.equal(shelf.connection, false);
@@ -246,6 +261,7 @@ async function check(browser, origin, language, theme) {
     await scoreButton.tap();
     assert.ok(await score.isVisible());
     await checkConnection(scoreButton, score);
+    assert.equal((await shelfStyle(scoreButton)).apparentWidth, closedScore.apparentWidth);
     assert.ok(await score.locator('tbody tr').count() >= 3);
     await scoreHandle.tap();
     assert.ok(await score.isHidden());
@@ -344,7 +360,9 @@ async function check(browser, origin, language, theme) {
     assert.equal(await pageWidth(), 568);
     const fullLandscapeShelf = await historyButton.boundingBox();
     assert.ok(Math.abs(fullLandscapeShelf.y + fullLandscapeShelf.height - 310) <= 1);
-    assert.equal((await shelfStyle(historyButton)).connection, false);
+    const landscapeShelf = await shelfStyle(historyButton);
+    assert.equal(landscapeShelf.connection, false);
+    assert.ok(landscapeShelf.endInset >= 8 && Math.abs(landscapeShelf.centerOffset) <= 1);
     await checkHandle(historyButton, false);
     await checkHandle(historyHandle, false);
     const table = await tableGeometry();
@@ -396,6 +414,11 @@ async function check(browser, origin, language, theme) {
     const row = await page.locator('.gc-history-panel__triggers').boundingBox();
     assert.ok(Math.abs(single.width - row.width) <= 1);
     assert.ok(Math.abs(single.width - await boardWidth()) <= 1);
+    const singleDrawer = await shelfStyle(scoreButton);
+    assert.ok(singleDrawer.startInset >= 8 && singleDrawer.endInset >= 8);
+    assert.ok(Math.abs(singleDrawer.startInset - singleDrawer.endInset) <= 1);
+    assert.ok(Math.abs(singleDrawer.centerOffset) <= 1);
+    assert.deepEqual(singleDrawer.gripInsets, [singleDrawer.startInset, singleDrawer.endInset]);
     await checkHandle(scoreButton, true);
     await scoreButton.tap();
     await checkConnection(scoreButton, score);

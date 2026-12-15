@@ -464,6 +464,8 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.reload();
     await page.locator('#actions button:enabled').first().waitFor();
     await checkPlayerClearance();
+    const auctionFelt = await page.locator('.trick-felt').boundingBox();
+    assert.ok(auctionFelt.height >= 110, 'the playing surface retains its height during bidding');
     const auctionCards = await page.locator('#hand').boundingBox();
     assert.ok(auctionCards.y + auctionCards.height <= (await scoreButton.boundingBox()).y + 1,
       'hand and bidding controls are above the history shelves');

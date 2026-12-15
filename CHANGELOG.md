@@ -1,3 +1,7 @@
+## 1.12.7
+
+- Przywrócono pełniejsze proporcje owalu stołu, także podczas licytacji. Portret „Ty” ma odstęp od dolnej krawędzi owalu.
+
 ## 1.12.6
 
 - Stół zajmuje mniej miejsca, a awatar gracza „Ty” ma własny rząd pod owalem na karty.

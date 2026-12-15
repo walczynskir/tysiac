@@ -50,7 +50,7 @@ async function toolbarAction(page, id) {
   return page.getByRole('button', { name: label, exact: true }).tap();
 }
 
-async function drag(page, control, dx, dy) {
+async function drag(page, control, dx, dy, beforeRelease) {
   const box = await control.boundingBox();
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
@@ -63,6 +63,7 @@ async function drag(page, control, dx, dy) {
           type: 'touchMove', touchPoints: [{ x: x + dx * step / 5, y: y + dy * step / 5 }]
         });
       }
+      await beforeRelease?.();
       await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     } finally {
       await input.detach();
@@ -71,8 +72,13 @@ async function drag(page, control, dx, dy) {
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + dx, y + dy, { steps: 5 });
+    await beforeRelease?.();
     await page.mouse.up();
   }
+  await page.evaluate(() => Promise.all(
+    [...document.querySelectorAll('.gc-history-panel__section')]
+      .flatMap(panel => panel.getAnimations()).map(animation => animation.finished)
+  ));
 }
 
 async function check(browser, origin, language, theme) {
@@ -132,7 +138,7 @@ async function check(browser, origin, language, theme) {
       if (visible) {
         assert.equal(handle.width, '18px');
         assert.equal(handle.thickness, '2px');
-        assert.equal(handle.inset, target === scoreHandle || target === historyHandle ? '7px' : '5px');
+        assert.equal(handle.inset, target === scoreHandle || target === historyHandle ? '7px' : '8px');
         assert.ok(handle.height >= 44);
       }
     };
@@ -144,10 +150,11 @@ async function check(browser, origin, language, theme) {
       const bounds = element.getBoundingClientRect();
       const text = label.getBoundingClientRect();
       return {
-        connection: bridge.content === '""',
+        connection: parseFloat(bridge.insetBlockStart) < 0,
+        apparentHeight: bounds.height - parseFloat(bridge.insetBlockStart) - parseFloat(bridge.insetBlockEnd),
         centerOffset: text.left + text.width / 2 - (bounds.left + bounds.width / 2),
-        surface: rail.backgroundColor,
-        topBorder: rail.borderBlockStartColor,
+        surface: bridge.backgroundColor,
+        topBorder: bridge.borderBlockStartWidth,
         topRadius: rail.borderStartStartRadius,
         bottomRadius: rail.borderEndEndRadius,
         themeRadius: rail.getPropertyValue('--palette-control-radius').trim(),
@@ -160,7 +167,7 @@ async function check(browser, origin, language, theme) {
       await checkHandle(section === score ? scoreHandle : historyHandle, true);
       assert.equal(shelf.connection, true);
       assert.equal(shelf.topRadius, '0px');
-      assert.equal(shelf.topBorder, 'rgba(0, 0, 0, 0)');
+      assert.equal(shelf.topBorder, '0px');
       const panel = await section.evaluate(element => {
         const style = getComputedStyle(element);
         return {
@@ -209,6 +216,7 @@ async function check(browser, origin, language, theme) {
       await checkHandle(button, true);
       assert.ok(Math.abs(shelf.centerOffset) <= 1);
       assert.equal(shelf.inlineBorder, '0px');
+      assert.equal(shelf.apparentHeight, 36);
       assert.equal(shelf.connection, false);
       assert.equal(shelf.topRadius, shelf.themeRadius);
       assert.equal(shelf.bottomRadius, shelf.themeRadius);
@@ -232,11 +240,23 @@ async function check(browser, origin, language, theme) {
     const timeOrigin = await page.evaluate(() => performance.timeOrigin);
     await drag(page, historyButton, language === 'ar' ? 45 : -45, -4);
     assert.ok(await history.isHidden(), 'a horizontal drag is not an opening');
-    await drag(page, historyButton, 0, -72);
+    const assertDragPreview = async (direction, distance) => {
+      await page.waitForFunction(({ direction, distance }) => {
+        const section = document.querySelector('#trick-history');
+        if (!section.hasAttribute('data-gc-history-dragging')) return false;
+        const { transform } = getComputedStyle(section);
+        const offset = new DOMMatrixReadOnly(transform).f;
+        const expected = direction === 'up' ? section.offsetHeight - distance : distance;
+        return Math.abs(offset - expected) <= 2;
+      }, { direction, distance });
+    };
+    await drag(page, historyButton, 0, -20, () => assertDragPreview('up', 20));
+    assert.ok(await history.isHidden(), 'a short drag previews and then closes the section');
+    await drag(page, historyButton, 0, -72, () => assertDragPreview('up', 72));
     assert.ok(await history.isVisible(), 'an upward drag opens the section once');
     assert.equal(await historyHandle.evaluate(element => getComputedStyle(element).touchAction), 'none');
     assert.equal(await scroll.evaluate(element => getComputedStyle(element).touchAction), 'auto');
-    await drag(page, historyHandle, 0, 72);
+    await drag(page, historyHandle, 0, 72, () => assertDragPreview('down', 72));
     assert.ok(await history.isHidden(), 'a downward drag on the handle closes the section');
     assert.ok(await historyButton.evaluate(button => button === document.activeElement));
     assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin);

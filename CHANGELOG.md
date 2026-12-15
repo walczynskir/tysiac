@@ -1,3 +1,7 @@
+## 1.12.0
+
+- Panel punktacji i historii odsłania się w trakcie przeciągania. Listwy mają niższą widoczną powierzchnię i zachowują pole dotykowe co najmniej 44 px.
+
 ## 1.11.2
 
 - Lżejsze listwy punktacji i historii odziedziczają narożniki motywu. Odstęp między nimi pokazuje tło gry.

@@ -477,14 +477,30 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.equal(resumed.matchId, saved.matchId);
     assert.equal(resumed.round, saved.round);
     assert.equal(resumed.tricks.length, saved.tricks.length);
-    const auction = startMatch(3, 900, random, true, true, 'medium', 0);
-    await page.evaluate(({ key, auction }) => {
-      localStorage.setItem(key, JSON.stringify(auction));
+    const auction = startMatch(2, 900, random, true, true, 'medium', 0);
+    const wonBid = applyAction(auction, { type: 'pass' }, random);
+    const revealed = applyAction(wonBid, { type: 'musik', index: 0 }, random);
+    const bombed = applyAction(revealed, { type: 'bomb' }, random);
+    await page.evaluate(({ key, bombed }) => {
+      localStorage.setItem(key, JSON.stringify(bombed));
       history.scrollRestoration = 'manual';
       window.scrollTo(0, 0);
-    }, { key: gameKey, auction });
+    }, { key: gameKey, bombed });
     await page.reload();
+    const panel = page.locator('.game-panel');
+    const handPanel = page.locator('.hand-panel');
+    const nextDeal = page.locator('#table-action');
+    await nextDeal.waitFor();
+    assert.equal(await page.locator('#actions button').count(), 0);
+    const beforeDeal = await panel.boundingBox();
+    const beforeHand = await handPanel.boundingBox();
+    await nextDeal.tap();
     await page.locator('#actions button:enabled').first().waitFor();
+    assert.equal(await page.locator('#hand button').count(), 10);
+    const afterDeal = await panel.boundingBox();
+    const afterHand = await handPanel.boundingBox();
+    assert.ok(Math.abs(afterHand.height - beforeHand.height) <= 1, 'bidding controls use the reserved space above the hand');
+    assert.ok(afterDeal.height <= beforeDeal.height + 1, 'the game panel does not grow after dealing');
     await checkTableClearance();
     const auctionFelt = await page.locator('.trick-felt').boundingBox();
     assert.ok(auctionFelt.height >= 110, 'the playing surface retains its height during bidding');

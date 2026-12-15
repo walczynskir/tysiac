@@ -61,10 +61,13 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 }
 .seat-avatar :is(.gc-player-avatar-face, .player-avatar-static) { border: 0; }
 .seat-avatar .player-avatar-pencil { inset-inline: -4px auto; }
-.seat-data { max-inline-size: 100%; min-inline-size: 0; line-height: 1.15; text-shadow: 0 1px 2px #0007; }
+.seat-data {
+  display: flex; align-items: center; gap: 4px; max-inline-size: 100%; min-inline-size: 0;
+  line-height: 1.15; text-shadow: 0 1px 2px #0007;
+}
 .seat-data strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seat-bid {
-  display: inline-block; min-inline-size: 2.5em; margin-block-start: 2px; padding: 1px 5px;
+  flex: none; min-inline-size: 2.5em; padding: 1px 5px;
   border-radius: 6px; background: var(--paper); color: var(--ink); font-size: .75rem;
   font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: none;
 }
@@ -284,8 +287,6 @@ dialog::backdrop { background: #061a16a0; }
   min-block-size: clamp(var(--table-felt-min-size), min(55vw, calc(40dvh - 128px)), 252px);
 }
 .focus-game .seat { gap: 1px; }
-.focus-game .seat-data { display: flex; align-items: center; gap: 4px; }
-.focus-game .seat-bid { flex: none; margin: 0; }
 .focus-game .seat-cards { block-size: 28px; }
 .focus-game .musik-stack { padding: 2px 6px; gap: 2px; }
 .focus-game #bid-log { max-block-size: min(81px, 100%); }
@@ -319,12 +320,10 @@ dialog::backdrop { background: #061a16a0; }
   .gc-game-page:not(.focus-game) .bid-spin input { inline-size: clamp(2.75rem, 11vw, 4.25rem); }
   .gc-game-page:not(.focus-game) .seat-avatar { --seat-avatar-size: 42px; }
   .gc-game-page:not(.focus-game) .seat-cards { block-size: 25px; }
-  .gc-game-page:not(.focus-game) .seat-data { display: flex; align-items: center; gap: 3px; }
-  .gc-game-page:not(.focus-game) .seat-bid { flex: none; margin: 0; }
+  .gc-game-page:not(.focus-game) .seat-data { gap: 3px; }
   .gc-game-page:not(.focus-game) .hand-panel #actions { min-block-size: 44px; margin-block-end: 2px; }
   .gc-game-page:not(.focus-game) #actions:has(.bid-spin) { gap: 4px; }
   .gc-game-page:not(.focus-game) #actions:has(.bid-spin) > button { padding-inline: .4em; }
-  .gc-game-page:not(.focus-game) .hand-panel #actions:empty { display: none; }
   .gc-game-page .opponents .seat {
     grid-template: "avatar name" auto "avatar cards" auto / auto minmax(0, 1fr);
     align-items: center; justify-items: start; gap: 1px 5px;

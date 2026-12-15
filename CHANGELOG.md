@@ -1,3 +1,7 @@
+## 1.9.18
+
+- A+ powiększa wskazówki i etykiety działań przy stole.
+
 ## 1.9.17
 
 - Równa szerokość i wysokość przycisków w stopkach wspólnych okien.

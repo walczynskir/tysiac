@@ -1,4 +1,5 @@
 .gc-history-panel {
+  --gc-history-open-inset: clamp(8px, 3vw, 16px);
   position: relative;
   z-index: 20;
   min-inline-size: 0;
@@ -98,20 +99,31 @@
 
 .gc-history-panel__triggers > [aria-expanded="true"]::before {
   inset-block-start: -1px;
-  border-block-start-width: 0;
+  border-block: 0 solid var(--palette-control-line);
+  border-block-end-width: 1px;
   box-shadow: none;
+}
+
+.gc-history-panel__triggers > [aria-expanded="true"]:where(:nth-child(1 of :not([hidden])))::before {
+  inset-inline-start: var(--gc-history-open-inset);
+  border-inline-start: 1px solid var(--palette-control-line);
+}
+
+.gc-history-panel__triggers > [aria-expanded="true"]:where(:nth-last-child(1 of :not([hidden])))::before {
+  inset-inline-end: var(--gc-history-open-inset);
+  border-inline-end: 1px solid var(--palette-control-line);
 }
 
 .gc-history-panel__section {
   position: absolute;
-  inset-inline: 0;
+  inset-inline: var(--gc-history-open-inset);
   inset-block-end: 100%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
   max-block-size: min(66dvh, 34rem);
-  box-shadow: 0 -4px 18px rgb(15 23 32 / 18%);
+  box-shadow: 0 3px 18px rgb(15 23 32 / 23%);
   pointer-events: auto;
   border: 1px solid var(--palette-control-line);
   border-radius: var(--palette-game-panel-radius);
@@ -140,6 +152,7 @@
   position: relative;
   inset: auto;
   grid-row: 1;
+  margin-inline: var(--gc-history-open-inset);
   max-block-size: min(100%, 66dvh, 34rem);
 }
 
@@ -191,6 +204,8 @@
 
   [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]::before {
     inset-block-start: 4px;
+    inset-inline: 0;
+    border: 0;
     border-block-start: 1px solid var(--palette-primary-border);
   }
 
@@ -202,6 +217,7 @@
     align-self: stretch;
     justify-self: start;
     margin-block-start: 6px;
+    margin-inline: 0;
     inline-size: min(60vw, 26rem);
     max-block-size: none;
     border-radius: var(--palette-game-panel-radius);

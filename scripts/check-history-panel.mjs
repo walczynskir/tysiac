@@ -81,7 +81,7 @@ async function drag(page, control, dx, dy, beforeRelease) {
   ));
 }
 
-async function check(browser, origin, language, theme) {
+async function check(browser, origin, language, theme, palette = theme) {
   const context = await browser.newContext({
     viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, serviceWorkers: 'block'
   });
@@ -229,9 +229,20 @@ async function check(browser, origin, language, theme) {
     assert.ok(boardToShelf >= 0 && boardToShelf <= 16);
     assert.ok(Math.abs(first.width + second.width + gap - board.width) <= 1);
     assert.ok(Math.abs(Math.min(first.x, second.x) - board.x) <= 1);
-    assert.equal(await page.locator('html').getAttribute('data-gc-palette'), theme);
-    assert.notEqual(await page.locator('.gc-history-panel__triggers').evaluate(element => getComputedStyle(element).backgroundColor),
-      'rgba(0, 0, 0, 0)');
+    assert.equal(await page.locator('html').getAttribute('data-gc-palette'), palette);
+    const shelfColors = await scoreButton.evaluate(button => {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      return [getComputedStyle(button.parentElement), getComputedStyle(button, '::before')].map(style => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = style.backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        return Array.from(context.getImageData(0, 0, 1, 1).data);
+      });
+    });
+    const [shelfColor, drawerColor] = shelfColors;
+    assert.equal(shelfColor[3], 255, 'the surrounding shelf is opaque');
+    assert.notDeepEqual(shelfColor, drawerColor, 'the shelf and drawer use distinct theme colors');
     const closedScore = await shelfStyle(scoreButton);
     const closedHistory = await shelfStyle(historyButton);
     assert.ok(closedScore.startInset >= 8 && closedHistory.endInset >= 8);
@@ -466,8 +477,8 @@ try {
   const channel = browserName === 'chromium' ? process.env.GC_BROWSER_CHANNEL : undefined;
   const browser = await engines[browserName].launch({ channel });
   try {
-    for (const [language, theme] of [['pl', 'classic'], ['pl', 'tropics'], ['ar', 'porcelain']]) {
-      await check(browser, `http://127.0.0.1:${server.address().port}`, language, theme);
+    for (const [language, theme, palette] of [['pl', 'classic'], ['pl', 'tropics'], ['ar', 'porcelain'], ['ar', 'night-sky', 'navy']]) {
+      await check(browser, `http://127.0.0.1:${server.address().port}`, language, theme, palette);
     }
   } finally {
     await browser.close();

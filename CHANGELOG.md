@@ -1,3 +1,7 @@
+## 1.12.5
+
+- Półka punktacji i historii ma kryjące tło z palety motywu.
+
 ## 1.12.4
 
 - Zamknięte listwy punktacji i historii są cofnięte w półce szerokiej jak stół. Ich zewnętrzne krawędzie pokrywają się z krawędziami wysuniętego panelu.

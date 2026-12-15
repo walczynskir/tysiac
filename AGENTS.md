@@ -82,3 +82,8 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 - „Inne gry” korzystają z modułu `catalog` w `@games-chest/ui`. Gra przekazuje identyfikator przez `data-game` na skrypcie katalogu i udostępnia pusty `#game-picker`. Pakiet dostarcza okno, obsługę fokusu oraz katalog zapasowy z ikonami do pamięci offline.
 
 - Miniatura motywu korzysta z klasy `gc-theme-preview-scene` i identyfikatora `data-gc-palette` z katalogu. Biblioteka ustala paletę, ilustrację i kadr. Gra dostarcza przykładowy układ kart.
+
+## Punktacja i historia lew
+
+- Moduł `history-panel` z `@games-chest/ui` pokazuje pod rozgrywką „Punktację” i opcjonalną „Historię lew”. W pionie otwarta sekcja znajduje się nad przyciskami, a w niskim poziomym pełnym ekranie wyświetla się z boku.
+- Zachowuj rozwinięte rozdania w DOM. Przekazuj stabilne identyfikatory rozdań i lew w `data-gc-history-anchor`. Przed wydaniem sprawdzaj dotyk, zmianę rozmiaru, powrót fokusu i zapis przez `npm run test:history-panel`. W WebKit dodaj `-- webkit`.

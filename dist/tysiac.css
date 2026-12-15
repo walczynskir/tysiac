@@ -172,7 +172,6 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 :root[data-theme="contrast"] .seat.winner strong { background: #111; color: #fff; border-radius: 4px; padding-inline: 3px; }
 :root[data-theme="contrast"] .trick-mark { background: #111; color: #fff; }
 .hand-panel { padding: 4px; }
-#score, #trick-history { margin-block: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .hand {
   display: grid; direction: ltr; margin-inline: auto;
   inline-size: min(calc(100% - 8px), calc(var(--gaps) * (var(--card-width) - 7px) + var(--card-width)));
@@ -214,9 +213,6 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 .bid-spin button:disabled, #actions button:disabled { opacity: .55; cursor: default; }
 summary { cursor: pointer; font-weight: 700; }
 #scores { --gc-scorecard-category-width: 34%; }
-#score { padding: 8px 12px; }
-#score > summary { font-weight: 650; }
-#trick-history { padding-inline: 12px; }
 #trick-history-list > details { margin-block-start: 6px; padding: 6px; border-block-start: 1px solid var(--line); }
 .history-tricks, .history-trick-cards { list-style: none; margin: 0; padding: 0; }
 .history-tricks > li { padding-block: 6px; border-block-end: 1px solid var(--line); }
@@ -250,16 +246,15 @@ dialog::backdrop { background: #061a16a0; }
 .focus-game main {
   --screen-top: max(var(--gc-page-fullscreen-inset-start), env(safe-area-inset-top));
   --screen-bottom: max(var(--gc-page-fullscreen-inset), env(safe-area-inset-bottom));
-  --score-space: calc(1.4em + 24px);
+  --history-controls-space: calc(44px + .4em);
 }
-.focus-game main:has(#trick-history:not([hidden])) { --score-space: calc(2.8em + 48px); }
 .focus-game .play-area {
   --card-width: clamp(32px, min(10vw, 5.4dvh), 56px);
   --card-height: calc(var(--card-width) * 1.4);
   display: grid;
   grid-template-rows: auto minmax(min-content, 1fr);
   gap: 5px;
-  min-block-size: calc(100dvh - var(--screen-top) - var(--screen-bottom) - var(--score-space));
+  min-block-size: calc(100dvh - var(--screen-top) - var(--screen-bottom) - var(--history-controls-space));
 }
 .focus-game .game-panel {
   grid-template-rows: auto minmax(min-content, 1fr) auto;
@@ -294,7 +289,6 @@ dialog::backdrop { background: #061a16a0; }
 .focus-game .hand-panel { padding: 4px; }
 .focus-game .hand-panel #actions { min-block-size: 44px; margin-block-end: 2px; gap: 4px; }
 .focus-game .bid-spin input { inline-size: clamp(3rem, 11vw, 4.25rem); }
-.focus-game :is(#score, #trick-history) { margin-block: 6px 0; }
 
 @media (orientation: portrait) and (max-height: 660px) {
   .focus-game .round-header { line-height: 1.25; }

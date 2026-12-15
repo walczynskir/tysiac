@@ -1,3 +1,7 @@
+## 1.10.0
+
+- Wspólny panel punktacji i historii lew. W pionie przyciski są obok siebie, a na niskim pełnym ekranie treść otwiera się w bocznym panelu. Kolejna lewa i obrót zachowują otwarte rozdanie oraz pozycję czytania.
+
 ## 1.9.19
 
 - Galeria używa wspólnego kadru, ilustracji i pasa palety nad miniaturami standardowych motywów.

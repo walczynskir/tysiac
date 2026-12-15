@@ -25,7 +25,7 @@
   display: flex;
   gap: .45em;
   border-radius: var(--palette-game-panel-radius);
-  background: color-mix(in srgb, var(--palette-paper) 24%, transparent);
+  background: color-mix(in srgb, var(--palette-paper), var(--palette-accent) 28%);
 }
 
 [data-gc-page-fullscreen] .gc-history-panel__triggers {

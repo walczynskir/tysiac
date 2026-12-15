@@ -100,11 +100,11 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 #received-card .red { color: var(--red-suit); }
 #table-hint {
   justify-self: center; margin: 0; padding: 2px 8px;
-  font-size: .75rem; font-weight: 700; line-height: 1.2; text-align: center;
+  font-size: .75em; font-weight: 700; line-height: 1.2; text-align: center;
 }
 #table-hint:empty { min-block-size: calc(1.2em + 4px); visibility: hidden; }
 @media (max-width: 360px) {
-  #table-hint { font-size: .7rem; }
+  #table-hint { font-size: .7em; }
 }
 .trick-felt {
   display: grid; place-items: center; inline-size: min(100%, 520px);

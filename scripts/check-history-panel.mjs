@@ -175,13 +175,15 @@ async function check(browser, origin, language) {
       assert.equal(await historyButton.textContent(), 'Historia lew');
     }
     const viewport = () => page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight]);
-    const initialViewport = await viewport();
-    assert.equal(initialViewport[0], 0);
-    assert.ok(Math.abs((first.y + first.height) - 640) <= 1);
+    assert.equal((await viewport())[0], 0);
+    const normalPosition = () => page.locator('#game-history').evaluate(element => getComputedStyle(element).position);
+    assert.equal(await normalPosition(), 'relative');
     const gap = Math.max(first.x, second.x) - (Math.min(first.x, second.x) + first.width);
     assert.ok(gap >= 4 && gap <= 10);
     const boardWidth = async () => (await page.locator('.game-panel').boundingBox()).width;
     const board = await page.locator('.game-panel').boundingBox();
+    const boardToShelf = first.y - (board.y + board.height);
+    assert.ok(boardToShelf >= 0 && boardToShelf <= 16);
     assert.ok(Math.abs(first.width + second.width + gap - board.width) <= 1);
     assert.ok(Math.abs(Math.min(first.x, second.x) - board.x) <= 1);
     for (const button of [scoreButton, historyButton]) {
@@ -195,6 +197,11 @@ async function check(browser, origin, language) {
     assert.ok((await page.locator('#hand').boundingBox()).y +
       (await page.locator('#hand').boundingBox()).height <= first.y + 1, 'hand fits above the dock');
     const initialTable = await tableGeometry();
+    await page.evaluate(() => window.scrollTo(0, 128));
+    await page.waitForFunction(() => window.scrollY === 128);
+    const initialViewport = await viewport();
+    assert.ok(Math.abs((await scoreButton.boundingBox()).y - first.y + 128) <= 1);
+    assert.ok(Math.abs((await page.locator('.game-panel').boundingBox()).y - board.y + 128) <= 1);
     await scoreButton.tap();
     assert.ok(await score.isVisible());
     await checkConnection(scoreButton, score);
@@ -220,9 +227,16 @@ async function check(browser, origin, language) {
     await checkConnection(historyButton, history);
     const expanded = await history.boundingBox();
     assert.ok(Math.abs(expanded.y + expanded.height - (await historyButton.boundingBox()).y) <= 1);
-    assert.ok(expanded.y < initialTable[1] + initialTable[3], 'history covers part of the table');
+    assert.ok(expanded.y < (await page.locator('#table').boundingBox()).y +
+      initialTable[3], 'history covers part of the table');
     assert.deepEqual(await tableGeometry(), initialTable);
     assert.deepEqual(await viewport(), initialViewport);
+    await page.evaluate(() => window.scrollTo(0, 152));
+    await page.waitForFunction(() => window.scrollY === 152);
+    assert.ok(Math.abs((await history.boundingBox()).y - expanded.y + 24) <= 1);
+    assert.ok(Math.abs((await historyButton.boundingBox()).y - second.y + 152) <= 1);
+    await page.evaluate(() => window.scrollTo(0, 128));
+    await page.waitForFunction(() => window.scrollY === 128);
     await oldDeal.locator('summary').tap();
     await anchor.waitFor();
     await anchor.evaluate(async row => {
@@ -237,7 +251,8 @@ async function check(browser, origin, language) {
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
     const landscapeButton = await historyButton.boundingBox();
-    assert.ok(Math.abs(landscapeButton.y + landscapeButton.height - 310) <= 1);
+    const normalLandscapeBoard = await page.locator('.game-panel').boundingBox();
+    assert.ok(Math.abs(landscapeButton.y - normalLandscapeBoard.y - normalLandscapeBoard.height - boardToShelf) <= 1);
     await page.setViewportSize({ width: 320, height: 640 });
     await waitForAnchorOffset(previousOffset);
     await historyButton.tap();
@@ -245,6 +260,9 @@ async function check(browser, origin, language) {
 
     await toolbarAction(page, 'fullscreen');
     await page.waitForFunction(() => document.body.hasAttribute('data-gc-page-fullscreen'));
+    assert.equal(await normalPosition(), 'fixed');
+    const fullPortraitShelf = await historyButton.boundingBox();
+    assert.ok(Math.abs(fullPortraitShelf.y + fullPortraitShelf.height - 640) <= 1);
     await historyButton.tap();
     await waitForAnchorOffset(previousOffset);
     await page.setViewportSize({ width: 568, height: 310 });
@@ -256,6 +274,8 @@ async function check(browser, origin, language) {
     const sideOffset = language === 'ar' ? landscapeBoard.x + landscapeBoard.width - box.x - box.width : box.x - landscapeBoard.x;
     assert.ok(Math.abs(sideOffset) <= 1);
     assert.equal(await pageWidth(), 568);
+    const fullLandscapeShelf = await historyButton.boundingBox();
+    assert.ok(Math.abs(fullLandscapeShelf.y + fullLandscapeShelf.height - 310) <= 1);
     assert.equal((await shelfStyle(historyButton)).connection, false);
     await checkHandle(historyButton, false);
     await checkHandle(historyHandle, false);
@@ -312,6 +332,11 @@ async function check(browser, origin, language) {
     await scoreButton.tap();
     await checkConnection(scoreButton, score);
     await scoreButton.tap();
+    await toolbarAction(page, 'fullscreen');
+    await page.waitForFunction(() => !document.body.hasAttribute('data-gc-page-fullscreen'));
+    assert.equal(await normalPosition(), 'relative');
+    const exitedBoard = await page.locator('.game-panel').boundingBox();
+    assert.ok(Math.abs((await scoreButton.boundingBox()).y - exitedBoard.y - exitedBoard.height - boardToShelf) <= 1);
     const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), gameKey);
     await page.reload();
     await page.waitForFunction(() => document.querySelector('#large').checked);
@@ -330,7 +355,7 @@ async function check(browser, origin, language) {
     await page.locator('#actions button:enabled').first().waitFor();
     const auctionCards = await page.locator('#hand').boundingBox();
     assert.ok(auctionCards.y + auctionCards.height <= (await scoreButton.boundingBox()).y + 1,
-      'hand and bidding controls fit above the dock');
+      'hand and bidding controls are above the history shelves');
     assert.equal((await viewport())[0], 0);
     const installButton = page.locator('.game-install > button');
     if (await installButton.isVisible()) {

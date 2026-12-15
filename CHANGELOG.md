@@ -1,3 +1,7 @@
+## 1.11.1
+
+- W zwykłym widoku listwy punktacji i historii przewijają się razem ze stołem. W pełnym ekranie przylegają do dolnej krawędzi.
+
 ## 1.11.0
 
 - Listwy punktacji i historii lew wyrównane do panelu gry. Listwę można otworzyć pociągnięciem w górę, a panel zamknąć dotknięciem uchwytu lub pociągnięciem go w dół.

@@ -44,6 +44,7 @@
   font: inherit;
   font-weight: 650;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :root .gc-history-panel__triggers > [data-gc-history-trigger] {
@@ -123,18 +124,27 @@
   flex-direction: column;
   min-inline-size: 0;
   max-block-size: min(66dvh, 34rem);
-  box-shadow: 0 3px 18px rgb(15 23 32 / 23%);
-  pointer-events: auto;
-  border: 1px solid var(--palette-control-line);
   border-radius: var(--palette-game-panel-radius);
-  background: var(--palette-paper);
-  color: var(--palette-ink);
+  pointer-events: none;
+  clip-path: inset(-24px -24px 0);
 }
 
-/* The top of the panel follows the pointer while its lower edge stays behind the shelf. */
-.gc-history-panel__section[data-gc-history-dragging] {
+.gc-history-panel__surface {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  box-shadow: 0 3px 18px rgb(15 23 32 / 23%);
+  border: 1px solid var(--palette-control-line);
+  border-radius: inherit;
+  background: var(--palette-paper);
+  color: var(--palette-ink);
+  pointer-events: auto;
+}
+
+/* The outer section clips at the shelf while the surface and its shadow move together. */
+.gc-history-panel__section[data-gc-history-dragging] > .gc-history-panel__surface {
   transform: translateY(var(--gc-history-drag-offset, 0px));
-  clip-path: inset(0 0 var(--gc-history-drag-offset, 0px) 0);
 }
 
 /* Only the corners meeting the expanded shelf are square. */
@@ -190,14 +200,23 @@
   padding: .65em .75em;
 }
 
-.gc-history-panel :is(button, [data-gc-history-scroll]):focus-visible {
-  outline: 2px solid var(--palette-accent);
-  outline-offset: -3px;
+:root .gc-history-panel [data-gc-history-trigger]:focus,
+:root .gc-history-panel[data-gc-history-input="pointer"] :is([data-gc-history-close], [data-gc-history-scroll]):focus {
+  outline: none;
+}
+
+.gc-history-panel:not([data-gc-history-input="pointer"]) [data-gc-history-trigger]:focus-visible::before,
+.gc-history-panel[data-gc-history-input="keyboard"] [data-gc-history-trigger]:focus::before,
+.gc-history-panel:not([data-gc-history-input="pointer"]) :is([data-gc-history-close], [data-gc-history-scroll]):focus-visible,
+.gc-history-panel[data-gc-history-input="keyboard"] :is([data-gc-history-close], [data-gc-history-scroll]):focus {
+  outline: 2px solid var(--gc-history-focus-color, var(--palette-accent));
+  outline-offset: -2px;
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
   :root [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"] {
     --gc-history-shelf-surface: var(--palette-primary-bg);
+    --gc-history-focus-color: var(--palette-primary-ink);
     border-radius: var(--palette-control-radius);
     color: var(--palette-primary-ink);
   }
@@ -209,10 +228,6 @@
     border-block-start: 1px solid var(--palette-primary-border);
   }
 
-  [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]:focus-visible {
-    outline-color: var(--palette-primary-ink);
-  }
-
   [data-gc-page-fullscreen] .gc-history-panel__section {
     align-self: stretch;
     justify-self: start;
@@ -221,6 +236,9 @@
     inline-size: min(60vw, 26rem);
     max-block-size: none;
     border-radius: var(--palette-game-panel-radius);
+  }
+
+  [data-gc-page-fullscreen] .gc-history-panel__surface {
     box-shadow: 0 8px 24px rgb(15 23 32 / 22%);
   }
 

@@ -1,5 +1,4 @@
 .gc-history-panel {
-  --gc-history-open-inset: clamp(8px, 3vw, 16px);
   position: relative;
   z-index: 20;
   min-inline-size: 0;
@@ -14,6 +13,7 @@
   margin-inline: auto;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   padding-block-start: env(safe-area-inset-top);
   padding-inline: max(var(--gc-history-gutter, var(--gc-page-gutter, 12px)),
@@ -23,9 +23,8 @@
 
 .gc-history-panel__triggers {
   display: flex;
-  gap: .45em;
-  border-radius: var(--palette-game-panel-radius);
-  background: color-mix(in srgb, var(--palette-paper), var(--palette-accent) 28%);
+  background: var(--palette-bg);
+  box-shadow: inset 0 1px var(--palette-control-line);
 }
 
 [data-gc-page-fullscreen] .gc-history-panel__triggers {
@@ -34,110 +33,92 @@
   pointer-events: auto;
 }
 
-:root .gc-history-panel__triggers > [data-gc-history-trigger],
-:root .gc-history-panel [data-gc-history-close] {
+:root .gc-history-panel :is([data-gc-history-trigger], [data-gc-history-close]) {
   box-sizing: border-box;
   min-inline-size: 44px;
   min-block-size: 44px;
-  border: 1px solid var(--palette-control-line);
-  border-radius: var(--palette-control-radius);
-  background: var(--palette-paper);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--palette-ink);
   font: inherit;
-  font-weight: 650;
   touch-action: none;
+  cursor: grab;
   -webkit-tap-highlight-color: transparent;
 }
 
 :root .gc-history-panel__triggers > [data-gc-history-trigger] {
-  position: relative;
-  display: grid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
   flex: 1 1 0;
-  place-items: center;
-  isolation: isolate;
-  padding-block: 10px 5px;
-  padding-inline: calc(.65em + var(--gc-history-trigger-start, 0px))
-    calc(.65em + var(--gc-history-trigger-end, 0px));
-  border: 0;
-  background: transparent;
+  padding: .3em .4em;
   text-align: center;
   font-size: .95em;
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
-  cursor: grab;
 }
 
-.gc-history-panel__triggers > [data-gc-history-trigger]:where(:nth-child(1 of :not([hidden]))) {
-  --gc-history-trigger-start: var(--gc-history-open-inset);
+.gc-history-panel__triggers > [data-gc-history-trigger]:nth-child(n+2 of :not([hidden])) {
+  box-shadow: inset 1px 0 var(--palette-line);
 }
 
-.gc-history-panel__triggers > [data-gc-history-trigger]:where(:nth-last-child(1 of :not([hidden]))) {
-  --gc-history-trigger-end: var(--gc-history-open-inset);
+.gc-history-panel__triggers:dir(rtl) > [data-gc-history-trigger]:nth-child(n+2 of :not([hidden])) {
+  box-shadow: inset -1px 0 var(--palette-line);
 }
 
+:root .gc-history-panel__triggers > [aria-expanded="true"]:not([data-gc-history-stowed]) {
+  color: var(--palette-accent);
+  background: var(--palette-wash);
+  border-block-start: 2px solid currentColor;
+  padding-block-start: calc(.3em - 2px);
+}
+
+/* Paint the icon separately so translations can replace the whole button text. */
 .gc-history-panel__triggers > [data-gc-history-trigger]::before {
   content: "";
-  position: absolute;
-  z-index: -1;
-  inset-block: 4px;
-  inset-inline: var(--gc-history-trigger-start, 0px) var(--gc-history-trigger-end, 0px);
-  border-block-start: 1px solid var(--palette-line);
-  border-radius: inherit;
-  background: var(--gc-history-shelf-surface, var(--palette-paper));
-  box-shadow: 0 1px 5px rgb(15 23 32 / 12%);
-  pointer-events: none;
-}
-
-.gc-history-panel__triggers > :is([aria-expanded="false"], [data-gc-history-stowed])::after,
-.gc-history-panel__header > [data-gc-history-close]::after {
-  content: "";
-  position: absolute;
-  inset-inline: var(--gc-history-trigger-start, 0px) var(--gc-history-trigger-end, 0px);
-  inset-block-start: 7px;
+  flex: none;
   box-sizing: border-box;
-  inline-size: 18px;
-  block-size: 6px;
-  margin-inline: auto;
-  border-block: 2px solid var(--palette-muted, var(--palette-ink));
-  border-radius: 1px;
-  pointer-events: none;
+  inline-size: 1em;
+  block-size: 1em;
+  background:
+    linear-gradient(currentColor 0 0) 10% bottom / 18% 55%,
+    linear-gradient(currentColor 0 0) center bottom / 18% 100%,
+    linear-gradient(currentColor 0 0) 90% bottom / 18% 75%;
+  background-repeat: no-repeat;
+  border-block-end: .1em solid;
 }
 
-/* Cover the join at the open control only. */
-:root .gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed])) {
-  z-index: 1;
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-}
-
-.gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed]))::before {
-  inset-block-start: -1px;
-  border-block: 0 solid var(--palette-control-line);
-  border-block-end-width: 1px;
-  box-shadow: none;
-}
-
-.gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed])):where(:nth-child(1 of :not([hidden])))::before {
-  border-inline-start: 1px solid var(--palette-control-line);
-}
-
-.gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed])):where(:nth-last-child(1 of :not([hidden])))::before {
-  border-inline-end: 1px solid var(--palette-control-line);
+.gc-history-panel__triggers > :is([data-gc-history-trigger="history"], [data-gc-history-trigger=""]:nth-child(2))::before {
+  border: .11em solid;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor 0 0) 50% 24% / .1em 40%,
+    linear-gradient(currentColor 0 0) 72% 54% / 38% .1em;
+  background-repeat: no-repeat;
 }
 
 .gc-history-panel__section {
   position: absolute;
-  inset-inline: var(--gc-history-open-inset);
+  inset-inline: 0;
   inset-block-end: 100%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  max-block-size: min(66dvh, 34rem);
-  border-radius: var(--palette-game-panel-radius);
+  max-block-size: min(82dvh, var(--gc-history-available, 100dvh));
+  border-radius: var(--palette-game-panel-radius) var(--palette-game-panel-radius) 0 0;
   pointer-events: none;
   clip-path: inset(-24px -24px 0);
+}
+
+[data-gc-page-fullscreen] .gc-history-panel__section {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  max-block-size: min(82dvh, calc(100% - var(--gc-history-toolbar-space, 0px)));
 }
 
 .gc-history-panel__surface {
@@ -147,40 +128,20 @@
   min-block-size: 0;
   box-shadow: 0 3px 18px rgb(15 23 32 / 23%);
   border: 1px solid var(--palette-control-line);
+  border-block-end: 0;
   border-radius: inherit;
   background: var(--palette-paper);
   color: var(--palette-ink);
   pointer-events: auto;
 }
 
-/* The outer section clips at the shelf while the surface and its shadow move together. */
 .gc-history-panel__section[data-gc-history-dragging] > .gc-history-panel__surface {
   transform: translateY(var(--gc-history-drag-offset, 0px));
 }
 
-/* The surface is fully behind the shelf while the handle still has pointer capture. */
 .gc-history-panel:where(:has(> .gc-history-panel__triggers > [data-gc-history-stowed]))
   .gc-history-panel__section[data-gc-history-dragging] > .gc-history-panel__surface {
   opacity: 0;
-}
-
-/* Only the corners meeting the expanded shelf are square. */
-.gc-history-panel:where(:has(> .gc-history-panel__triggers > [aria-expanded="true"]:nth-child(1 of :not([hidden]))))
-  .gc-history-panel__section {
-  border-end-start-radius: 0;
-}
-
-.gc-history-panel:where(:has(> .gc-history-panel__triggers > [aria-expanded="true"]:nth-last-child(1 of :not([hidden]))))
-  .gc-history-panel__section {
-  border-end-end-radius: 0;
-}
-
-[data-gc-page-fullscreen] .gc-history-panel__section {
-  position: relative;
-  inset: auto;
-  grid-row: 1;
-  margin-inline: var(--gc-history-open-inset);
-  max-block-size: min(100%, 66dvh, 34rem);
 }
 
 :root .gc-history-panel [hidden] { display: none; }
@@ -191,20 +152,30 @@
   justify-content: center;
 }
 
-.gc-history-panel__header > :not([data-gc-history-close]) { display: none; }
+.gc-history-panel__header > :not([data-gc-history-close]),
+.gc-history-panel__trigger-icon {
+  display: none;
+}
 
 :root .gc-history-panel__header > [data-gc-history-close] {
   position: relative;
-  inline-size: min(100%, 68px);
+  inline-size: min(100%, 80px);
   padding: 0;
-  border: 0;
-  background: transparent;
   font-size: 0;
-  cursor: grab;
 }
 
-:root .gc-history-panel__triggers > [data-gc-history-trigger]:active,
-:root .gc-history-panel__header > [data-gc-history-close]:active {
+.gc-history-panel__header > [data-gc-history-close]::after {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  inline-size: 22px;
+  block-size: 6px;
+  margin: auto;
+  border-block: 2px solid var(--palette-muted, var(--palette-ink));
+  border-radius: 1px;
+}
+
+:root .gc-history-panel :is([data-gc-history-trigger], [data-gc-history-close]):active {
   cursor: grabbing;
 }
 
@@ -214,75 +185,68 @@
   overflow: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;
-  padding: .65em .75em;
+  padding: 0 .75em .65em;
 }
 
-:root .gc-history-panel [data-gc-history-trigger]:focus,
-:root .gc-history-panel[data-gc-history-input="pointer"] :is([data-gc-history-close], [data-gc-history-scroll]):focus {
+@media (max-width: 360px) {
+  .gc-history-panel__scroll:has(> .gc-scorecard) {
+    padding-inline: .3em;
+  }
+}
+
+:root .gc-history-panel[data-gc-history-input="pointer"] :is([data-gc-history-trigger], [data-gc-history-close], [data-gc-history-scroll]):focus {
   outline: none;
 }
 
-.gc-history-panel:not([data-gc-history-input="pointer"]) [data-gc-history-trigger]:focus-visible::before,
-.gc-history-panel[data-gc-history-input="keyboard"] [data-gc-history-trigger]:focus::before,
-.gc-history-panel:not([data-gc-history-input="pointer"]) :is([data-gc-history-close], [data-gc-history-scroll]):focus-visible,
-.gc-history-panel[data-gc-history-input="keyboard"] :is([data-gc-history-close], [data-gc-history-scroll]):focus {
-  outline: 2px solid var(--gc-history-focus-color, var(--palette-accent));
-  outline-offset: -2px;
+.gc-history-panel :is([data-gc-history-trigger], [data-gc-history-close], [data-gc-history-scroll]):focus-visible,
+.gc-history-panel[data-gc-history-input="keyboard"] :is([data-gc-history-trigger], [data-gc-history-close], [data-gc-history-scroll]):focus {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: -3px;
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  :root [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed])) {
-    --gc-history-shelf-surface: var(--palette-primary-bg);
-    --gc-history-focus-color: var(--palette-primary-ink);
-    border-radius: var(--palette-control-radius);
-    color: var(--palette-primary-ink);
-  }
-
-  [data-gc-page-fullscreen] .gc-history-panel__triggers > [aria-expanded="true"]:where(:not([data-gc-history-stowed]))::before {
-    inset-block-start: 4px;
-    border: 0;
-    border-block-start: 1px solid var(--palette-primary-border);
-  }
-
   [data-gc-page-fullscreen] .gc-history-panel__section {
-    align-self: stretch;
     justify-self: start;
-    margin-block-start: 6px;
-    margin-inline: 0;
     inline-size: min(60vw, 26rem);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  /* Domino hosts the triggers on its side toolbar and opens at the physical left. */
+  [data-gc-page-fullscreen] .gc-history-panel[data-gc-history-rail] {
+    position: static;
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    pointer-events: auto;
+  }
+
+  [data-gc-page-fullscreen] [data-gc-history-rail] .gc-history-panel__triggers {
+    padding: 0;
+  }
+
+  :root [data-gc-page-fullscreen] [data-gc-history-rail] [data-gc-history-trigger] {
+    padding-inline: 4px;
+    font-size: 1em;
+  }
+
+  [data-gc-page-fullscreen] [data-gc-history-rail] .gc-history-panel__trigger-label {
+    display: none;
+  }
+
+  :root [data-gc-page-fullscreen] [data-gc-history-side="left"] :is([data-gc-history-trigger], [data-gc-history-close]) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  [data-gc-page-fullscreen] [data-gc-history-side="left"] .gc-history-panel__section {
+    position: fixed;
+    z-index: 20;
+    inset: max(4px, env(safe-area-inset-top)) auto
+      max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    inline-size: min(300px, 52vw);
     max-block-size: none;
     border-radius: var(--palette-game-panel-radius);
-  }
-
-  [data-gc-page-fullscreen] .gc-history-panel__surface {
-    box-shadow: 0 8px 24px rgb(15 23 32 / 22%);
-  }
-
-  [data-gc-page-fullscreen] .gc-history-panel__header {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5em;
-    padding: .25em .6em;
-    border-block-end: 1px solid var(--palette-control-line);
-    font-weight: 750;
-  }
-
-  [data-gc-page-fullscreen] .gc-history-panel__header > :not([data-gc-history-close]) {
-    display: block;
-  }
-
-  :root [data-gc-page-fullscreen] .gc-history-panel__header > [data-gc-history-close] {
-    inline-size: 44px;
-    flex: none;
-    border: 1px solid var(--palette-control-line);
-    font-size: 1em;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  [data-gc-page-fullscreen] .gc-history-panel__header > [data-gc-history-close]::after {
-    content: none;
+    clip-path: none;
   }
 }

@@ -1,3 +1,7 @@
+## 1.13.9
+
+- W Punktacji długie imiona graczy mieszczą się w jednym wierszu dzięki wielokropkowi. Czytniki ekranu nadal odczytują pełne imiona.
+
 ## 1.13.8
 
 - W pełnym ekranie panel gry przylega do Punktacji, a belka przejmuje jego dolne narożniki zgodnie z motywem.

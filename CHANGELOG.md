@@ -1,3 +1,7 @@
+## 1.13.5
+
+- Podczas wysuwania Punktacji lub Historii plansza stopniowo ciemnieje, a przy krawędzi panelu pojawia się cień.
+
 ## 1.13.4
 
 - W Punktacji i Historii pas pod uchwytem ma teraz odcień aktywnego motywu.

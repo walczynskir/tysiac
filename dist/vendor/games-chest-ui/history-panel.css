@@ -1,8 +1,30 @@
+/* One fraction drives both the board shade and the shadow at the leading edge. */
+@property --gc-history-reveal {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 .gc-history-panel {
+  --gc-history-reveal: 1;
+  --gc-history-depth: var(--palette-dialog-backdrop, rgb(15 23 32 / 56%));
   position: relative;
   z-index: 20;
   min-inline-size: 0;
   color: var(--palette-ink);
+}
+
+.gc-history-panel:where(:has(> .gc-history-panel__section:not([hidden])))::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-inline: 0;
+  bottom: 100%;
+  height: var(--gc-history-board-height, 0px);
+  border-radius: var(--palette-game-panel-radius) var(--palette-game-panel-radius) 0 0;
+  background: var(--gc-history-depth);
+  opacity: calc(.32 * var(--gc-history-reveal));
 }
 
 [data-gc-page-fullscreen] .gc-history-panel {
@@ -19,6 +41,13 @@
   padding-inline: max(var(--gc-history-gutter, var(--gc-page-gutter, 12px)),
     env(safe-area-inset-left), env(safe-area-inset-right));
   pointer-events: none;
+}
+
+[data-gc-page-fullscreen] .gc-history-panel::before {
+  grid-area: 1 / 1 / 2 / 2;
+  top: var(--gc-history-toolbar-space, 0px);
+  bottom: 0;
+  height: auto;
 }
 
 .gc-history-panel__triggers {
@@ -174,7 +203,8 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-block-size: 0;
-  box-shadow: 0 3px 18px rgb(15 23 32 / 23%);
+  box-shadow: var(--gc-history-shadow-offset, 0 -5px) 18px
+    color-mix(in srgb, var(--gc-history-depth) calc(65% * var(--gc-history-reveal)), transparent);
   border: 1px solid var(--palette-control-line);
   border-block-end: 0;
   border-radius: inherit;
@@ -279,6 +309,12 @@
     pointer-events: auto;
   }
 
+  [data-gc-page-fullscreen] .gc-history-panel[data-gc-history-rail]::before {
+    position: fixed;
+    inset: 0 0 0 var(--gc-history-rail-end, 0px);
+    border-radius: 0;
+  }
+
   [data-gc-page-fullscreen] [data-gc-history-rail] .gc-history-panel__triggers {
     padding: 0;
   }
@@ -309,6 +345,7 @@
     /* Preserve room for the original three-column scorecard next to the grip. */
     --gc-history-grip-width: 44px;
     --gc-history-edge-direction: to left;
+    --gc-history-shadow-offset: 5px 0;
     inline-size: min(calc(300px + var(--gc-history-grip-width)), 60vw);
     max-block-size: none;
     border-radius: var(--palette-game-panel-radius);

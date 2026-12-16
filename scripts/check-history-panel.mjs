@@ -50,6 +50,13 @@ async function toolbarAction(page, id) {
   return page.getByRole('button', { name: label, exact: true }).tap();
 }
 
+async function waitForPanel(page) {
+  await page.evaluate(() => Promise.all(
+    [...document.querySelectorAll('.gc-history-panel__section')]
+      .flatMap(panel => panel.getAnimations({ subtree: true })).map(animation => animation.finished)
+  ));
+}
+
 async function drag(page, control, dx, dy, beforeRelease) {
   const box = await control.boundingBox();
   const x = box.x + box.width / 2;
@@ -75,10 +82,7 @@ async function drag(page, control, dx, dy, beforeRelease) {
     await beforeRelease?.();
     await page.mouse.up();
   }
-  await page.evaluate(() => Promise.all(
-    [...document.querySelectorAll('.gc-history-panel__section')]
-      .flatMap(panel => panel.getAnimations({ subtree: true })).map(animation => animation.finished)
-  ));
+  await waitForPanel(page);
 }
 
 async function check(browser, origin, language, theme, palette = theme) {
@@ -133,87 +137,23 @@ async function check(browser, origin, language, theme, palette = theme) {
     };
     await checkTableClearance();
 
-    const handleStyle = target => target.evaluate(element => {
-      const handle = getComputedStyle(element, '::after');
-      return {
-        visible: handle.content === '""',
-        height: element.getBoundingClientRect().height,
-        width: handle.inlineSize,
-        lines: [handle.borderBlockStartWidth, handle.borderBlockEndWidth],
-        gripHeight: handle.blockSize,
-        inset: handle.insetBlockStart
-      };
-    });
-    const checkHandle = async (target, visible) => {
-      const handle = await handleStyle(target);
-      assert.equal(handle.visible, visible);
-      if (visible) {
-        assert.equal(handle.width, '18px');
-        assert.deepEqual(handle.lines, ['2px', '2px']);
-        assert.equal(handle.gripHeight, '6px');
-        assert.equal(handle.inset, '7px');
-        assert.ok(handle.height >= 44);
-      }
-    };
-    const shelfStyle = button => button.evaluate(element => {
-      const rail = getComputedStyle(element);
-      const bridge = getComputedStyle(element, '::before');
-      const grip = getComputedStyle(element, '::after');
-      const startInset = parseFloat(bridge.insetInlineStart);
-      const endInset = parseFloat(bridge.insetInlineEnd);
-      const label = element.ownerDocument.createRange();
-      label.selectNodeContents(element);
-      const bounds = element.getBoundingClientRect();
-      const text = label.getBoundingClientRect();
-      const direction = rail.direction === 'rtl' ? -1 : 1;
-      const center = bounds.left + (bounds.width + direction * (startInset - endInset)) / 2;
-      return {
-        connection: parseFloat(bridge.insetBlockStart) < 0,
-        apparentHeight: bounds.height - parseFloat(bridge.insetBlockStart) - parseFloat(bridge.insetBlockEnd),
-        centerOffset: text.left + text.width / 2 - center,
-        apparentWidth: bounds.width - startInset - endInset,
-        gripInsets: [parseFloat(grip.insetInlineStart), parseFloat(grip.insetInlineEnd)],
-        surface: bridge.backgroundColor,
-        startInset,
-        endInset,
-        topBorder: bridge.borderBlockStartWidth,
-        topRadius: rail.borderStartStartRadius,
-        bottomRadius: rail.borderEndEndRadius,
-        themeRadius: rail.getPropertyValue('--palette-control-radius').trim(),
-        inlineBorder: rail.borderInlineStartWidth
-      };
-    });
-    const checkConnection = async (button, section) => {
-      const shelf = await shelfStyle(button);
-      assert.ok(Math.abs(shelf.centerOffset) <= 1);
-      await checkHandle(button, false);
-      await checkHandle(section === score ? scoreHandle : historyHandle, true);
-      assert.equal(shelf.connection, true);
-      assert.equal(shelf.topRadius, '0px');
-      assert.equal(shelf.topBorder, '0px');
-      const panel = await section.evaluate(element => {
-        const style = getComputedStyle(element);
-        return {
-          surface: getComputedStyle(element.querySelector('.gc-history-panel__surface')).backgroundColor,
-          bottomStart: style.borderEndStartRadius,
-          bottomEnd: style.borderEndEndRadius,
-          top: style.borderStartStartRadius
-        };
-      });
-      const bothVisible = await historyButton.isVisible();
+    const checkConnection = async (button, section, side = false) => {
+      await waitForPanel(page);
+      const rail = await page.locator('.gc-history-panel__triggers').boundingBox();
       const bounds = await section.boundingBox();
-      const rails = await page.locator('.gc-history-panel__triggers').boundingBox();
-      const left = bounds.x - rails.x;
-      const right = rails.x + rails.width - bounds.x - bounds.width;
-      const start = language === 'ar' ? right : left;
-      const end = language === 'ar' ? left : right;
-      assert.ok(left >= 8 && right >= 8 && Math.abs(left - right) <= 1);
-      assert.ok(Math.abs(shelf.startInset - (section === score || !bothVisible ? start : 0)) <= 1);
-      assert.ok(Math.abs(shelf.endInset - (section === history || !bothVisible ? end : 0)) <= 1);
-      assert.equal(shelf.surface, panel.surface);
-      assert.equal(shelf.bottomRadius, shelf.themeRadius);
-      assert.equal(panel.bottomStart, section === score || !bothVisible ? '0px' : panel.top);
-      assert.equal(panel.bottomEnd, section === history || !bothVisible ? '0px' : panel.top);
+      assert.equal(await button.getAttribute('aria-expanded'), 'true');
+      assert.ok(Math.abs(bounds.y + bounds.height - rail.y) <= 1);
+      assert.ok(side ? bounds.width < rail.width : Math.abs(bounds.width - rail.width) <= 1);
+      assert.ok(bounds.y >= 0 && bounds.height <= page.viewportSize().height * .82 + 1);
+      const handle = section.locator('[data-gc-history-close]');
+      const grip = await handle.boundingBox();
+      assert.ok(grip.width >= 44 && grip.height >= 44);
+      assert.ok(Math.abs(grip.x + grip.width / 2 - bounds.x - bounds.width / 2) <= 1);
+      assert.ok(await handle.evaluate(element => {
+        const style = getComputedStyle(element, '::after');
+        return parseFloat(style.borderBlockStartWidth) > 0 && parseFloat(style.borderBlockEndWidth) > 0;
+      }));
+      assert.ok(await button.evaluate(element => parseFloat(getComputedStyle(element).borderBlockStartWidth) > 0));
     };
 
     assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
@@ -233,7 +173,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     const normalPosition = () => page.locator('#game-history').evaluate(element => getComputedStyle(element).position);
     assert.equal(await normalPosition(), 'relative');
     const gap = Math.max(first.x, second.x) - (Math.min(first.x, second.x) + first.width);
-    assert.ok(gap >= 4 && gap <= 10);
+    assert.ok(Math.abs(gap) <= 1);
     const boardWidth = async () => (await page.locator('.game-panel').boundingBox()).width;
     const board = await page.locator('.game-panel').boundingBox();
     const boardToShelf = first.y - (board.y + board.height);
@@ -241,37 +181,15 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.ok(Math.abs(first.width + second.width + gap - board.width) <= 1);
     assert.ok(Math.abs(Math.min(first.x, second.x) - board.x) <= 1);
     assert.equal(await page.locator('html').getAttribute('data-gc-palette'), palette);
-    const shelfColors = await scoreButton.evaluate(button => {
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
-      return [getComputedStyle(button.parentElement), getComputedStyle(button, '::before')].map(style => {
-        context.clearRect(0, 0, 1, 1);
-        context.fillStyle = style.backgroundColor;
-        context.fillRect(0, 0, 1, 1);
-        return Array.from(context.getImageData(0, 0, 1, 1).data);
-      });
-    });
-    const [shelfColor, drawerColor] = shelfColors;
-    assert.equal(shelfColor[3], 255, 'the surrounding shelf is opaque');
-    assert.notDeepEqual(shelfColor, drawerColor, 'the shelf and drawer use distinct theme colors');
-    const closedScore = await shelfStyle(scoreButton);
-    const closedHistory = await shelfStyle(historyButton);
-    assert.ok(closedScore.startInset >= 8 && closedHistory.endInset >= 8);
-    assert.equal(closedScore.endInset, 0);
-    assert.equal(closedHistory.startInset, 0);
-    assert.ok(Math.abs(closedScore.apparentWidth - closedHistory.apparentWidth) <= 1);
-    for (const button of [scoreButton, historyButton]) {
-      const shelf = await shelfStyle(button);
-      await checkHandle(button, true);
-      assert.ok(Math.abs(shelf.centerOffset) <= 1);
-      assert.deepEqual(shelf.gripInsets, [shelf.startInset, shelf.endInset]);
-      assert.equal(shelf.inlineBorder, '0px');
-      assert.equal(shelf.apparentHeight, 36);
-      assert.equal(shelf.connection, false);
-      assert.equal(shelf.topRadius, shelf.themeRadius);
-      assert.equal(shelf.bottomRadius, shelf.themeRadius);
-      assert.equal(parseFloat(shelf.themeRadius) > 0, theme !== 'classic');
-    }
+    const icons = await page.locator('#game-history [data-gc-history-trigger]').evaluateAll(buttons =>
+      buttons.map(button => {
+        const icon = getComputedStyle(button, '::before');
+        return [button.dataset.gcHistoryTrigger, icon.backgroundImage, parseFloat(icon.width), button.scrollWidth - button.clientWidth];
+      }));
+    assert.deepEqual(icons.map(([type]) => type), ['score', 'history']);
+    assert.notEqual(icons[0][1], icons[1][1]);
+    assert.ok(icons.every(([, image, width, overflow]) => image !== 'none' && width > 0 && overflow <= 1));
+    assert.equal(await page.locator('#game-history .gc-history-panel__header > :not([data-gc-history-close])').count(), 0);
     assert.ok((await page.locator('#hand').boundingBox()).y +
       (await page.locator('#hand').boundingBox()).height <= first.y + 1, 'hand fits above the dock');
     const initialTable = await tableGeometry();
@@ -287,7 +205,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await scoreButton.tap();
     assert.ok(await score.isVisible());
     await checkConnection(scoreButton, score);
-    assert.equal((await shelfStyle(scoreButton)).apparentWidth, closedScore.apparentWidth);
+    assert.equal((await scoreButton.boundingBox()).width, first.width);
     assert.ok(await score.locator('tbody tr').count() >= 3);
     await scoreHandle.tap();
     assert.ok(await score.isHidden());
@@ -302,7 +220,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.keyboard.press('Escape');
     assert.ok(await score.isHidden());
     assert.ok(await scoreButton.evaluate(button => button === document.activeElement));
-    assert.deepEqual(await outlines(scoreButton), ['none', 'solid']);
+    assert.deepEqual(await outlines(scoreButton), ['solid', 'none']);
     const timeOrigin = await page.evaluate(() => performance.timeOrigin);
     await drag(page, historyButton, language === 'ar' ? 45 : -45, -4);
     assert.ok(await history.isHidden(), 'a horizontal drag is not an opening');
@@ -332,7 +250,6 @@ async function check(browser, origin, language, theme, palette = theme) {
     await drag(page, historyButton, 0, -72);
     assert.ok(await history.isVisible());
     assert.ok(await score.isHidden());
-    await checkHandle(scoreButton, true);
     await checkConnection(historyButton, history);
     const expanded = await history.boundingBox();
     assert.ok(Math.abs(expanded.y + expanded.height - (await historyButton.boundingBox()).y) <= 1);
@@ -380,7 +297,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await waitForAnchorOffset(previousOffset);
     await checkConnection(historyButton, history);
     await page.setViewportSize({ width: 568, height: 310 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header > span')).display === 'block');
+    await page.waitForFunction(() => document.querySelector('#trick-history').clientWidth < document.querySelector('.gc-history-panel__triggers').clientWidth);
     await checkTableClearance();
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
@@ -389,25 +306,30 @@ async function check(browser, origin, language, theme, palette = theme) {
     const sideOffset = language === 'ar' ? landscapeBoard.x + landscapeBoard.width - box.x - box.width : box.x - landscapeBoard.x;
     assert.ok(Math.abs(sideOffset) <= 1);
     assert.equal(await pageWidth(), 568);
+    const checkShortScreen = async () => {
+      const rail = await scoreButton.boundingBox();
+      for (const selector of ['#hand', '#table-hint', '#human']) {
+        const area = await page.locator(selector).boundingBox();
+        assert.ok(area.y + area.height <= rail.y + 1, selector + ' clears the bar');
+      }
+      assert.deepEqual(await viewport(), [0, 310], 'only the contents of the panel scroll');
+    };
+    await checkShortScreen();
     const fullLandscapeShelf = await historyButton.boundingBox();
     assert.ok(Math.abs(fullLandscapeShelf.y + fullLandscapeShelf.height - 310) <= 1);
-    const landscapeShelf = await shelfStyle(historyButton);
-    assert.equal(landscapeShelf.connection, false);
-    assert.ok(landscapeShelf.endInset >= 8 && Math.abs(landscapeShelf.centerOffset) <= 1);
-    await checkHandle(historyButton, false);
-    await checkHandle(historyHandle, false);
+    await checkConnection(historyButton, history, true);
     const table = await tableGeometry();
     await historyHandle.tap();
     assert.ok(await history.isHidden());
-    await checkHandle(historyButton, true);
     assert.deepEqual(await tableGeometry(), table);
     assert.ok(await historyButton.evaluate(button => button === document.activeElement));
     await historyButton.tap();
     await waitForAnchorOffset(previousOffset);
     await page.setViewportSize({ width: 320, height: 640 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('#trick-history .gc-history-panel__header > span')).display === 'none');
+    await page.waitForFunction(() => document.querySelector('#trick-history').clientWidth === document.querySelector('.gc-history-panel__triggers').clientWidth);
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
+    await waitForPanel(page);
     if (browserName === 'chromium') {
       const before = await scroll.evaluate(element => element.scrollTop);
       await drag(page, scroll, 0, -72);
@@ -445,12 +367,6 @@ async function check(browser, origin, language, theme, palette = theme) {
     const row = await page.locator('.gc-history-panel__triggers').boundingBox();
     assert.ok(Math.abs(single.width - row.width) <= 1);
     assert.ok(Math.abs(single.width - await boardWidth()) <= 1);
-    const singleDrawer = await shelfStyle(scoreButton);
-    assert.ok(singleDrawer.startInset >= 8 && singleDrawer.endInset >= 8);
-    assert.ok(Math.abs(singleDrawer.startInset - singleDrawer.endInset) <= 1);
-    assert.ok(Math.abs(singleDrawer.centerOffset) <= 1);
-    assert.deepEqual(singleDrawer.gripInsets, [singleDrawer.startInset, singleDrawer.endInset]);
-    await checkHandle(scoreButton, true);
     await scoreButton.tap();
     await checkConnection(scoreButton, score);
     const scoreHeight = (await score.boundingBox()).height;
@@ -460,16 +376,12 @@ async function check(browser, origin, language, theme, palette = theme) {
         const offset = parseFloat(section.style.getPropertyValue('--gc-history-drag-offset'));
         return offset === section.offsetHeight;
       });
-      const preview = await shelfStyle(scoreButton);
-      assert.equal(preview.connection, false, 'a fully lowered panel shows the closed drawer before release');
-      assert.equal(preview.topRadius, singleDrawer.topRadius);
-      assert.equal(preview.bottomRadius, singleDrawer.bottomRadius);
+      assert.ok(await scoreButton.evaluate(button => button.hasAttribute('data-gc-history-stowed')));
+      assert.equal((await scoreButton.boundingBox()).height, single.height);
       assert.equal(await score.locator('.gc-history-panel__surface').evaluate(surface => getComputedStyle(surface).opacity), '0');
-      await checkHandle(scoreButton, true);
     });
     assert.ok(await score.isHidden());
-    assert.equal((await shelfStyle(scoreButton)).connection, false);
-    await checkHandle(scoreButton, true);
+    assert.equal(await scoreButton.getAttribute('aria-expanded'), 'false');
     assert.deepEqual(await outlines(scoreButton), ['none', 'none']);
     await toolbarAction(page, 'fullscreen');
     await page.waitForFunction(() => !document.body.hasAttribute('data-gc-page-fullscreen'));
@@ -521,6 +433,11 @@ async function check(browser, origin, language, theme, palette = theme) {
       await installButton.tap();
       assert.ok(await page.locator('#game-install-instructions').isVisible());
     }
+    await toolbarAction(page, 'fullscreen');
+    await page.setViewportSize({ width: 568, height: 310 });
+    await page.waitForFunction(() => window.innerWidth === 568 && document.body.hasAttribute('data-gc-page-fullscreen'));
+    await checkShortScreen();
+    await checkTableClearance();
     assert.deepEqual(errors, []);
     console.log(`Tysiąc · ${browserName} · ${language} · ${theme} · 320 × 640 / 568 × 310 · A+ · ruch, obrót, fokus i zapis OK`);
   } finally {

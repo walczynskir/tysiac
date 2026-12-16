@@ -1,3 +1,8 @@
+## 1.13.0
+
+- Wspólna belka z wykresem i zegarem otwiera punktację i panel „Historia lew”. Wysokość panelu zależy od treści. W niskim poziomym pełnym ekranie panel wysuwa się z boku.
+- W niskim poziomym pełnym ekranie stół zostawia miejsce na instrukcję, przyciski licytacji i karty nad belką.
+
 ## 1.12.11
 
 - Owal stołu w zwykłym widoku korzysta z tej samej skali wysokości co w pełnym ekranie.

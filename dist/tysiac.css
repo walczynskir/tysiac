@@ -265,7 +265,8 @@ dialog::backdrop { background: #061a16a0; }
   display: grid;
   grid-template-rows: auto minmax(min-content, 1fr);
   gap: 5px;
-  min-block-size: calc(100dvh - var(--screen-top) - var(--screen-bottom) - var(--history-controls-space));
+  --play-height: calc(100dvh - var(--screen-top) - var(--screen-bottom) - var(--history-controls-space));
+  min-block-size: var(--play-height);
 }
 .focus-game .game-panel {
   align-self: start;
@@ -387,6 +388,22 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .seat-cards { block-size: 25px; }
   .focus-game .trick-felt { min-block-size: 92px; }
   .focus-game .bid-spin input { inline-size: 3rem; }
+}
+
+/* Keep the hand and table hint above the shared bar on short phones. */
+@media (orientation: landscape) and (max-height: 350px) {
+  .focus-game .play-area {
+    block-size: var(--play-height);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .focus-game .game-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .focus-game #actions:has(.bid-spin) > button { padding-inline: .35em; min-inline-size: 44px; }
+  .focus-game .table {
+    min-block-size: 0;
+    grid-template-rows: auto minmax(56px, 92px) auto auto;
+  }
+  .focus-game .trick-felt { min-block-size: 0; padding-block: 4px; }
+  .focus-game #bid-log { max-block-size: 100%; }
 }
 
 :root { --muted: var(--palette-muted, #566860); --radius: 12px; }

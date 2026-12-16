@@ -1,6 +1,6 @@
 # Tysiąc
 
-Wydanie 0.20.2. Stół dla dwóch lub trzech osób oznacza grę z jednym lub dwoma komputerami. Pierwszy rozdający jest losowy. Po każdym rozdaniu kolejka przechodzi na następne miejsce, także przy rozpoczęciu następnej partii.
+Stół dla dwóch lub trzech osób oznacza grę z jednym lub dwoma komputerami. Pierwszy rozdający jest losowy. Po każdym rozdaniu kolejka przechodzi na następne miejsce, także przy rozpoczęciu następnej partii.
 
 - We troje po 7 kart i jeden trzykartowy musik. Rozgrywający bierze musik i oddaje po jednej karcie każdemu obrońcy.
 - We dwoje po 10 kart i dwa dwukartowe musiki. Rozgrywający wybiera jeden, zaznacza dwie karty i odkłada je razem. Punkty z obu stosów poza rękami zabiera zwycięzca ostatniej lewy.
@@ -42,3 +42,9 @@ W porównaniu na 100 wspólnych rozdaniach na każdą obsadę przeciwko Średnie
 ## Wspólna galeria motywów
 
 Gotowa gra w `dist/` zawiera galerię, palety i ilustracje z pakietu `@games-chest/ui`. Komplet tych plików generuje `npm run sync:ui` do świeżego katalogu `dist/vendor/games-chest-ui`. Przypięty commit pakietu zapisują `package.json`, `package-lock.json` i manifest publikacji. Pobrany pakiet można sprawdzić poleceniem `npm run check:ui`. `npm run test:gallery` uruchamia test przeglądarkowy po zainstalowaniu przeglądarki poleceniem `npx playwright install chromium`.
+
+## Punktacja i historia
+
+Pod stołem wykres otwiera punktację, a zegar pokazuje panel „Historia lew”. Historię można włączyć w Opcjach. Gdy jest wyłączona, punktacja zajmuje całą belkę.
+
+Dotknij wybranej części belki lub przeciągnij ją w górę. Panel dopasuje się do treści. W niskim poziomym pełnym ekranie otworzy się z boku. Dotknij uchwytu, pociągnij go w dół lub naciśnij Escape, żeby wrócić do gry.

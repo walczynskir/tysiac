@@ -136,18 +136,17 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 #bid-log bdi { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trick-felt:has(#bid-log:not([hidden])) #trick { display: none; }
 .trick { position: relative; display: flex; align-items: start; justify-content: center; gap: 3px; }
-.trick:has(.musik-stack) { align-items: center; gap: 16px; }
+.trick:has(.musik-stack) { inline-size: 100%; align-items: center; gap: 16px; }
 .musik-stack {
-  position: relative; z-index: 2; display: grid; justify-items: center; gap: 4px;
-  padding: 5px 8px; border: 1px solid var(--gc-theme-panel-line);
-  border-radius: 9px; background: var(--gc-theme-panel); color: var(--gc-theme-panel-ink);
-  font-size: .79em; font-weight: 700;
+  --musik-card-width: clamp(30px, 8.5vw, 46px);
+  display: flex; align-items: center; gap: 3px;
+  min-inline-size: 0; min-block-size: 44px;
 }
-.musik-stack:is(:hover, :focus-visible):not(div) { outline: 2px solid currentColor; outline-offset: 2px; }
-.musik-backs { display: grid; padding: 0 6px 6px 0; }
-.musik-backs .mini-back {
-  grid-area: 1 / 1; position: relative; left: var(--stack-offset); top: var(--stack-offset);
-  inline-size: var(--card-width); block-size: var(--card-height);
+button.musik-stack { position: relative; z-index: 2; padding: 0; border: 0; background: transparent; color: inherit; }
+button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
+.musik-stack :is(.mini-back, .card) {
+  flex: 0 1 auto; inline-size: var(--musik-card-width); min-inline-size: 0; block-size: auto;
+  aspect-ratio: 5 / 7; border-radius: 5px; font-size: .82em; white-space: nowrap;
 }
 .contract-announcement { max-inline-size: 15ch; font-size: 1.15em; overflow-wrap: anywhere; }
 .trick-wheel {
@@ -289,7 +288,6 @@ dialog::backdrop { background: #061a16a0; }
 }
 .focus-game .seat { gap: 1px; }
 .focus-game .seat-cards { block-size: 28px; }
-.focus-game .musik-stack { padding: 2px 6px; gap: 2px; }
 .focus-game #bid-log { max-block-size: min(81px, 100%); }
 .focus-game .hand-panel { padding: 4px; }
 .focus-game .hand-panel #actions { min-block-size: 44px; margin-block-end: 2px; gap: 4px; }
@@ -403,6 +401,7 @@ dialog::backdrop { background: #061a16a0; }
     grid-template-rows: auto minmax(56px, 92px) auto auto;
   }
   .focus-game .trick-felt { min-block-size: 0; padding-block: 4px; }
+  .focus-game .musik-stack { --musik-card-width: clamp(24px, 6vw, 34px); }
   .focus-game #bid-log { max-block-size: 100%; }
 }
 

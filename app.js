@@ -1,5 +1,5 @@
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
-import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=0.24.0';
+import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.13.2';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.76.0';
@@ -391,21 +391,23 @@ function renderAuction() {
   list.scrollTop = list.scrollHeight;
 }
 
-function musikStack(cards, index) {
+function musikStack(cards, index, revealed) {
   const label = game.musiks.length === 1 ? t('musik') : `${t('musik')} ${index + 1}`;
-  const choose = () => {
+  if (revealed) {
+    const stack = make('div', null, 'musik-stack');
+    stack.setAttribute('role', 'group');
+    stack.setAttribute('aria-label', t('shown'));
+    stack.append(...cards.map(card => cardNode(card)));
+    return stack;
+  }
+  const canChoose = game.phase === 'musik' && game.turn === 0;
+  const stack = canChoose ? button(null, () => {
     act({ type: 'musik', index });
     tableAction.focus({ preventScroll: true });
-  };
-  const stack = game.turn === 0 ? button(null, choose, 'musik-stack') : make('div', null, 'musik-stack');
-  const backs = make('span', null, 'musik-backs');
-  backs.setAttribute('aria-hidden', 'true');
-  for (let offset = cards.length - 1; offset >= 0; offset--) {
-    const back = make('span', null, 'mini-back');
-    back.style.setProperty('--stack-offset', `${offset * 3}px`);
-    backs.append(back);
-  }
-  stack.append(backs, label);
+  }, 'musik-stack') : make('div', null, 'musik-stack');
+  if (canChoose) stack.setAttribute('aria-label', label);
+  else stack.setAttribute('aria-hidden', 'true');
+  stack.append(...cards.map(() => make('span', null, 'mini-back')));
   return stack;
 }
 
@@ -623,13 +625,12 @@ function render() {
       .replace(/\{(player|amount)\}/g, (_, field) => field === 'player' ? name(game.bidder) : game.contract);
     $('trick').append(make('strong', label, 'contract-announcement'));
   }
-  if (game.phase === 'musik') {
-    $('trick').append(...game.musiks.map(musikStack));
+  if (game.phase === 'musik' || game.phase === 'musik-revealed') {
+    const revealedIndex = game.phase === 'musik-revealed' ? (game.shownMusikIndex ?? 0) : -1;
+    const piles = game.musiks.slice();
+    if (revealedIndex >= 0) piles.splice(revealedIndex, 0, game.shownMusik);
+    $('trick').append(...piles.map((cards, index) => musikStack(cards, index, index === revealedIndex)));
   }
-  if (game.phase === 'musik-revealed') {
-    $('trick').setAttribute('aria-label', t('shown'));
-    $('trick').append(...game.shownMusik.map(card => cardNode(card)));
-  } else $('trick').removeAttribute('aria-label');
   const message = ['play', 'trick'].includes(game.phase)
     ? `${t('trick')} ${game.tricks.length + 1}/${game.players === 2 ? 10 : 8} · ${status()}`
     : status();

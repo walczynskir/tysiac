@@ -1,28 +1,35 @@
-function bindVerticalSwipe(control, direction, { begin, move, finish }) {
+function bindSwipe(control, getDirection, { begin, move, finish }) {
   let start;
   let suppressClick = false;
+  function movement(event) {
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (start.direction === 'left') return [-dx, Math.abs(dy)];
+    return [start.direction === 'up' ? -dy : dy, Math.abs(dx)];
+  }
   control.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
-    start = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
+    const direction = getDirection();
+    if (!direction) return;
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY, direction, dragging: false };
     control.setPointerCapture(event.pointerId);
   });
   control.addEventListener('pointermove', event => {
     if (event.pointerId !== start?.id) return;
-    const dx = event.clientX - start.x;
-    const dy = (event.clientY - start.y) * direction;
-    if (Math.hypot(dx, dy) >= 12) suppressClick = true;
-    if (!start.dragging && dy >= 6 && dy > Math.abs(dx)) start.dragging = begin();
-    if (start.dragging) move(Math.max(0, dy));
+    const [distance, cross] = movement(event);
+    if (Math.hypot(distance, cross) >= 12) suppressClick = true;
+    if (!start.dragging && distance >= 6 && distance > cross) start.dragging = begin(start.direction);
+    if (start.dragging) move(Math.max(0, distance), start.direction);
   });
   control.addEventListener('pointerup', event => {
     if (event.pointerId !== start?.id) return;
-    const dx = event.clientX - start.x;
-    const dy = (event.clientY - start.y) * direction;
+    const [distance, cross] = movement(event);
     const dragging = start.dragging;
+    const sameDirection = start.direction === getDirection();
     start = undefined;
-    suppressClick ||= dragging || Math.hypot(dx, dy) >= 12;
-    if (dragging) finish(dy >= 32 && dy > Math.abs(dx));
+    suppressClick ||= dragging || Math.hypot(distance, cross) >= 12;
+    if (dragging) finish(sameDirection && distance >= 32 && distance > cross);
   });
   control.addEventListener('lostpointercapture', event => {
     if (event.pointerId !== start?.id) return;
@@ -53,6 +60,8 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
   }));
   let active;
   const leftSide = view.matchMedia('(orientation: landscape) and (max-height: 560px)');
+  const isLeftDrawer = () => root.dataset.gcHistorySide === 'left' && leftSide.matches &&
+    root.closest('[data-gc-page-fullscreen]');
   const landscape = view.matchMedia('(orientation: landscape) and (max-height: 520px)');
   const reducedMotion = view.matchMedia('(prefers-reduced-motion: reduce)');
   const triggers = root.querySelector('.gc-history-panel__triggers');
@@ -80,7 +89,7 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
     if (reducedMotion.matches) return;
     let from = 'translateY(' + offset + ')';
     if (offset === '100%' && root.closest('[data-gc-page-fullscreen]')) {
-      if (root.dataset.gcHistorySide === 'left' && leftSide.matches) {
+      if (isLeftDrawer()) {
         from = 'translateX(calc(-100% - max(4px, env(safe-area-inset-left))))';
       } else if (landscape.matches) {
         from = root.matches(':dir(rtl)') ? 'translateX(100%)' : 'translateX(-100%)';
@@ -151,21 +160,25 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
   function bindShelfSwipe(control, id, panel, opening) {
     const { button, section, scroll, surface } = panel;
     let previous;
-    bindVerticalSwipe(control, opening ? -1 : 1, {
-      begin() {
-        if (root.dataset.gcHistorySide === 'left' && leftSide.matches && root.closest('[data-gc-page-fullscreen]')) return false;
+    function direction() {
+      if (isLeftDrawer()) return opening ? null : 'left';
+      return opening ? 'up' : 'down';
+    }
+    bindSwipe(control, direction, {
+      begin(axis) {
+        if (axis !== direction()) return false;
         if (opening ? active === id : active !== id) return false;
         previous = active;
         if (opening) select(id);
         panel.animation?.cancel();
-        section.setAttribute('data-gc-history-dragging', '');
+        section.setAttribute('data-gc-history-dragging', axis);
         return true;
       },
-      move(distance) {
+      move(distance, axis) {
         if (active !== id) return;
-        const height = section.offsetHeight;
-        const offset = opening ? Math.max(0, height - distance) : Math.min(height, distance);
-        button.toggleAttribute('data-gc-history-stowed', !opening && offset === height);
+        const extent = axis === 'left' ? section.offsetWidth : section.offsetHeight;
+        const offset = opening ? Math.max(0, extent - distance) : Math.min(extent, distance);
+        button.toggleAttribute('data-gc-history-stowed', !opening && offset === extent);
         section.style.setProperty('--gc-history-drag-offset', offset + 'px');
       },
       finish(commit) {

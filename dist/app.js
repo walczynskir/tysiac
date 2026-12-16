@@ -391,6 +391,10 @@ function renderAuction() {
   list.scrollTop = list.scrollHeight;
 }
 
+function musikBacks(count) {
+  return Array.from({ length: count }, () => make('span', null, 'mini-back'));
+}
+
 function musikStack(cards, index, revealed) {
   const label = game.musiks.length === 1 ? t('musik') : `${t('musik')} ${index + 1}`;
   if (revealed) {
@@ -407,8 +411,25 @@ function musikStack(cards, index, revealed) {
   }, 'musik-stack') : make('div', null, 'musik-stack');
   if (canChoose) stack.setAttribute('aria-label', label);
   else stack.setAttribute('aria-hidden', 'true');
-  stack.append(...cards.map(() => make('span', null, 'mini-back')));
+  stack.append(...musikBacks(cards.length));
   return stack;
+}
+
+function renderMusiks() {
+  const { phase, players, musiks, shownMusik } = game;
+  if (phase === 'musik' || phase === 'musik-revealed') {
+    const revealedIndex = phase === 'musik-revealed' ? (game.shownMusikIndex ?? 0) : -1;
+    const piles = musiks.slice();
+    if (revealedIndex >= 0) piles.splice(revealedIndex, 0, shownMusik);
+    $('trick').append(...piles.map((cards, index) => musikStack(cards, index, index === revealedIndex)));
+  }
+  const reserve = $('musik-reserve');
+  const afterTaking = ['exchange', 'received-card', 'contract', 'contract-confirmed', 'play', 'trick'].includes(phase);
+  const cards = players === 3 ? shownMusik : musiks[0];
+  const count = afterTaking ? (cards?.length ?? 0) : 0;
+  reserve.hidden = count === 0;
+  reserve.dataset.side = players === 2 && game.shownMusikIndex === 1 ? 'start' : 'end';
+  if (reserve.childElementCount !== count) reserve.replaceChildren(...musikBacks(count));
 }
 
 function tableHint() {
@@ -625,12 +646,7 @@ function render() {
       .replace(/\{(player|amount)\}/g, (_, field) => field === 'player' ? name(game.bidder) : game.contract);
     $('trick').append(make('strong', label, 'contract-announcement'));
   }
-  if (game.phase === 'musik' || game.phase === 'musik-revealed') {
-    const revealedIndex = game.phase === 'musik-revealed' ? (game.shownMusikIndex ?? 0) : -1;
-    const piles = game.musiks.slice();
-    if (revealedIndex >= 0) piles.splice(revealedIndex, 0, game.shownMusik);
-    $('trick').append(...piles.map((cards, index) => musikStack(cards, index, index === revealedIndex)));
-  }
+  renderMusiks();
   const message = ['play', 'trick'].includes(game.phase)
     ? `${t('trick')} ${game.tricks.length + 1}/${game.players === 2 ? 10 : 8} · ${status()}`
     : status();

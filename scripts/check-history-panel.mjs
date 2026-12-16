@@ -427,6 +427,8 @@ async function check(browser, origin, language, theme, palette = theme) {
     })));
     await musiks.nth(1).waitFor();
     const covered = await stackGeometry();
+    const [[firstBack, secondBack]] = covered;
+    assert.ok(Math.abs(firstBack[0] - secondBack[0]) < firstBack[2], 'cards overlap within each musik');
     await musiks.nth(1).tap();
     assert.equal(await musiks.nth(0).locator('.mini-back').count(), 2);
     assert.equal(await musiks.nth(1).locator('.card').count(), 2);
@@ -435,6 +437,15 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.reload();
     await musiks.nth(1).locator('.card').first().waitFor();
     assert.equal(await musiks.nth(0).locator('.mini-back').count(), 2);
+    const reserve = page.locator('#musik-reserve');
+    assert.ok(await reserve.isHidden());
+    await page.locator('#table-action').tap();
+    assert.ok(await reserve.isVisible());
+    assert.equal(await reserve.getAttribute('data-side'), 'start');
+    assert.equal(await reserve.locator('.mini-back').count(), 2);
+    await page.reload();
+    await reserve.waitFor();
+    assert.equal(await reserve.locator('.mini-back').count(), 2);
     const revealed = applyAction(wonBid, { type: 'musik', index: 1 }, random);
     const bombed = applyAction(revealed, { type: 'bomb' }, random);
     await page.evaluate(({ key, bombed }) => {
@@ -447,6 +458,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     const handPanel = page.locator('.hand-panel');
     const nextDeal = page.locator('#table-action');
     await nextDeal.waitFor();
+    assert.ok(await reserve.isHidden());
     assert.equal(await page.locator('#actions button').count(), 0);
     const beforeDeal = await panel.boundingBox();
     const beforeHand = await handPanel.boundingBox();

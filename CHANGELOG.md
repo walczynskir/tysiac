@@ -1,3 +1,7 @@
+## 1.13.3
+
+- Po wzięciu musika zakryte karty pozostają z boku stołu do końca rozdania. Przy wyborze musiki są bardziej rozsunięte, a karty w każdym z nich lekko zachodzą na siebie.
+
 ## 1.13.2
 
 - Karty musika są mniejsze i odkrywają się w miejscu. Przy dwóch musikach niewybrany pozostaje obok, zakryty.

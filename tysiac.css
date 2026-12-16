@@ -79,14 +79,6 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 #status { margin: 3px 0 0; min-block-size: 1.4em; overflow-wrap: anywhere; }
 #received-card { margin: 3px 0 0; font-size: .88em; overflow-wrap: anywhere; }
 #received-card .red { color: var(--red-suit); }
-#table-hint {
-  justify-self: center; margin: 0; padding: 2px 8px;
-  font-size: .75em; font-weight: 700; line-height: 1.2; text-align: center;
-}
-#table-hint:empty { min-block-size: calc(1.2em + 4px); visibility: hidden; }
-@media (max-width: 360px) {
-  #table-hint { font-size: .7em; }
-}
 .trick-felt {
   --table-felt-min-size: clamp(112px, 32vw, 176px);
   display: grid; place-items: center; inline-size: min(100%, 520px);
@@ -297,7 +289,6 @@ dialog::backdrop { background: #061a16a0; }
     padding-block: 4px;
   }
   .gc-game-page:not(.focus-game) #bid-log { max-block-size: min(58px, 100%); }
-  .gc-game-page:not(.focus-game) #table-hint:empty { display: none; }
   .gc-game-page:not(.focus-game) .bid-spin input { inline-size: clamp(2.75rem, 11vw, 4.25rem); }
   .gc-game-page:not(.focus-game) .seat { --gc-player-avatar-size: 42px; }
   .gc-game-page:not(.focus-game) .seat-cards { block-size: 25px; }

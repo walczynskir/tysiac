@@ -126,6 +126,13 @@ async function check(browser, origin, language, theme, palette = theme) {
       return [x, y + window.scrollY, width, height];
     });
     const checkTableClearance = async () => {
+      const hint = await page.locator('.gc-game-prompt[role=status]').boundingBox();
+      const portrait = await page.locator('#human .gc-player-turn-avatar').boundingBox();
+      const { width, height } = page.viewportSize();
+      const clearance = width > height && height <= 520 ? 6 : 8;
+      assert.ok(hint.y - (portrait.y + portrait.height + 4) >= clearance - .5,
+        'prompt clears the active portrait ring');
+      assert.ok(hint.x >= 0 && hint.x + hint.width <= width + 1);
       const felt = await page.locator('.trick-felt').boundingBox();
       const player = await page.locator('#human .gc-player-turn-avatar').boundingBox();
       const opponentsBottom = await page.locator('#opponents').evaluate(opponents => {

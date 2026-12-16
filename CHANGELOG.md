@@ -1,3 +1,7 @@
+## 1.13.11
+
+- Wskazówka pod graczem ma własny wiersz i odstęp od obwódki awatara, także w pełnym ekranie i przy powiększonej czcionce.
+
 ## 1.13.10
 
 - Portrety, imiona, wartości i oznaczenie tury przy stole korzystają ze wspólnego komponentu gracza. Zachowano stawki, pas, oznaczenia bomb i wyróżnienie zwycięzcy lewy.

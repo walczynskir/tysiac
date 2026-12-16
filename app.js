@@ -5,7 +5,7 @@ import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
-import { languages, translate } from './locale.js?v=1.9.8';
+import { languages, translate } from './locale.js?v=1.13.12';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
 import { bindCollection } from './collection-ui.js?v=1.9.19';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.7.0';
@@ -374,19 +374,6 @@ function status() {
   return t('yourTurn');
 }
 
-function renderAuction() {
-  const list = $('bid-log');
-  list.hidden = game.phase !== 'bid';
-  if (list.hidden) return;
-  const entries = game.bidLog ?? [{ player: game.bidder, amount: game.bid }];
-  list.replaceChildren(...entries.map(({ player, amount }) => {
-    const row = make('li');
-    row.append(make('bdi', name(player)), make('strong', amount ?? t('pass')));
-    return row;
-  }));
-  list.scrollTop = list.scrollHeight;
-}
-
 function musikBacks(count) {
   return Array.from({ length: count }, () => make('span', null, 'mini-back'));
 }
@@ -600,7 +587,6 @@ function render() {
   $('opponents').replaceChildren(...game.hands.slice(1).map((_, i) => seat(i + 1)));
   $('human').replaceChildren(seat(0));
   if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
-  renderAuction();
   const trump = make('span', game.trump ? null : t('noTrump'), 'round-trump');
   if (game.trump) {
     const symbol = make('span', game.trump, 'trump-symbol');

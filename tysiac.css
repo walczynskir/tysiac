@@ -76,6 +76,7 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 .round-trump { text-align: end; }
 .trump-symbol.red { color: var(--red-suit); font-weight: 700; }
 .round-dealer, .round-contract { grid-column: 1 / -1; overflow-wrap: anywhere; font-size: .9em; }
+.round-contract { text-align: end; }
 #status { margin: 3px 0 0; min-block-size: 1.4em; overflow-wrap: anywhere; }
 #received-card { margin: 3px 0 0; font-size: .88em; overflow-wrap: anywhere; }
 #received-card .red { color: var(--red-suit); }
@@ -88,18 +89,6 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 .gc-game-page .trick-felt {
   min-block-size: clamp(var(--table-felt-min-size), min(55vw, calc(40dvh - 128px)), 252px);
 }
-#bid-log {
-  position: relative; inline-size: min(70%, 17rem); max-block-size: 100px;
-  overflow: auto; overscroll-behavior: contain; margin: 0; padding: 0 5px;
-  list-style: none; font-size: .82em; text-align: start;
-}
-#bid-log li {
-  display: flex; justify-content: space-between; gap: 6px;
-  padding: 2px 5px; border-block-end: 1px solid var(--gc-theme-panel-line, #aac8b4);
-}
-#bid-log li:last-child { border: 0; background: var(--wash); color: var(--ink); border-radius: 5px; }
-#bid-log bdi { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.trick-felt:has(#bid-log:not([hidden])) #trick { display: none; }
 .trick { position: relative; display: flex; align-items: start; justify-content: center; gap: 3px; }
 .trick:has(.musik-stack) { inline-size: 100%; align-items: center; gap: 26px; }
 .musik-stack {
@@ -250,7 +239,7 @@ dialog::backdrop { background: #061a16a0; }
 .focus-game .round-header { padding: 4px 8px; }
 .focus-game #round-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
 .focus-game .round-dealer { grid-column: 1; }
-.focus-game .round-contract { grid-column: 2; text-align: end; }
+.focus-game .round-contract { grid-column: 2; }
 .focus-game :is(.round-dealer, .round-contract) {
   display: flex; gap: .25em; font-size: .84em; white-space: nowrap;
 }
@@ -262,7 +251,6 @@ dialog::backdrop { background: #061a16a0; }
 }
 .focus-game .seat { gap: 1px; }
 .focus-game .seat-cards { block-size: 28px; }
-.focus-game #bid-log { max-block-size: min(81px, 100%); }
 .focus-game .hand-panel { padding: 4px; }
 .focus-game .hand-panel #actions { min-block-size: 44px; margin-block-end: 2px; gap: 4px; }
 .focus-game .bid-spin input { inline-size: clamp(3rem, 11vw, 4.25rem); }
@@ -288,7 +276,6 @@ dialog::backdrop { background: #061a16a0; }
   .gc-game-page:not(.focus-game) .table {
     padding-block: 4px;
   }
-  .gc-game-page:not(.focus-game) #bid-log { max-block-size: min(58px, 100%); }
   .gc-game-page:not(.focus-game) .bid-spin input { inline-size: clamp(2.75rem, 11vw, 4.25rem); }
   .gc-game-page:not(.focus-game) .seat { --gc-player-avatar-size: 42px; }
   .gc-game-page:not(.focus-game) .seat-cards { block-size: 25px; }
@@ -370,7 +357,6 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .trick-felt { min-block-size: 0; padding-block: 4px; }
   .focus-game .trick .musik-stack { --musik-card-width: clamp(24px, 6vw, 34px); }
   .focus-game .trick-felt:has(.musik-reserve:not([hidden])) { --reserve-width: 44px; }
-  .focus-game #bid-log { max-block-size: 100%; }
 }
 
 @media (orientation: landscape) and (max-height: 350px) and (max-width: 520px) {

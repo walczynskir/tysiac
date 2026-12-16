@@ -1,3 +1,7 @@
+## 1.13.6
+
+- Po zwinięciu Punktacji lub Historii gestem lekkie przesunięcie palca przy kolejnym stuknięciu nie blokuje otwarcia panelu.
+
 ## 1.13.5
 
 - Podczas wysuwania Punktacji lub Historii plansza stopniowo ciemnieje, a przy krawędzi panelu pojawia się cień.

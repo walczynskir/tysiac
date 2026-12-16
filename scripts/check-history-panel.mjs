@@ -177,7 +177,22 @@ async function check(browser, origin, language, theme, palette = theme) {
     const boardWidth = async () => (await page.locator('.game-panel').boundingBox()).width;
     const board = await page.locator('.game-panel').boundingBox();
     const boardToShelf = first.y - (board.y + board.height);
-    assert.ok(boardToShelf >= 0 && boardToShelf <= 16);
+    assert.ok(Math.abs(boardToShelf) <= 1, 'the bar meets the board without a gap or overlap');
+    const rail = page.locator('.gc-history-panel__triggers');
+    const checkCorners = async () => {
+      const shape = await rail.evaluate(row => {
+        const panel = getComputedStyle(document.querySelector('[data-gc-page-part="board"]'));
+        const bar = getComputedStyle(row);
+        return [panel.borderStartStartRadius, panel.borderEndStartRadius, panel.borderEndEndRadius,
+          bar.borderStartStartRadius, bar.borderStartEndRadius, bar.borderEndStartRadius, bar.borderEndEndRadius];
+      });
+      assert.deepEqual(shape.slice(1), ['0px', '0px', '0px', '0px', shape[0], shape[0]]);
+      if (theme === 'classic') assert.equal(shape[0], '0px');
+      if (theme === 'energy') assert.ok(parseFloat(shape[0]) > 0);
+    };
+    await checkCorners();
+    const footer = await page.locator('[data-gc-footer]').boundingBox();
+    assert.ok(footer.y - first.y - first.height >= 23, 'at least 24px before the footer, allowing rounding');
     assert.ok(Math.abs(first.width + second.width + gap - board.width) <= 1);
     assert.ok(Math.abs(Math.min(first.x, second.x) - board.x) <= 1);
     assert.equal(await page.locator('html').getAttribute('data-gc-palette'), palette);
@@ -291,6 +306,7 @@ async function check(browser, origin, language, theme, palette = theme) {
       'table felt has the same height in both portrait views');
     await checkTableClearance();
     assert.equal(await normalPosition(), 'fixed');
+    assert.ok(await page.locator('[data-gc-footer]').isHidden());
     const fullPortraitShelf = await historyButton.boundingBox();
     assert.ok(Math.abs(fullPortraitShelf.y + fullPortraitShelf.height - 640) <= 1);
     await historyButton.tap();
@@ -387,6 +403,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.waitForFunction(() => !document.body.hasAttribute('data-gc-page-fullscreen'));
     assert.equal(await normalPosition(), 'relative');
     const exitedBoard = await page.locator('.game-panel').boundingBox();
+    await checkCorners();
     assert.ok(Math.abs((await scoreButton.boundingBox()).y - exitedBoard.y - exitedBoard.height - boardToShelf) <= 1);
     const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), gameKey);
     await page.reload();

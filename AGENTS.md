@@ -85,6 +85,8 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 
 ## Punktacja i historia lew
 
+- Używaj `data-gc-history-joined` na `.gc-history-panel` bezpośrednio po kontenerze stołu. W zwykłym widoku moduł UI łączy belkę ze stołem, dziedziczy dolne narożniki motywu i zostawia co najmniej 24 px do stopki. W pełnym ekranie zachowaj miejsce na belkę bez odstępu na stopkę.
+
 - Wspólny `history-panel` rysuje wykres dla `data-gc-history-trigger="score"` i zegar dla `data-gc-history-trigger="history"`. Gra przekazuje tłumaczenia „Punktacja” i „Historia lew”. Pola są równe i mają co najmniej 44 px wysokości. Gdy historia jest wyłączona, punktacja wypełnia belkę.
 - Belka przewija się ze stołem, a w pełnym ekranie przylega do dołu. Uwzględniaj zmierzoną wysokość `--gc-history-bar-size` przy układaniu kart. Panel wysuwa się nad belką, a w niskim poziomym pełnym ekranie z boku. Zostaw tylko uchwyt nad treścią i zachowaj obsługę gestów oraz powrót fokusu.
 - Zachowuj rozwinięte rozdania w DOM. Przekazuj stabilne identyfikatory rozdań i lew w `data-gc-history-anchor`. Przed wydaniem sprawdzaj dotyk, zmianę rozmiaru, powrót fokusu i zapis przez `npm run test:history-panel`. W WebKit dodaj `-- webkit`.

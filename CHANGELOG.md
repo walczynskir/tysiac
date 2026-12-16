@@ -1,3 +1,7 @@
+## 1.13.1
+
+- Belka Punktacji i Historii lew przylega do stołu w zwykłym widoku. Dolne narożniki i kolory dopasowują się do motywu. Większy odstęp oddziela belkę od stopki.
+
 ## 1.13.0
 
 - Wspólna belka z wykresem i zegarem otwiera punktację i panel „Historia lew”. Wysokość panelu zależy od treści. W niskim poziomym pełnym ekranie panel wysuwa się z boku.

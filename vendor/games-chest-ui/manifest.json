@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.77.4",
-  "revision": "ee05746de8e646e83c8248c2b7caf680185ee06d",
+  "version": "0.77.5",
+  "revision": "d3621e10e5cadc439e4075197016c451638c9d78",
   "game": "tysiac",
   "modules": [
     "backup",
@@ -90,7 +90,7 @@
     "shared-theme-gallery.css": "aa5abae013eb1c9b9b0091e53553303d7868d55da4fda65dba83cd4e415aa052",
     "shared-theme-gallery.js": "8673eb6b64408fa7c9aba179599cc5dfc57e5bf4971dcf15ac499908276f0364",
     "history-panel.css": "60d17223781ca0c8bc8f1edaa2fe3292baf8304806a2531a5abdffe419a85b28",
-    "history-panel.js": "bc0b55fa2879b1a2bcef367511c7981889572d84f882a0bb6fe52b33a9133ffd",
+    "history-panel.js": "af6cac8c942cd3ba5eb23d57fddac72b7fcafc9ca9fda123fbb412408b4117e5",
     "shared-victory.css": "374f79ff3eaac0af819afe540939c22560d75a5553671aaca34e3f03952c4934",
     "shared-victory.js": "866fcc01a2966688ef3386585411b42203af4f202f5d76f1e3f3fdc9431ffba4",
     "shared-welcome.css": "71f1022b61d38025e87dceed2397279bf197b774915590c36362e9456c835c2e",

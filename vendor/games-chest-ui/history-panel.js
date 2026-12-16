@@ -1,3 +1,6 @@
+// Starting a drag also cancels the native click. Keep small tap movements out of both paths.
+const DRAG_THRESHOLD = 12;
+
 function bindSwipe(control, getDirection, { begin, move, finish }) {
   let start;
   let suppressClick = false;
@@ -18,8 +21,8 @@ function bindSwipe(control, getDirection, { begin, move, finish }) {
   control.addEventListener('pointermove', event => {
     if (event.pointerId !== start?.id) return;
     const [distance, cross] = movement(event);
-    if (Math.hypot(distance, cross) >= 12) suppressClick = true;
-    if (!start.dragging && distance >= 6 && distance > cross) start.dragging = begin(start.direction);
+    if (Math.hypot(distance, cross) >= DRAG_THRESHOLD) suppressClick = true;
+    if (!start.dragging && distance >= DRAG_THRESHOLD && distance > cross) start.dragging = begin(start.direction);
     if (start.dragging) move(Math.max(0, distance), start.direction);
   });
   control.addEventListener('pointerup', event => {
@@ -28,7 +31,7 @@ function bindSwipe(control, getDirection, { begin, move, finish }) {
     const dragging = start.dragging;
     const sameDirection = start.direction === getDirection();
     start = undefined;
-    suppressClick ||= dragging || Math.hypot(distance, cross) >= 12;
+    suppressClick ||= dragging || Math.hypot(distance, cross) >= DRAG_THRESHOLD;
     if (dragging) finish(sameDirection && distance >= 32 && distance > cross);
   });
   control.addEventListener('lostpointercapture', event => {

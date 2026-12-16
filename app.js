@@ -1,7 +1,7 @@
 import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.13.2';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
@@ -450,7 +450,7 @@ function tableHint() {
 }
 
 function renderScores() {
-  const columns = game.scores.map((_, player) => ({ label: name(player) }));
+  const columns = game.scores.map((_, player) => ({ label: name(player), truncateLabel: true }));
   const entries = [...game.history.entries()];
   if (prefs.newestScores) entries.reverse();
   scorecard.configure({

@@ -50,3 +50,7 @@ Pod stołem wykres otwiera punktację, a zegar pokazuje panel „Historia lew”
 Dotknij wybranej części belki lub przeciągnij ją w górę. Panel dopasuje się do treści. W niskim poziomym pełnym ekranie otworzy się z boku. Dotknij uchwytu, pociągnij go w dół lub naciśnij Escape, żeby wrócić do gry.
 
 W pełnym ekranie panel gry przylega do Punktacji, a belka przejmuje jego dolne narożniki zgodnie z motywem.
+
+## Gracze przy stole
+
+Portret, imię i wartość renderuje `createPlayerSeat` z modułu `players` biblioteki UI. Podpis i stawka zajmują jeden wiersz. Gra przekazuje dodatkowy licznik bomb oraz wskazuje zwycięzcę lewy. Położenie graczy, karty i sukno pozostają w siatce gry.

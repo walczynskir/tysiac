@@ -44,35 +44,12 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 .opponents:has(.seat:nth-child(2)) { justify-content: space-between; }
 .seat { position: relative; display: grid; justify-items: center; gap: 3px; inline-size: min(40%, 145px); min-inline-size: 0; }
 .opponents .seat { inline-size: min(33%, 145px); }
-.table .seat-avatar .player-avatar-button { pointer-events: auto; }
 #human { margin-block-start: 4px; z-index: 2; pointer-events: none; }
 #human .seat { margin-inline: auto; }
-.seat-avatar {
-  --seat-avatar-size: 48px;
-  --gc-player-avatar-size: calc(var(--seat-avatar-size) - 2px);
-  --gc-player-avatar-paper: transparent;
-  position: relative; display: grid; place-items: center;
-  inline-size: var(--seat-avatar-size); block-size: var(--seat-avatar-size);
-  border-radius: 50%; border: 1px solid var(--gc-theme-panel-line, #aac8b4);
-}
-.seat-avatar :is(.gc-player-avatar-face, .player-avatar-static) { border: 0; }
-.seat-avatar .player-avatar-pencil { inset-inline: -4px auto; }
-.seat-data {
-  display: flex; align-items: center; gap: 4px; max-inline-size: 100%; min-inline-size: 0;
-  line-height: 1.15; text-shadow: 0 1px 2px #0007;
-}
-.seat-data strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.seat-bid {
-  flex: none; min-inline-size: 2.5em; padding: 1px 5px;
-  border-radius: 6px; background: var(--paper); color: var(--ink); font-size: .75rem;
-  font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: none;
-}
-.seat.winner strong { color: #f7db86; }
-.bomb-badge {
-  position: absolute; inset-inline-start: calc(100% - 8px); inset-block-start: 50%;
-  transform: translateY(-50%); z-index: 2; padding: 2px 4px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink);
-  white-space: nowrap;
+.seat { --gc-seat-value-width: 2.5em; }
+.theme-preview .seat-avatar {
+  display: grid; place-items: center; border-radius: 50%;
+  inline-size: 48px; block-size: 48px;
 }
 .trick-count {
   position: absolute; inset-inline-end: -5px; inset-block-end: -2px; z-index: 2;
@@ -193,8 +170,6 @@ button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor;
 .card:disabled { opacity: .65; }
 .card.played { display: grid; place-items: center; }
 .flying-card { position: fixed; z-index: 10; pointer-events: none; }
-:root[data-theme="contrast"] .seat-data { text-shadow: none; color: #111; }
-:root[data-theme="contrast"] .seat.winner strong { background: #111; color: #fff; border-radius: 4px; padding-inline: 3px; }
 :root[data-theme="contrast"] .trick-mark { background: #111; color: #fff; }
 .hand-panel { padding: 4px; }
 .hand {
@@ -324,9 +299,8 @@ dialog::backdrop { background: #061a16a0; }
   .gc-game-page:not(.focus-game) #bid-log { max-block-size: min(58px, 100%); }
   .gc-game-page:not(.focus-game) #table-hint:empty { display: none; }
   .gc-game-page:not(.focus-game) .bid-spin input { inline-size: clamp(2.75rem, 11vw, 4.25rem); }
-  .gc-game-page:not(.focus-game) .seat-avatar { --seat-avatar-size: 42px; }
+  .gc-game-page:not(.focus-game) .seat { --gc-player-avatar-size: 42px; }
   .gc-game-page:not(.focus-game) .seat-cards { block-size: 25px; }
-  .gc-game-page:not(.focus-game) .seat-data { gap: 3px; }
   .gc-game-page:not(.focus-game) .hand-panel #actions { min-block-size: 44px; margin-block-end: 2px; }
   .gc-game-page:not(.focus-game) #actions:has(.bid-spin) { gap: 4px; }
   .gc-game-page:not(.focus-game) #actions:has(.bid-spin) > button { padding-inline: .4em; }
@@ -335,8 +309,8 @@ dialog::backdrop { background: #061a16a0; }
     align-items: center; justify-items: start; gap: 1px 5px;
     inline-size: min(calc(50% - 3px), 145px);
   }
-  .gc-game-page .opponents .seat-avatar { grid-area: avatar; }
-  .gc-game-page .opponents .seat-data { grid-area: name; }
+  .gc-game-page .opponents :is(.gc-player-turn-avatar, .seat-avatar) { grid-area: avatar; }
+  .gc-game-page .opponents .gc-player-seat__caption { grid-area: name; }
   .gc-game-page .opponents .seat-cards {
     grid-area: cards;
     grid-template-columns: minmax(43px, 1fr) 28px;
@@ -346,7 +320,7 @@ dialog::backdrop { background: #061a16a0; }
 
 @media (orientation: portrait) and (max-height: 660px) {
   .focus-game .round-header { line-height: 1.25; }
-  .focus-game .seat-avatar { --seat-avatar-size: 42px; }
+  .focus-game .seat { --gc-player-avatar-size: 42px; }
   .focus-game .seat-cards { block-size: 25px; }
 }
 
@@ -385,10 +359,10 @@ dialog::backdrop { background: #061a16a0; }
     align-items: center; justify-items: start; gap: 1px 5px;
     inline-size: min(calc(50% - 3px), 145px);
   }
-  .focus-game .seat-avatar { grid-area: avatar; }
-  .focus-game .seat-data { grid-area: name; }
+  .focus-game :is(.gc-player-turn-avatar, .seat-avatar) { grid-area: avatar; }
+  .focus-game .gc-player-seat__caption { grid-area: name; }
   .focus-game .seat-cards { grid-area: cards; }
-  .focus-game .seat-avatar { --seat-avatar-size: 42px; }
+  .focus-game .seat { --gc-player-avatar-size: 42px; }
   .focus-game .seat-cards { block-size: 25px; }
   .focus-game .trick-felt { min-block-size: 92px; }
   .focus-game .bid-spin input { inline-size: 3rem; }
@@ -421,13 +395,6 @@ dialog::backdrop { background: #061a16a0; }
 [dir="rtl"] .seat { direction: rtl; }
 [dir="rtl"] :is(.card, .mini-face, .progress-count) { direction: ltr; }
 .settings-backup-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.table .seat-data strong {
-  padding: 1px 5px;
-  border-radius: 7px;
-  background: var(--gc-theme-panel);
-  color: var(--gc-theme-panel-ink);
-  text-shadow: none;
-}
 @media (orientation: portrait), (min-height: 521px) {
   #human .seat {
     inline-size: min(80%, 300px);
@@ -435,19 +402,9 @@ dialog::backdrop { background: #061a16a0; }
     gap: 7px;
     align-items: center;
   }
-  #human .seat-avatar { grid-area: avatar; }
-  #human .seat-data { grid-area: name; justify-self: start; }
+  #human :is(.gc-player-turn-avatar, .seat-avatar) { grid-area: avatar; }
+  #human .gc-player-seat__caption { grid-area: name; justify-self: start; }
   #human .seat-cards { grid-area: fan; }
-  #human .bomb-badge {
-    inset-inline: auto calc(100% - 5px);
-    inset-block-start: 5px;
-    transform: none;
-  }
-}
-.table .seat.winner strong {
-  background: var(--paper);
-  color: var(--ink);
-  outline: 1px solid var(--gc-theme-current);
 }
 .theme-preview { --card-width: 72px; --card-height: 94px; }
 .theme-preview main { display: grid; align-content: center; min-block-size: 100dvh; }

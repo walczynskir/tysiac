@@ -1,4 +1,4 @@
-import { withPlayerTurnIndicator } from './vendor/games-chest-ui/player-avatar.js';
+import { createPlayerSeat } from './vendor/games-chest-ui/player-seat.js';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.13.2';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
@@ -207,29 +207,25 @@ function inAuction() {
 
 function seat(player) {
   const node = make('div', null, 'seat');
-  node.classList.toggle('winner', game.turn === player && game.phase === 'trick');
-  const data = make('div', null, 'seat-data');
-  const heading = make('strong', name(player), 'gc-player-name');
-  heading.dir = 'auto';
-  data.append(heading);
+  let value;
   if (inAuction()) {
     const last = game.bidLog?.findLast(entry => entry.player === player);
-    const label = game.passed.includes(player) ? t('pass') : last?.amount ?? (player === game.bidder ? game.bid : '–');
-    data.append(make('span', label, 'seat-bid gc-player-value'));
+    value = game.passed.includes(player) ? t('pass') : last?.amount ?? (player === game.bidder ? game.bid : '–');
   }
-  const avatarSlot = make('div', null, 'seat-avatar gc-theme-panel');
-  if (game.turn === player && !['trick', 'round', 'finished'].includes(game.phase)) {
-    avatarSlot.setAttribute('aria-current', 'true');
-  }
-  avatarSlot.append(withPlayerTurnIndicator(avatar.avatar(player), { minTouchTarget: true }));
   const bombs = game.bombs?.[player] ?? 0;
+  let badge;
   if (bombs) {
-    const bombBadge = make('span', '💣 ' + bombs, 'bomb-badge gc-player-value');
-    bombBadge.title = `${t('bombsUsed')}: ${bombs}`;
-    bombBadge.setAttribute('role', 'img');
-    bombBadge.setAttribute('aria-label', bombBadge.title);
-    avatarSlot.append(bombBadge);
+    badge = make('span', '💣' + bombs);
+    badge.title = `${t('bombsUsed')}: ${bombs}`;
+    badge.setAttribute('role', 'img');
+    badge.setAttribute('aria-label', badge.title);
   }
+  const playerSeat = createPlayerSeat({
+    avatar: avatar.avatar(player), name: name(player), value, badge,
+    layout: 'grid', captionLayout: 'inline',
+    active: game.turn === player && !['trick', 'round', 'finished'].includes(game.phase),
+    winner: game.turn === player && game.phase === 'trick'
+  });
   const fan = make('div', null, 'hand-fan');
   fan.setAttribute('aria-hidden', 'true');
   const visible = Math.min(game.hands[player].length, 8);
@@ -254,7 +250,7 @@ function seat(player) {
   }
   const cards = make('div', null, 'seat-cards');
   cards.append(fan, stack);
-  node.append(avatarSlot, data, cards);
+  node.append(playerSeat, cards);
   return node;
 }
 

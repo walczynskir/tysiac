@@ -1,3 +1,7 @@
+## 1.13.10
+
+- Portrety, imiona, wartości i oznaczenie tury przy stole korzystają ze wspólnego komponentu gracza. Zachowano stawki, pas, oznaczenia bomb i wyróżnienie zwycięzcy lewy.
+
 ## 1.13.9
 
 - W Punktacji długie imiona graczy mieszczą się w jednym wierszu dzięki wielokropkowi. Czytniki ekranu nadal odczytują pełne imiona.

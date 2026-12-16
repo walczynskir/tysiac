@@ -127,9 +127,9 @@ async function check(browser, origin, language, theme, palette = theme) {
     });
     const checkTableClearance = async () => {
       const felt = await page.locator('.trick-felt').boundingBox();
-      const player = await page.locator('#human .seat-avatar').boundingBox();
+      const player = await page.locator('#human .gc-player-turn-avatar').boundingBox();
       const opponentsBottom = await page.locator('#opponents').evaluate(opponents => {
-        const parts = opponents.querySelectorAll('.seat-avatar, .seat-data, .mini-back, .trick-count, .bomb-badge');
+        const parts = opponents.querySelectorAll('.gc-player-turn-avatar, .gc-player-seat__caption, .mini-back, .trick-count, .gc-player-seat__badge');
         return Math.max(...Array.from(parts, part => part.getBoundingClientRect().bottom));
       });
       assert.ok(felt.y > opponentsBottom, 'opponent portraits and cards clear the playing surface');
@@ -364,6 +364,8 @@ async function check(browser, origin, language, theme, palette = theme) {
     await play.tap();
     if (asksAboutMeld) await page.locator('#actions button').last().tap();
     await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).phase === 'trick', gameKey);
+    assert.equal(await page.locator('.seat .gc-player-seat__caption[data-winner]').count(), 1);
+    assert.equal(await page.locator('.seat [aria-current=true]').count(), 0);
     await page.locator('#table-action').tap();
     await historyButton.tap();
     await page.waitForFunction(({ key, count }) => {
@@ -458,6 +460,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     const handPanel = page.locator('.hand-panel');
     const nextDeal = page.locator('#table-action');
     await nextDeal.waitFor();
+    assert.ok(await page.locator('#human .gc-player-seat__badge').isVisible());
     assert.ok(await reserve.isHidden());
     assert.equal(await page.locator('#actions button').count(), 0);
     const beforeDeal = await panel.boundingBox();

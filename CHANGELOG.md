@@ -1,3 +1,7 @@
+## 1.13.2
+
+- Karty musika są mniejsze i odkrywają się w miejscu. Przy dwóch musikach niewybrany pozostaje obok, zakryty.
+
 ## 1.13.1
 
 - Belka Punktacji i Historii lew przylega do stołu w zwykłym widoku. Dolne narożniki i kolory dopasowują się do motywu. Większy odstęp oddziela belkę od stopki.

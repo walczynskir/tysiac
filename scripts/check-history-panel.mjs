@@ -415,7 +415,27 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.equal(resumed.tricks.length, saved.tricks.length);
     const auction = startMatch(2, 900, random, true, true, 'medium', 0);
     const wonBid = applyAction(auction, { type: 'pass' }, random);
-    const revealed = applyAction(wonBid, { type: 'musik', index: 0 }, random);
+    await page.evaluate(({ key, wonBid }) => {
+      localStorage.setItem(key, JSON.stringify(wonBid));
+      history.scrollRestoration = 'manual';
+    }, { key: gameKey, wonBid });
+    await page.reload();
+    const musiks = page.locator('#trick .musik-stack');
+    const stackGeometry = () => musiks.evaluateAll(stacks => stacks.map(stack => Array.from(stack.children, card => {
+      const { x, y, width, height } = card.getBoundingClientRect();
+      return [x, y + scrollY, width, height].map(Math.round);
+    })));
+    await musiks.nth(1).waitFor();
+    const covered = await stackGeometry();
+    await musiks.nth(1).tap();
+    assert.equal(await musiks.nth(0).locator('.mini-back').count(), 2);
+    assert.equal(await musiks.nth(1).locator('.card').count(), 2);
+    assert.deepEqual(await stackGeometry(), covered, 'the selected cards reveal in place and the second pile stays put');
+    assert.ok(await page.locator('#table-action').evaluate(button => document.activeElement === button));
+    await page.reload();
+    await musiks.nth(1).locator('.card').first().waitFor();
+    assert.equal(await musiks.nth(0).locator('.mini-back').count(), 2);
+    const revealed = applyAction(wonBid, { type: 'musik', index: 1 }, random);
     const bombed = applyAction(revealed, { type: 'bomb' }, random);
     await page.evaluate(({ key, bombed }) => {
       localStorage.setItem(key, JSON.stringify(bombed));

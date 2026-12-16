@@ -47,7 +47,7 @@ function deal(match, dealer, random) {
   return { ...match, dealer, round: match.round + 1, phase: 'bid', turn: (bidder + 1) % match.players,
     hands, bid, bidder, passed: [], bidLog: [{ player: bidder, amount: bid }],
     musiks: match.players === 3 ? [cards] : [cards.slice(0, kittySize), cards.slice(kittySize)],
-    shownMusik: [], buried: [], trick: [], tricks: [], trump: null, contract: null, receivedCard: null,
+    shownMusik: [], shownMusikIndex: null, buried: [], trick: [], tricks: [], trump: null, contract: null, receivedCard: null,
     roundPoints: Array(match.players).fill(0), tricksWon: Array(match.players).fill(0), winners: [] };
 }
 
@@ -133,6 +133,7 @@ export function applyAction(state, action, random = Math.random, bombMode = 'fir
     case 'musik': {
       const [cards] = next.musiks.splice(action.index, 1);
       next.shownMusik = cards.slice();
+      next.shownMusikIndex = action.index;
       next.phase = 'musik-revealed';
       break;
     }

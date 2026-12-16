@@ -1,3 +1,7 @@
+## 1.13.4
+
+- W Punktacji i Historii pas pod uchwytem ma teraz odcień aktywnego motywu.
+
 ## 1.13.3
 
 - Po wzięciu musika zakryte karty pozostają z boku stołu do końca rozdania. Przy wyborze musiki są bardziej rozsunięte, a karty w każdym z nich lekko zachodzą na siebie.

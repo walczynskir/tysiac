@@ -27,12 +27,30 @@
   box-shadow: inset 0 1px var(--palette-control-line);
 }
 
+/* Use one width constraint when a game centers its board inside the main grid. */
+.gc-game-page:not([data-gc-page-fullscreen]) .gc-game-page__main >
+  [data-gc-page-part="board"]:has(+ [data-gc-history-joined]),
+.gc-game-page:not([data-gc-page-fullscreen]) .gc-game-page__main >
+  [data-gc-page-part="board"] + [data-gc-history-joined] {
+  inline-size: 100%;
+  max-inline-size: var(--gc-history-joined-max-width, 100%);
+  margin-inline: auto;
+}
+
 /* Move the grid gap below the bar. The fixed fullscreen layer stays independent. */
 .gc-game-page:not([data-gc-page-fullscreen]) .gc-game-page__main >
   :is([data-gc-page-rail], [data-gc-page-part="board"]) + [data-gc-history-joined] {
   margin-block: calc(-1 * var(--gc-page-section-gap)) var(--gc-page-section-gap);
 }
 
+/* A bar inside the board column has no grid gap above it. */
+.gc-game-page:not([data-gc-page-fullscreen]) [data-gc-page-rail] >
+  [data-gc-game-panel] + [data-gc-history-joined] {
+  margin-block-end: var(--gc-page-section-gap);
+}
+
+.gc-game-page:not([data-gc-page-fullscreen]) [data-gc-page-rail] >
+  [data-gc-game-panel]:has(+ [data-gc-history-joined]),
 .gc-game-page:not([data-gc-page-fullscreen]) .gc-game-page__main >
   [data-gc-page-rail]:has(+ [data-gc-history-joined]) > [data-gc-page-part="board"],
 .gc-game-page:not([data-gc-page-fullscreen]) .gc-game-page__main >
@@ -129,6 +147,7 @@
 }
 
 .gc-history-panel__section {
+  --gc-history-edge-width: 28px;
   position: absolute;
   inset-inline: 0;
   inset-block-end: 100%;
@@ -150,6 +169,7 @@
 }
 
 .gc-history-panel__surface {
+  --gc-history-edge-color: color-mix(in srgb, var(--palette-accent) 12%, var(--palette-paper));
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -159,6 +179,8 @@
   border-block-end: 0;
   border-radius: inherit;
   background: var(--palette-paper);
+  background-image: linear-gradient(var(--gc-history-edge-direction, to bottom),
+    var(--gc-history-edge-color) var(--gc-history-edge-width), transparent var(--gc-history-edge-width));
   color: var(--palette-ink);
   pointer-events: auto;
 }
@@ -192,15 +214,23 @@
   font-size: 0;
 }
 
+/* Pair of rounded marks centered in the painted strip, inside the larger touch target. */
+.gc-history-panel__header > [data-gc-history-close]::before,
 .gc-history-panel__header > [data-gc-history-close]::after {
   content: "";
-  display: block;
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--gc-history-edge-width) / 2 - 4px);
   box-sizing: border-box;
-  inline-size: 22px;
-  block-size: 6px;
+  inline-size: 36px;
+  block-size: 2px;
   margin: auto;
-  border-block: 2px solid var(--palette-muted, var(--palette-ink));
+  border: 1px solid var(--palette-muted, var(--palette-ink));
   border-radius: 1px;
+}
+
+.gc-history-panel__header > [data-gc-history-close]::after {
+  top: calc(var(--gc-history-edge-width) / 2 + 2px);
 }
 
 :root .gc-history-panel :is([data-gc-history-trigger], [data-gc-history-close]):active {
@@ -253,6 +283,10 @@
     padding: 0;
   }
 
+  [data-gc-page-fullscreen] [data-gc-history-rail][data-gc-history-joined] .gc-history-panel__triggers {
+    border-radius: var(--palette-game-panel-radius);
+  }
+
   :root [data-gc-page-fullscreen] [data-gc-history-rail] [data-gc-history-trigger] {
     padding-inline: 4px;
     font-size: 1em;
@@ -262,7 +296,7 @@
     display: none;
   }
 
-  :root [data-gc-page-fullscreen] [data-gc-history-side="left"] :is([data-gc-history-trigger], [data-gc-history-close]) {
+  :root [data-gc-page-fullscreen] [data-gc-history-side="left"] [data-gc-history-trigger] {
     cursor: pointer;
     touch-action: manipulation;
   }
@@ -272,9 +306,58 @@
     z-index: 20;
     inset: max(4px, env(safe-area-inset-top)) auto
       max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
-    inline-size: min(300px, 52vw);
+    /* Preserve room for the original three-column scorecard next to the grip. */
+    --gc-history-grip-width: 44px;
+    --gc-history-edge-direction: to left;
+    inline-size: min(calc(300px + var(--gc-history-grip-width)), 60vw);
     max-block-size: none;
     border-radius: var(--palette-game-panel-radius);
     clip-path: none;
+  }
+
+  /* The drawer always opens from the physical left. Keep the grip outside the scrollport. */
+  [data-gc-page-fullscreen] [data-gc-history-side="left"] .gc-history-panel__surface {
+    flex-direction: row-reverse;
+    border-block-end: 1px solid var(--palette-control-line);
+  }
+
+  [data-gc-page-fullscreen] [data-gc-history-side="left"] .gc-history-panel__surface:dir(rtl) {
+    flex-direction: row;
+  }
+
+  [data-gc-page-fullscreen] [data-gc-history-side="left"] .gc-history-panel__header {
+    align-items: center;
+  }
+
+  :root [data-gc-page-fullscreen] [data-gc-history-side="left"] [data-gc-history-close] {
+    inline-size: var(--gc-history-grip-width);
+    block-size: min(80px, 100%);
+  }
+
+  /* Center the marks on the physical right edge, keeping the full hit target. */
+  [data-gc-page-fullscreen] [data-gc-history-side="left"] [data-gc-history-close]::before,
+  [data-gc-page-fullscreen] [data-gc-history-side="left"] [data-gc-history-close]::after {
+    inset: 0 calc(var(--gc-history-edge-width) / 2 + 2px) 0 auto;
+    inline-size: 2px;
+    block-size: 36px;
+  }
+
+  [data-gc-page-fullscreen] [data-gc-history-side="left"] [data-gc-history-close]::after {
+    right: calc(var(--gc-history-edge-width) / 2 - 4px);
+  }
+
+  [data-gc-page-fullscreen] [data-gc-history-side="left"] .gc-history-panel__scroll {
+    min-inline-size: 0;
+    padding-block-start: .65em;
+  }
+
+  :root:not([data-high-contrast], [data-theme="contrast"], [data-gc-palette="contrast"])
+    [data-gc-page-fullscreen] [data-gc-history-side="left"] .gc-history-panel__scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--palette-muted) 48%, transparent) transparent;
+  }
+
+  .gc-history-panel__section[data-gc-history-dragging="left"] > .gc-history-panel__surface {
+    transform: translateX(calc(-1 * var(--gc-history-drag-offset, 0px)));
   }
 }

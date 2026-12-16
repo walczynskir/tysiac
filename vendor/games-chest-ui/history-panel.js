@@ -1,9 +1,11 @@
-// Starting a drag also cancels the native click. Keep small tap movements out of both paths.
 const DRAG_THRESHOLD = 12;
+// Slight sideways drift on a wide trigger is not an attempt to pull the drawer.
+const CROSS_THRESHOLD = 16;
 
-function bindSwipe(control, getDirection, { begin, move, finish }) {
+function bindSwipe(control, getDirection, { begin, move, finish, tap }) {
   let start;
   let suppressClick = false;
+  const beyondTap = (distance, cross) => Math.abs(distance) >= DRAG_THRESHOLD || cross >= CROSS_THRESHOLD;
   function movement(event) {
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
@@ -14,15 +16,17 @@ function bindSwipe(control, getDirection, { begin, move, finish }) {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
     const direction = getDirection();
-    if (!direction) return;
+    if (!direction && !(tap && event.pointerType === 'touch')) return;
     start = { id: event.pointerId, x: event.clientX, y: event.clientY, direction, dragging: false };
     control.setPointerCapture(event.pointerId);
   });
   control.addEventListener('pointermove', event => {
     if (event.pointerId !== start?.id) return;
     const [distance, cross] = movement(event);
-    if (Math.hypot(distance, cross) >= DRAG_THRESHOLD) suppressClick = true;
-    if (!start.dragging && distance >= DRAG_THRESHOLD && distance > cross) start.dragging = begin(start.direction);
+    suppressClick ||= beyondTap(distance, cross);
+    if (start.direction && !start.dragging && distance >= DRAG_THRESHOLD && distance > cross) {
+      start.dragging = begin(start.direction);
+    }
     if (start.dragging) move(Math.max(0, distance), start.direction);
   });
   control.addEventListener('pointerup', event => {
@@ -31,14 +35,25 @@ function bindSwipe(control, getDirection, { begin, move, finish }) {
     const dragging = start.dragging;
     const sameDirection = start.direction === getDirection();
     start = undefined;
-    suppressClick ||= dragging || Math.hypot(distance, cross) >= DRAG_THRESHOLD;
-    if (dragging) finish(sameDirection && distance >= 32 && distance > cross);
+    suppressClick ||= dragging || beyondTap(distance, cross);
+    if (dragging) {
+      finish(sameDirection && distance >= 32 && distance > cross);
+    } else if (tap && sameDirection && !suppressClick && event.pointerType === 'touch') {
+      // A quick tap after a swipe may not produce a click. Commit on release and
+      // discard only the duplicate click on this trigger until its next pointerdown.
+      suppressClick = true;
+      tap();
+    }
   });
   control.addEventListener('lostpointercapture', event => {
     if (event.pointerId !== start?.id) return;
     const dragging = start.dragging;
     start = undefined;
     if (dragging) finish(false);
+  });
+  // Keep the touch compatibility mousedown from taking focus back from the open panel.
+  control.addEventListener('mousedown', event => {
+    if (suppressClick) event.preventDefault();
   });
   control.addEventListener('click', event => {
     if (!suppressClick || !event.detail) return;
@@ -83,8 +98,14 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
     const needsBoard = Boolean(board && !fullscreen);
     if (watchingBoard !== needsBoard) {
       watchingBoard = needsBoard;
-      if (watchingBoard) sizes.observe(board, { box: 'border-box' });
-      else sizes.unobserve(board);
+      if (watchingBoard) {
+        // Re-observing the board during resize delivery can start a loop in WebKit.
+        view.requestAnimationFrame(() => {
+          if (watchingBoard) sizes.observe(board, { box: 'border-box' });
+        });
+      } else {
+        sizes.unobserve(board);
+      }
     }
     const bar = triggers.getBoundingClientRect();
     layout?.style.setProperty('--gc-history-bar-size', Math.ceil(bar.height) + 'px');
@@ -185,7 +206,7 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
     if (panel) onCommit?.(active);
   }
 
-  function bindShelfSwipe(control, id, panel, opening) {
+  function bindShelfSwipe(control, id, panel, opening, tap) {
     const { button, section, scroll, surface } = panel;
     let previous;
     function direction() {
@@ -193,6 +214,7 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
       return opening ? 'up' : 'down';
     }
     bindSwipe(control, direction, {
+      tap,
       begin(axis) {
         if (axis !== direction()) return false;
         if (opening ? active === id : active !== id) return false;
@@ -248,8 +270,9 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
       select(id, { reveal: true });
       if (active === id) onCommit?.(active);
     };
-    panel.button.addEventListener('click', () => active === id ? close() : open());
-    bindShelfSwipe(panel.button, id, panel, true);
+    const toggle = () => active === id ? close() : open();
+    panel.button.addEventListener('click', toggle);
+    bindShelfSwipe(panel.button, id, panel, true, toggle);
     const handle = panel.section.querySelector('[data-gc-history-close]');
     if (handle) {
       handle.addEventListener('click', close);

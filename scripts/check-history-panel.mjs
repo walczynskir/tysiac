@@ -482,6 +482,13 @@ async function check(browser, origin, language, theme, palette = theme) {
     await checkTableClearance();
     const auctionFelt = await page.locator('.trick-felt').boundingBox();
     assert.ok(auctionFelt.height >= 110, 'the playing surface retains its height during bidding');
+    assert.equal((await page.locator('.trick-felt').textContent()).trim(), '');
+    const auctionSummary = await page.locator('.round-contract').evaluate((element, key) => {
+      const { bid } = JSON.parse(localStorage.getItem(key));
+      return { bid, displayed: Number(element.lastChild.textContent), alignment: getComputedStyle(element).textAlign };
+    }, gameKey);
+    assert.equal(auctionSummary.displayed, auctionSummary.bid);
+    assert.equal(auctionSummary.alignment, 'end');
     const auctionCards = await page.locator('#hand').boundingBox();
     assert.ok(auctionCards.y + auctionCards.height <= (await scoreButton.boundingBox()).y + 1,
       'hand and bidding controls are above the history shelves');

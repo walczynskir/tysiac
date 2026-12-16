@@ -1,3 +1,7 @@
+## 1.13.12
+
+- Bieżąca stawka i prowadzący są w nagłówku rozdania. Podczas licytacji środek stołu jest pusty.
+
 ## 1.13.11
 
 - Wskazówka pod graczem ma własny wiersz i odstęp od obwódki awatara, także w pełnym ekranie i przy powiększonej czcionce.

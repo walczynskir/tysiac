@@ -66,15 +66,33 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
   const reducedMotion = view.matchMedia('(prefers-reduced-motion: reduce)');
   const triggers = root.querySelector('.gc-history-panel__triggers');
   const toolbar = root.closest('.gc-game-page')?.querySelector('[data-gc-page-part="toolbar"]');
+  // Resolve the board before a landscape toolbar can take ownership of the bar.
+  const sibling = root.previousElementSibling;
+  const board = sibling?.matches('[data-gc-page-rail]')
+    ? sibling.querySelector('[data-gc-page-part="board"]') : sibling;
+  let watchingBoard = false;
   root.addEventListener('pointerdown', () => { root.dataset.gcHistoryInput = 'pointer'; }, true);
   root.ownerDocument.addEventListener('keydown', () => { root.dataset.gcHistoryInput = 'keyboard'; }, true);
   function measure() {
+    // In fullscreen the grid bounds the shade. The board itself depends on the
+    // bar height, so observing it while writing that height can cause a resize loop.
+    const fullscreen = root.closest('[data-gc-page-fullscreen]');
+    const needsBoard = Boolean(board && !fullscreen);
+    if (watchingBoard !== needsBoard) {
+      watchingBoard = needsBoard;
+      if (watchingBoard) sizes.observe(board, { box: 'border-box' });
+      else sizes.unobserve(board);
+    }
     const bar = triggers.getBoundingClientRect();
     layout?.style.setProperty('--gc-history-bar-size', Math.ceil(bar.height) + 'px');
-    if (root.closest('[data-gc-page-fullscreen]')) {
-      const bottom = toolbar?.getBoundingClientRect().bottom ?? 0;
-      root.style.setProperty('--gc-history-toolbar-space', Math.ceil(bottom + 4) + 'px');
+    if (fullscreen) {
+      const tools = toolbar?.getBoundingClientRect();
+      root.style.setProperty('--gc-history-toolbar-space', Math.ceil((tools?.bottom ?? 0) + 4) + 'px');
+      if (root.hasAttribute('data-gc-history-rail')) {
+        root.style.setProperty('--gc-history-rail-end', (tools?.right ?? 0) + 'px');
+      }
     } else {
+      if (board) root.style.setProperty('--gc-history-board-height', board.getBoundingClientRect().height + 'px');
       // The bar may be halfway up a scrolled page when the player opens it.
       root.style.setProperty('--gc-history-available', Math.max(100, Math.floor(bar.top - 6)) + 'px');
     }
@@ -85,7 +103,13 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
   if (toolbar) sizes.observe(toolbar, { box: 'border-box' });
   measure();
 
-  function slideIn(panel, offset) {
+  function stopSlide(panel) {
+    panel.animation?.cancel();
+    panel.depth?.cancel();
+    root.style.removeProperty('--gc-history-reveal');
+  }
+
+  function slideIn(panel, offset, revealed = 0) {
     if (reducedMotion.matches) return;
     let from = 'translateY(' + offset + ')';
     if (offset === '100%' && root.closest('[data-gc-page-fullscreen]')) {
@@ -95,8 +119,9 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
         from = root.matches(':dir(rtl)') ? 'translateX(100%)' : 'translateX(-100%)';
       }
     }
-    panel.animation = panel.surface.animate([{ transform: from }, { transform: 'none' }],
-      { duration: 180, easing: 'ease-out' });
+    const timing = { duration: 180, easing: 'ease-out' };
+    panel.animation = panel.surface.animate([{ transform: from }, { transform: 'none' }], timing);
+    panel.depth = root.animate([{ '--gc-history-reveal': String(revealed) }, { '--gc-history-reveal': '1' }], timing);
   }
 
   function capture({ scroll }) {
@@ -134,7 +159,7 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
     if (previous) {
       previous.position = capture(previous);
       previous.button.removeAttribute('data-gc-history-stowed');
-      previous.animation?.cancel();
+      stopSlide(previous);
     }
     active = id;
     for (const [key, panel] of panels) {
@@ -170,7 +195,7 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
         if (opening ? active === id : active !== id) return false;
         previous = active;
         if (opening) select(id);
-        panel.animation?.cancel();
+        stopSlide(panel);
         section.setAttribute('data-gc-history-dragging', axis);
         return true;
       },
@@ -178,6 +203,7 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
         if (active !== id) return;
         const extent = axis === 'left' ? section.offsetWidth : section.offsetHeight;
         const offset = opening ? Math.max(0, extent - distance) : Math.min(extent, distance);
+        root.style.setProperty('--gc-history-reveal', String(extent ? 1 - offset / extent : 0));
         button.toggleAttribute('data-gc-history-stowed', !opening && offset === extent);
         section.style.setProperty('--gc-history-drag-offset', offset + 'px');
       },
@@ -187,6 +213,8 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
         section.removeAttribute('data-gc-history-dragging');
         section.style.removeProperty('--gc-history-drag-offset');
         if (active !== id) return;
+        const revealed = parseFloat(root.style.getPropertyValue('--gc-history-reveal'));
+        root.style.removeProperty('--gc-history-reveal');
         if (!commit) {
           select(previous);
           return;
@@ -197,7 +225,7 @@ export function mountHistoryPanel(root, { layout, onCommit } = {}) {
         }
         scroll.focus({ preventScroll: true });
         onCommit?.(active);
-        if (offset > 0) slideIn(panel, offset + 'px');
+        if (offset > 0) slideIn(panel, offset + 'px', revealed);
       }
     });
   }

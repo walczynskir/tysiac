@@ -1,3 +1,7 @@
+## 1.16.1
+
+- Po obrocie telefonu i zwężeniu ekranu belka mieści się w oknie również z włączonymi przyciskami Cofnij i Przywróć.
+
 ## 1.16.0
 
 - Na poziomie Trudnym komputer sprawdza możliwą obronę już przed pierwszym wistem. Oblicza zagrania kart w tle, zachowując dostęp do interfejsu w trakcie decyzji.

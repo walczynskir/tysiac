@@ -80,52 +80,34 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 }
 .trick:not(.gc-card-trick) { position: relative; display: flex; align-items: start; justify-content: center; gap: 3px; }
 .trick.gc-card-trick:has(> .musik-stack) {
-  display: flex; justify-content: center; align-items: center; gap: 26px; direction: inherit;
+  display: flex; justify-content: center; align-items: center; gap: 6%; direction: inherit;
 }
-.trick:has(> .musik-stack) > .musik-stack {
-  /* Match card-trick sizing in the space it uses between the reserve columns. */
-  --trick-width: calc(100cqw - 2 * var(--reserve-width));
-  --musik-card-width: calc(.81 * min(80px, .43 * var(--trick-width), 36cqh));
+.trick > .musik-stack {
+  --musik-card-width: min(27cqw, 74px);
+  --musik-overlap: calc(-.17 * var(--musik-card-width));
   direction: ltr;
 }
-.trick:has(> .musik-stack:nth-child(2) > :nth-child(3)) > .musik-stack {
-  --musik-overlap: max(clamp(3px, 1vw, 6px), (6 * var(--musik-card-width) + 26px - 100cqw) / 4);
+.trick:has(> .musik-stack + .musik-stack) > .musik-stack { --musik-card-width: min(22cqw, 64px); }
+.trick:has(> .musik-stack:nth-child(2) > :nth-child(3)) > .musik-stack { --musik-card-width: min(16cqw, 56px); }
+/* Only two seats leave the side lanes free for both piles. */
+.trick.gc-card-trick[data-seats="2"]:has(> .musik-stack) {
+  inline-size: max(100%, min(92cqw, 206px));
 }
 .musik-stack {
-  --musik-overlap: clamp(3px, 1vw, 6px);
-  display: flex; align-items: center;
-  min-inline-size: 0; min-block-size: 44px;
+  display: flex; align-items: center; min-block-size: 44px;
 }
 button.musik-stack { position: relative; z-index: 2; padding: 0; border: 0; background: transparent; color: inherit; }
 button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
 .musik-stack > .gc-playing-card { --gc-card-size: var(--musik-card-width); flex: none; }
-.musik-reserve > .mini-back {
-  flex: 0 1 auto; inline-size: var(--musik-card-width); min-inline-size: 0; block-size: auto;
-  aspect-ratio: 100 / 148; border-radius: 5px;
-}
-.musik-stack > * + * { margin-left: calc(-1 * var(--musik-overlap)); }
-[dir="rtl"] .musik-reserve > * + * { margin-left: 0; margin-right: calc(-1 * var(--musik-overlap)); }
-.trick-felt { --reserve-width: clamp(42px, 12vw, 58px); }
-.trick-felt:has(.musik-reserve:not([hidden])) {
-  grid-template-columns: var(--reserve-width) minmax(0, 1fr) var(--reserve-width);
-}
-.trick-felt:has(.musik-reserve:not([hidden])) > .trick { grid-area: 1 / 2; max-inline-size: 100%; }
+.musik-stack > * + * { margin-inline-start: var(--musik-overlap); }
 .musik-reserve {
-  --musik-card-width: calc((var(--reserve-width) - 12px) / 2);
-  --musik-overlap: calc(var(--musik-card-width) / 2);
-  grid-area: 1 / 3; justify-self: end; margin-inline-end: 6px;
+  --musik-overlap: -10px;
+  position: absolute; inset-block-start: 5%; inset-inline-end: 6%;
   min-block-size: 0; pointer-events: none;
 }
-.musik-reserve[data-side="start"] { grid-column: 1; justify-self: start; margin-inline: 6px 0; }
-@container gc-trick (height < 110px) {
-  .trick:has(> .musik-stack) > .musik-stack {
-    /* A shallow felt can fit the kitty side by side, without changing played cards. */
-    --musik-card-width: calc(.98 * min(.29 * var(--trick-width), 62cqh));
-  }
-  .trick.gc-card-trick .musik-stack .gc-pc-index {
-    --gc-index-size: min(.14 * var(--trick-width), 30cqh, 1.5rem);
-  }
-}
+.gc-card-table__seats:has([data-gc-card-seat="west"]) .musik-reserve { inset-block: auto 5%; }
+.musik-reserve > .mini-back { inline-size: 15px; block-size: 22px; }
+.musik-reserve[data-side="start"] { inset-inline: 6% auto; }
 .flying-card { position: fixed; z-index: 10; pointer-events: none; }
 .actions .chosen { outline: 2px solid var(--accent); }
 #actions > .bid-pass:enabled { font-weight: 700; border-color: currentColor; }
@@ -224,7 +206,6 @@ dialog::backdrop { background: #061a16a0; }
 /* Keep the hand and table hint above the shared bar on short phones. */
 @media (orientation: landscape) and (max-height: 350px) {
   .focus-game #actions:has(.bid-spin) > button { padding-inline: .35em; min-inline-size: 44px; }
-  .focus-game .trick-felt { --reserve-width: 44px; }
 }
 
 @media (orientation: landscape) and (max-height: 350px) and (max-width: 520px) {

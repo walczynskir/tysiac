@@ -138,11 +138,21 @@ async function check(browser, origin, language, theme, palette = theme) {
       assert.ok(hint.x >= 0 && hint.x + hint.width <= width + 1);
       const felt = await page.locator('.trick-felt').boundingBox();
       const player = await page.locator('#human .gc-player-turn-avatar').boundingBox();
-      const opponentsBottom = await page.locator('#opponents').evaluate(opponents => {
-        const parts = opponents.querySelectorAll('.gc-player-turn-avatar, .gc-player-seat__caption, .gc-card-table__back, .mini-back, .trick-count, .gc-player-seat__badge');
-        return Math.max(...Array.from(parts, part => part.getBoundingClientRect().bottom));
-      });
-      assert.ok(felt.y > opponentsBottom, 'opponent portraits and cards clear the playing surface');
+      assert.ok(Math.abs(felt.width - felt.height) <= 1 && felt.width > 0, 'square felt');
+      const places = await page.locator('[data-gc-card-seat]').evaluateAll(seats => seats.map(seat => {
+        const parts = seat.querySelectorAll('.gc-player-turn-avatar, .gc-player-name, .gc-player-value, .gc-card-table__back, .mini-back, .trick-count');
+        const rects = Array.from(parts, part => part.getBoundingClientRect()).filter(rect => rect.width);
+        return [seat.dataset.gcCardSeat, ...rects.map(({ left, top, bottom, right }) => ({ left, top, bottom, right }))];
+      }));
+      assert.deepEqual(places.map(([position]) => position).sort(),
+        places.length === 2 ? ['north', 'south'] : ['east', 'south', 'west']);
+      for (const [position, ...rects] of places) {
+        for (const rect of rects) {
+          const clear = { north: rect.bottom <= felt.y, south: rect.top >= felt.y + felt.height,
+            west: rect.right <= felt.x, east: rect.left >= felt.x + felt.width };
+          assert.ok(clear[position], position + ' player and cards clear the square');
+        }
+      }
       assert.ok(player.y >= felt.y + felt.height + 4, 'the player portrait clears the playing surface');
     };
     await checkTableClearance();
@@ -312,8 +322,10 @@ async function check(browser, origin, language, theme, palette = theme) {
     await toolbarAction(page, 'fullscreen');
     await page.waitForFunction(() => document.body.hasAttribute('data-gc-page-fullscreen'));
     const fullFelt = await portraitFelt.boundingBox();
-    assert.ok(Math.abs(fullFelt.height - normalFelt.height) <= 1,
-      'table felt has the same height in both portrait views');
+    const available = await page.locator('.gc-card-table__seats').evaluate(el =>
+      el.clientHeight - 2 * el.querySelector('.gc-player-turn-avatar').offsetHeight - 18);
+    assert.ok(Math.abs(fullFelt.height - Math.min(normalFelt.height, available)) <= 1,
+      'preserve the square unless the two portraits need the space in full screen');
     await checkTableClearance();
     assert.equal(await normalPosition(), 'fixed');
     assert.ok(await page.locator('[data-gc-footer]').isHidden());
@@ -514,7 +526,10 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.equal(await page.locator('#actions button').count(), 0);
     const beforeDeal = await panel.boundingBox();
     const beforeHand = await handPanel.boundingBox();
-    await nextDeal.tap();
+    // Playwright's locator.tap() scrolls the entire seat area into view first.
+    const center = await page.locator('.trick-felt').boundingBox();
+    assert.equal((await viewport())[0], 0);
+    await page.touchscreen.tap(center.x + center.width / 2, center.y + center.height / 2);
     await page.locator('#actions button:enabled').first().waitFor();
     assert.equal(await page.locator('#hand button').count(), 10);
     const afterDeal = await panel.boundingBox();

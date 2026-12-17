@@ -1,3 +1,7 @@
+## 1.14.13
+
+- Przy kwadratowym stole we dwoje siedzisz naprzeciw przeciwnika, a we troje przeciwnicy zajmują miejsca po bokach. Podczas wyboru musika karty odkrywają się na miejscu.
+
 ## 1.14.12
 
 - Po deklaracji kontraktu pojawia się „Kliknij stół, aby kontynuować rozdanie” zarówno po wygranej licytacji gracza, jak i komputera.

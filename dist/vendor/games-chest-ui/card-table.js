@@ -1,9 +1,15 @@
 import { createPlayerSeat } from './player-seat.js';
 
 /** Physical places stay fixed in RTL. Provide either face nodes or a count of backs. */
-export function createCardTableSeat({ place, cards = 0, pile, ...player }) {
+export function createCardTableSeat({ place, cards = 0, pile, showCount = false, move, ...player }) {
   const seat = document.createElement('div');
   seat.dataset.gcCardSeat = place;
+  if (showCount) seat.dataset.gcCount = '';
+  if (move) {
+    seat.dataset.gcMove = move.type;
+    if (move.type === 'card' && ['♥', '♦', 'hearts', 'diamonds'].includes(move.suit)) seat.dataset.gcRed = '';
+    player.status = move.label;
+  }
   seat.append(createPlayerSeat({
     shortName: Array.from(player.name || '')[0],
     ...player, layout: 'grid', captionLayout: 'inline'
@@ -23,6 +29,7 @@ export function createCardTableSeat({ place, cards = 0, pile, ...player }) {
   }
   rack.append(fan);
   if (pile) rack.append(pile);
+  if (!count && !pile) seat.dataset.gcEmptyRack = '';
   seat.append(rack);
   return seat;
 }

@@ -67,3 +67,23 @@
 .gc-pc-mini[data-state="winner"]::after {
   right: .12em; bottom: .1em; width: 1em; font-size: .9em; border-width: 1px;
 }
+
+/* A partially covered face keeps one upright horizontal index. The host
+   chooses the exposed edge and owns the order and offsets of the stack. */
+.gc-playing-card[data-gc-band] {
+  container-type: inline-size;
+  box-shadow: inset 0 0 0 .45px #355345;
+}
+.gc-pc-band {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 21%;
+  display: grid;
+  place-items: center;
+  font-size: 35cqw;
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+[data-gc-band="bottom"] .gc-pc-band { top: auto; bottom: 0; }
+[data-gc-band="center"] .gc-pc-band { top: 39.5%; }

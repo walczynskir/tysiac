@@ -1,3 +1,7 @@
+## 1.13.14
+
+- Wskazówka jest przy dolnej krawędzi panelu. Gracze i sukno są wyśrodkowani w przestrzeni nad nią.
+
 ## 1.13.13
 
 - Wspólny owalny stół oddziela wachlarze kart przeciwników od sukna. W niskim pełnym ekranie nagłówek rozdania i karty gracza mieszczą się obok stołu.

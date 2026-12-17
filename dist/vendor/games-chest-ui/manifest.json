@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.82.0",
-  "revision": "0cdda96d08963f85f8f1738cdee2e7647797e46c",
+  "version": "0.82.1",
+  "revision": "745923ae5d323bcde487ccccb64b286a3a9fcbb5",
   "game": "tysiac",
   "modules": [
     "backup",
@@ -77,7 +77,7 @@
     "shared-footer.js": "3cdc7430ec38e8d4fcbc4c59b7aa1d6ea937dcfe8bb1b32133e5c604cb29207f",
     "classic-control-borders.css": "f5f974938624ef25d3cf49ab500fd168e61b898b52b46e8a45c26daaf2e83427",
     "shared-palettes.css": "6c8fe6f2c4b15a4577a37a5c93744e1fe35da5d907b7930f9750bd243c16fd74",
-    "card-table.css": "2ca070d7fc89a0a44f4fb7c83cf60a1f74f54685f274273ed57baf6859c851cd",
+    "card-table.css": "5673404f01add93cae3a8e5e03706b9deb3c3ed0724d90a7e47fddcca8621d2c",
     "card-table.js": "45d45bb241e9a34593a4aa0d29cca94e36e32651c69a1c7806073d7c88fd4066",
     "game-prompt.css": "a0038a5bd57d2e2304ede39fbc339a51c2a2adc11f925a7bd71fb98361c38281",
     "game-panel.css": "80e2d056df299c714715dfd0a2315929347333ca2f3df4c80e0fdf7b225f70d0",

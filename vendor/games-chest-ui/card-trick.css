@@ -1,0 +1,98 @@
+.gc-card-trick {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  container: gc-trick / size;
+  direction: ltr;
+  isolation: isolate;
+}
+.gc-card-trick > .gc-playing-card {
+  /* Scale the face and the offsets together, leaving room around the trick. */
+  --gc-trick-scale: .81;
+  width: calc(var(--gc-trick-scale) * min(74px, 35cqw, 29cqh));
+  --gc-mark-size: min(.9rem, 6cqh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(calc(-50% + var(--seat-x, 0%)), calc(-50% + var(--seat-y, 0%))) rotate(var(--angle));
+}
+/* Enlarge the two corners within the smaller face, keeping them clear of the art. */
+.gc-card-trick .gc-pc-corner { transform: scale(1.22); }
+.gc-card-trick .gc-pc-art { transform: translate(9px, 9px) scale(.82, .878); }
+.gc-card-trick [data-place="north"] { --seat-y: -53%; --angle: -4deg; }
+.gc-card-trick [data-place="south"] { --seat-y: 53%; --angle: 4deg; }
+.gc-card-trick [data-place="west"] { --seat-x: -75%; --angle: -9deg; }
+.gc-card-trick [data-place="east"] { --seat-x: 75%; --angle: 9deg; }
+.gc-card-trick:is([data-seats="2"], [data-seats="3"]) > .gc-playing-card {
+  width: calc(var(--gc-trick-scale) * min(80px, 43cqw, 36cqh));
+  --gc-mark-size: min(1rem, 7cqh);
+}
+.gc-card-trick[data-seats="3"] [data-place="west"] { --seat-x: -46%; --seat-y: -28%; }
+.gc-card-trick[data-seats="3"] [data-place="east"] { --seat-x: 46%; --seat-y: -28%; }
+.gc-card-trick[data-seats="3"] [data-place="south"] { --seat-y: 28%; }
+.gc-card-trick[data-seats="2"] [data-place="north"] { --seat-y: -28%; --seat-x: -12%; }
+.gc-card-trick[data-seats="2"] [data-place="south"] { --seat-y: 28%; --seat-x: 12%; }
+.gc-card-trick [data-note]::before {
+  content: attr(data-note);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 3px);
+  transform: translateY(-50%) rotate(calc(-1 * var(--angle)));
+  padding: 2px 3px;
+  font-size: .75rem;
+  color: var(--palette-ink);
+  background: var(--palette-paper);
+  border-radius: 4px;
+}
+.gc-card-trick [data-place="west"][data-note]::before,
+.gc-card-trick[data-seats="2"] [data-place="north"][data-note]::before {
+  left: auto;
+  right: calc(100% + 3px);
+}
+/* Keep exposed indices readable regardless of play order. */
+.gc-card-trick [data-place="east"] { z-index: 1; }
+.gc-card-trick [data-place="south"] { z-index: 2; }
+.gc-card-trick [data-place="north"][data-state="winner"]::after { top: -3%; bottom: auto; }
+.gc-card-trick[data-seats="3"] [data-place="west"][data-state="winner"]::after { left: -6%; right: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .gc-card-trick > [data-arriving] { animation: gc-lay-card .22s ease-out; }
+  @keyframes gc-lay-card { from { translate: var(--seat-x, 0%) var(--seat-y, 0%); opacity: .45; } }
+}
+/* Let the exposed corners take priority when cards are under 44px wide. */
+@container gc-trick (height < 150px) {
+  .gc-card-trick .gc-pc-corner { transform: scale(1.7); }
+  .gc-card-trick .gc-pc-art { transform: translate(46px, 5px) scale(.5); }
+}
+/* Shallow felt leaves room for a single row. Keep the physical west/east order. */
+.gc-pc-trick > .gc-pc-index { display: none; }
+@container gc-trick (height < 110px) {
+  .gc-card-trick:is([data-seats="2"], [data-seats="3"]) > .gc-playing-card {
+    width: calc(var(--gc-trick-scale) * min(29cqw, 62cqh));
+    --gc-mark-size: min(.8rem, 12cqh);
+    --seat-y: 0%;
+    --angle: 0deg;
+  }
+  .gc-card-trick:is([data-seats="2"], [data-seats="3"]) .gc-pc-trick > svg { visibility: hidden; }
+  .gc-card-trick:is([data-seats="2"], [data-seats="3"]) .gc-pc-index {
+    display: grid;
+    inset: 9% auto auto 50%;
+    transform: translateX(-50%);
+    --gc-index-size: min(14cqw, 30cqh, 1.5rem);
+  }
+  .gc-card-trick:is([data-seats="2"], [data-seats="3"]) > [data-state="winner"]::after {
+    box-sizing: border-box;
+    border-width: 1px;
+    bottom: -11%;
+    width: 43%;
+  }
+  .gc-card-trick[data-seats="3"] > [data-place="west"][data-state="winner"]::after { left: -20%; }
+  .gc-card-trick[data-seats="3"] > [data-place="east"][data-state="winner"]::after { right: -20%; }
+  .gc-card-trick[data-seats="2"] > [data-place="north"] { --seat-x: -56%; }
+  .gc-card-trick[data-seats="2"] > [data-place="south"] { --seat-x: 56%; }
+  .gc-card-trick[data-seats="2"] > [data-place="north"][data-state="winner"]::after { left: -20%; top: -11%; }
+  .gc-card-trick[data-seats="3"] [data-place="south"][data-note]::before { left: calc(210% + 3px); }
+  .gc-card-trick[data-seats="3"] > [data-place="west"] { --seat-x: -110%; }
+  .gc-card-trick[data-seats="3"] > [data-place="east"] { --seat-x: 110%; }
+}

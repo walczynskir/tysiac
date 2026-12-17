@@ -9,3 +9,10 @@ for (const fan of document.querySelectorAll('.hand-fan')) {
     card.style.setProperty('--angle', (index - 2) * 7 + 'deg');
   });
 }
+
+const card = id => ({ id, rank: id.slice(0, -1), suit: id.at(-1) });
+GamesChestCardTrick.render(document.querySelector('.trick'), [
+  { place: 'west', card: card('Q♥') }, { place: 'east', card: card('A♥') },
+  { place: 'south', card: card('K♥') }
+], { seats: 3 });
+GamesChestCardHand.render(document.querySelector('.hand'), ['9♣','10♦','J♠','K♣','A♥'].map(card));

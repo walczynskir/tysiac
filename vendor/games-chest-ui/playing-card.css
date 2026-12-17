@@ -1,0 +1,56 @@
+.gc-playing-card {
+  position: relative;
+  display: block;
+  width: var(--gc-card-size, 100%);
+  aspect-ratio: 100 / 148;
+  direction: ltr;
+  color: #172820;
+  background: linear-gradient(155deg, #fffefa, #faf7ee);
+  border-radius: 7% / 5%;
+  box-shadow: inset 0 0 0 1px #23201a33, 0 1px 2px #07191140, 0 3px 6px #07191124;
+  font: 800 1rem/1 Arial, sans-serif;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gc-pc-red { color: #bd1b36 }
+.gc-playing-card svg { display: block; width: 100%; pointer-events: none; }
+.gc-pc-back {
+  background: var(--card-back-pattern), var(--card-back-color);
+  box-shadow: inset 0 0 0 1px #0002, inset 0 0 0 4px #fffdf6, inset 0 0 0 5px var(--card-back-edge), 0 3px 6px #07191144;
+}
+.gc-pc-back::after {
+  content: ""; position: absolute; inset: 7% 10%;
+  border: 1px solid var(--card-back-edge); border-radius: 45%;
+}
+.gc-pc-index {
+  position: absolute;
+  left: 1px; top: 4%; width: var(--gc-index-size);
+  font-size: var(--gc-index-size);
+  display: grid; justify-items: center;
+}
+.gc-pc-index b { letter-spacing: -.065em; padding-right: .065em; }
+
+.gc-pc-mini {
+  width: auto; aspect-ratio: auto;
+  display: inline-flex; align-items: center;
+  font-size: 1em; padding: .2em .35em;
+  gap: .12em; border-radius: .24em;
+}
+.gc-pc-mini svg { width: .92em }
+.gc-playing-card[data-state="off"] { filter: grayscale(.55) brightness(.83); }
+.gc-playing-card[data-state="available"] { outline: 2px solid #228966; outline-offset: -2px; }
+.gc-playing-card[data-state="winner"], .gc-playing-card[data-state="selected"] { outline: 3px solid #ecbb51; outline-offset: -2px; }
+.gc-playing-card[data-state="selected"] { transform: translateY(-8px); }
+.gc-playing-card[data-state="winner"]::after {
+  content: "✓"; position: absolute; bottom: -3%; right: -6%; background: #ffda7c;
+  color: #14271e; border: 2px solid; border-radius: 50%; width: 34%; aspect-ratio: 1;
+  display: grid; place-items: center; font-size: var(--gc-mark-size, .9rem);
+}
+[data-theme="contrast"] .gc-playing-card:not(.gc-pc-back) { color: #000; background: white; box-shadow: inset 0 0 0 1px black; }
+[data-theme="contrast"] .gc-pc-red:not(.gc-pc-back) { color: #a00000; }
+
+.gc-pc-mini[data-state="winner"] { padding-inline-end: 1.5em; }
+.gc-pc-mini[data-state="winner"]::after {
+  right: .12em; bottom: .1em; width: 1em; font-size: .9em; border-width: 1px;
+}

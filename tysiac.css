@@ -6,8 +6,6 @@
   --accent: var(--palette-accent, #246448);
   --wash: var(--palette-wash, #e1eadd);
   --red-suit: #a21c38;
-  --card-height: clamp(52px, 14vw, 78px);
-  --card-width: clamp(38px, 10vw, 56px);
   background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -52,8 +50,6 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 .theme-preview .hand-fan { display: flex; justify-content: center; align-items: center; }
 .mini-back { display: block; flex: none; inline-size: 19px; block-size: 26px; border-radius: 4px; }
 .mini-back { background: var(--card-back-pattern) var(--card-back-color); border: 1px solid var(--card-back-edge); }
-.mini-face { background: #fbf7e8; color: #152d26; border: 1px solid #aeb6a8; font-size: .54rem; font-weight: 750; text-align: start; padding: 1px; }
-.mini-face.red { color: #a21c38; }
 .theme-preview .hand-fan > span { rotate: var(--angle); transform-origin: center bottom; }
 .theme-preview .hand-fan > span + span { margin-inline-start: -15px; }
 .trick-stack:empty { display: none; }
@@ -64,12 +60,11 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
   .trick-stack .mini-back { inline-size: 20px; block-size: 15px; }
   .trick-count { inset-inline-end: 0; }
 }
-.game-panel {
-  display: grid; gap: 5px; padding: 5px;
-  border: 1px solid var(--line); border-radius: 16px; background: var(--paper);
+@media (max-width: 360px) {
+  .gc-game-page { --gc-page-inline-inset: 6px; }
 }
-.round-header { padding: 3px 4px; }
 #round-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; }
+.round-heading { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 4px; }
 .round-trump { text-align: end; }
 .trump-symbol.red { color: var(--red-suit); font-weight: 700; }
 .round-dealer, .round-contract { grid-column: 1 / -1; overflow-wrap: anywhere; font-size: .9em; }
@@ -83,7 +78,7 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
   min-block-size: var(--table-felt-min-size); margin-inline: auto;
   padding-block: 12px 8px;
 }
-.trick { position: relative; display: flex; align-items: start; justify-content: center; gap: 3px; }
+.trick:not(.gc-card-trick) { position: relative; display: flex; align-items: start; justify-content: center; gap: 3px; }
 .trick:has(.musik-stack) { inline-size: 100%; align-items: center; gap: 26px; }
 .musik-stack {
   --musik-card-width: clamp(30px, 8.5vw, 46px);
@@ -93,18 +88,16 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 }
 button.musik-stack { position: relative; z-index: 2; padding: 0; border: 0; background: transparent; color: inherit; }
 button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
-.musik-stack :is(.mini-back, .card) {
+.musik-stack :is(.mini-back, .gc-playing-card) {
   flex: 0 1 auto; inline-size: var(--musik-card-width); min-inline-size: 0; block-size: auto;
-  aspect-ratio: 5 / 7; border-radius: 5px; font-size: .82em; white-space: nowrap;
+  aspect-ratio: 100 / 148; border-radius: 5px;
 }
 .musik-stack > * + * { margin-left: calc(-1 * var(--musik-overlap)); }
 [dir="rtl"] .musik-stack > * + * { margin-left: 0; margin-right: calc(-1 * var(--musik-overlap)); }
 .trick-felt:has(.musik-reserve:not([hidden])) {
   --reserve-width: clamp(42px, 12vw, 58px);
-  grid-template-columns: minmax(var(--reserve-start, 0px), 1fr) minmax(0, max-content) minmax(var(--reserve-end, 0px), 1fr);
+  grid-template-columns: var(--reserve-width) minmax(0, 1fr) var(--reserve-width);
 }
-.trick-felt:has(.musik-reserve[data-side="start"]:not([hidden])) { --reserve-start: var(--reserve-width); }
-.trick-felt:has(.musik-reserve[data-side="end"]:not([hidden])) { --reserve-end: var(--reserve-width); }
 .trick-felt:has(.musik-reserve:not([hidden])) > .trick { grid-area: 1 / 2; max-inline-size: 100%; }
 .musik-reserve {
   --musik-card-width: calc((var(--reserve-width) - 12px) / 2);
@@ -114,65 +107,7 @@ button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor;
 }
 .musik-reserve[data-side="start"] { grid-column: 1; justify-self: start; margin-inline: 6px 0; }
 .contract-announcement { max-inline-size: 15ch; font-size: 1.15em; overflow-wrap: anywhere; }
-.trick-wheel {
-  --trick-column-width: clamp(39px, 10vw, 54px);
-  display: grid; align-items: center; justify-items: center; gap: 0;
-  grid-template-columns: repeat(3, minmax(0, var(--trick-column-width)));
-  grid-template-rows: repeat(2, minmax(calc(var(--card-height) * .68), auto));
-}
-.trick figure { margin: 0; min-inline-size: 0; max-inline-size: 5rem; }
-.trick-wheel figure { position: relative; inline-size: max-content; }
-.trick-wheel [data-position="west"] { grid-area: 1 / 1; align-self: end; translate: 7px 9px; }
-.trick-wheel [data-position="east"] { grid-area: 1 / 3; align-self: end; translate: -7px 9px; }
-.trick-wheel [data-position="north"] { grid-area: 1 / 2; translate: 0 -9px; }
-.trick-wheel [data-position="south"] { grid-area: 2 / 2; translate: 0 4px; }
-.trick-wheel [data-position="west"] .card { rotate: -13deg; }
-.trick-wheel [data-position="east"] .card { rotate: 13deg; }
-.trick-wheel [data-position="north"] .card { rotate: -6deg; }
-.trick-wheel [data-position="south"] .card { rotate: 6deg; }
-.winning-card .card { position: relative; }
-.trick-mark {
-  position: absolute; inset: auto 3px 3px auto; display: grid; place-items: center;
-  inline-size: 18px; block-size: 18px; border-radius: 50%;
-  background: #f7db86; color: #25352a; font-size: .78rem;
-}
-[data-position="north"] .trick-mark { inset: 3px 3px auto auto; }
-.trick figcaption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75em; }
-.trick-wheel figcaption { max-inline-size: clamp(42px, 12vw, 60px); }
-.trick-wheel .played { margin-inline: auto; }
-.card { inline-size: var(--card-width); block-size: var(--card-height); border: 1px solid #aeb6a8; border-radius: 7px; background: #fbf7e8; color: #152d26; font-weight: 800; box-shadow: 0 2px 4px #0003; }
-.card.red { color: var(--red-suit); }
-.card:disabled { opacity: .65; }
-.card.played { display: grid; place-items: center; }
 .flying-card { position: fixed; z-index: 10; pointer-events: none; }
-:root[data-theme="contrast"] .trick-mark { background: #111; color: #fff; }
-.hand-panel { padding: 4px; }
-.hand {
-  display: grid; direction: ltr; margin-inline: auto;
-  inline-size: min(calc(100% - 8px), calc(var(--gaps) * (var(--card-width) - 7px) + var(--card-width)));
-  grid-template-columns: repeat(var(--gaps), minmax(0, 1fr)) var(--card-width);
-}
-.hand:has(> :only-child) { inline-size: var(--card-width); grid-template-columns: var(--card-width); }
-.hand button {
-  position: relative; display: grid; align-content: start; justify-items: start;
-  padding: 4px 3px; line-height: 1.1; rotate: var(--angle); translate: 0 var(--drop);
-  transform-origin: center bottom;
-}
-.hand button:focus-visible { z-index: 1; }
-.hand button[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 3px var(--accent), 0 2px 4px #0003;
-  background: var(--wash);
-}
-.hand .received-card:disabled {
-  opacity: 1; box-shadow: inset 3px 0 var(--accent), inset 0 2px var(--accent), 0 2px 4px #0003;
-}
-.actions { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-block-end: 5px; }
-.actions:empty { display: none; }
-.hand-panel #actions { display: flex; min-block-size: 44px; align-content: start; }
-.hand-panel #hand { min-block-size: calc(var(--card-height) + 8px); align-content: start; }
-@media (max-width: 405px) {
-  .hand-panel #actions { min-block-size: 94px; }
-}
 .actions .chosen { outline: 2px solid var(--accent); }
 .bid-spin { display: inline-flex; align-items: stretch; direction: ltr; }
 .bid-spin button { min-inline-size: 44px; }
@@ -195,7 +130,6 @@ summary { cursor: pointer; font-weight: 700; }
 .history-trick-cards { display: grid; grid-template-columns: repeat(var(--players), minmax(0, 1fr)); gap: 4px; }
 .history-trick-cards li { display: grid; gap: 3px; justify-items: center; align-content: start; font-size: .75em; overflow-wrap: anywhere; }
 .history-trick-cards .took-trick { font-weight: 750; }
-.history-trick-cards .card { position: relative; inline-size: 38px; block-size: 50px; }
 #score-breakdown { margin-block-start: 12px; }
 dialog { max-inline-size: min(32rem, 100% - 24px); width: 100%; max-block-size: 90dvh; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); padding: 14px; }
 dialog::backdrop { background: #061a16a0; }
@@ -219,18 +153,10 @@ dialog::backdrop { background: #061a16a0; }
   --gc-page-fullscreen-max-width: var(--gc-page-max-width);
 }
 .focus-game .play-area {
-  --card-width: clamp(32px, min(10vw, 5.4dvh), 56px);
-  --card-height: calc(var(--card-width) * 1.4);
   display: grid;
   gap: 5px;
 }
-.focus-game .game-panel {
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  padding: 0 0 2px; border: 0; box-shadow: inset 0 0 0 1px var(--line);
-}
 .focus-game:has(.game-update:not([hidden])) .play-area { min-block-size: 0; }
-.focus-game :is(.game-toolbar, .round-header, .hand-panel) { margin-block: 0; }
-.focus-game .round-header { padding: 4px 8px; }
 .focus-game #round-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
 .focus-game .round-dealer { grid-column: 1; }
 .focus-game .round-contract { grid-column: 2; }
@@ -239,9 +165,7 @@ dialog::backdrop { background: #061a16a0; }
 }
 .focus-game .round-contract { justify-content: end; }
 .focus-game #round-info bdi { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-.focus-game #status { margin-block-start: 1px; min-block-size: 0; font-size: .9em; }
-.focus-game .hand-panel { padding: 4px; }
-.focus-game .hand-panel #actions { min-block-size: 44px; margin-block-end: 2px; gap: 4px; }
+.focus-game :is(#status, #received-card) { margin-block-start: 1px; min-block-size: 0; font-size: .9em; }
 .focus-game .bid-spin input { inline-size: clamp(3rem, 11vw, 4.25rem); }
 
 @media (orientation: portrait) and (max-height: 800px) {
@@ -263,7 +187,6 @@ dialog::backdrop { background: #061a16a0; }
     text-overflow: ellipsis;
   }
   .gc-game-page:not(.focus-game) .bid-spin input { inline-size: clamp(2.75rem, 11vw, 4.25rem); }
-  .gc-game-page:not(.focus-game) .hand-panel #actions { min-block-size: 44px; margin-block-end: 2px; }
   .gc-game-page:not(.focus-game) #actions:has(.bid-spin) { gap: 4px; }
   .gc-game-page:not(.focus-game) #actions:has(.bid-spin) > button { padding-inline: .4em; }
 }
@@ -272,41 +195,17 @@ dialog::backdrop { background: #061a16a0; }
   .focus-game .round-header { line-height: 1.25; }
 }
 
-@media (orientation: portrait) and (max-height: 800px), (orientation: landscape) and (max-height: 520px) {
-  .gc-game-page .trick-wheel {
-    --trick-column-width: calc(var(--card-width) + 8px);
-    grid-template-rows: auto;
-  }
-  .gc-game-page .trick-wheel [data-position="west"] { translate: 0 -3px; }
-  .gc-game-page .trick-wheel [data-position="east"] { translate: 0 -3px; }
-  .gc-game-page .trick-wheel [data-position="south"] { grid-area: 1 / 2; }
-  .gc-game-page .table:has(#opponents > .seat:only-child) .trick-wheel [data-position="north"] {
-    grid-area: 1 / 1;
-    translate: 0 -4px;
-  }
-  .gc-game-page .table:has(#opponents > .seat:only-child) .trick-wheel [data-position="south"] {
-    grid-area: 1 / 3;
-  }
-}
-
 @media (orientation: landscape) and (max-height: 520px) {
-  .focus-game .game-panel {
-    grid-template: "table round" auto "table hand" minmax(0, 1fr)
-      / minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .focus-game .round-header { grid-area: round; line-height: 1.2; }
-  .focus-game .table { grid-area: table; }
-  .focus-game .hand-panel { grid-area: hand; align-content: center; }
+  .gc-game-page.focus-game { --gc-page-fullscreen-inset-start: 4px; --gc-page-fullscreen-inset: 0px; }
+  .focus-game .round-header { line-height: 1.2; }
   .focus-game .bid-spin input { inline-size: 3rem; }
 }
 
 /* Keep the hand and table hint above the shared bar on short phones. */
 @media (orientation: landscape) and (max-height: 350px) {
-  .focus-game .game-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
   .focus-game #actions:has(.bid-spin) > button { padding-inline: .35em; min-inline-size: 44px; }
-  .focus-game .trick { --card-width: clamp(24px, 8.4dvh, 30px); --card-height: calc(var(--card-width) * 1.4); }
   .focus-game .contract-announcement { font-size: .9em; line-height: 1.12; }
-  .focus-game .trick .musik-stack { --musik-card-width: var(--card-width); }
+  .focus-game .trick .musik-stack { --musik-card-width: clamp(24px, 8.4dvh, 30px); }
   .focus-game .trick-felt:has(.musik-reserve:not([hidden])) { --reserve-width: 44px; }
 }
 
@@ -319,10 +218,9 @@ dialog::backdrop { background: #061a16a0; }
   border-color: var(--gc-theme-table-line, var(--line));
 }
 .focus-game #my-progress { display: none; }
-[dir="rtl"] :is(.trick-wheel, .hand, .bid-spin) { direction: ltr; }
-[dir="rtl"] :is(.card, .mini-face, .progress-count) { direction: ltr; }
+[dir="rtl"] .bid-spin { direction: ltr; }
+[dir="rtl"] .progress-count { direction: ltr; }
 .settings-backup-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.theme-preview { --card-width: 72px; --card-height: 94px; }
 .theme-preview main { display: grid; align-content: center; min-block-size: 100dvh; }
 .theme-preview .table {
   min-block-size: 314px;
@@ -330,9 +228,8 @@ dialog::backdrop { background: #061a16a0; }
   box-shadow: none;
   background: transparent;
 }
-.theme-preview .trick-wheel { grid-template-columns: repeat(3, 82px); }
-.theme-preview .hand { --gaps: 4; }
-.theme-preview .card { display: grid; place-items: center; font-size: 28px; }
+.theme-preview .trick-felt { block-size: 198px; }
+.theme-preview .hand { --gc-hand-size: 62px; }
 .theme-preview .mini-back { inline-size: 31px; block-size: 43px; }
 .theme-preview .opponents { margin-block-end: -35px; }
 

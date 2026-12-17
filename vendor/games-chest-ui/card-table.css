@@ -148,3 +148,51 @@
   }
   [data-gc-page-fullscreen] .gc-card-table > .gc-game-prompt { padding: 1px 3px; }
 }
+
+/* The outer panel keeps the score rail, actions and hand independent of the felt. */
+.gc-card-panel {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--palette-line);
+  background: var(--palette-paper);
+  padding: 6px;
+  line-height: 1.35;
+}
+.gc-card-panel__header { padding: 3px 4px 7px; min-inline-size: 0; }
+.gc-card-panel__controls { padding: 6px 6px 9px; min-inline-size: 0; }
+.gc-card-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 44px;
+  margin-block-end: 6px;
+}
+[data-gc-page-fullscreen] .gc-card-panel {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-gc-page-fullscreen] .gc-card-panel {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 5px;
+  }
+  [data-gc-page-fullscreen] .gc-card-panel > .gc-card-table { grid-area: 1 / 1 / 3; }
+  [data-gc-page-fullscreen] .gc-card-panel__header { grid-column: 2; padding-block: 0 2px; }
+  [data-gc-page-fullscreen] .gc-card-panel__controls { align-self: center; padding-inline: 3px; }
+  [data-gc-page-fullscreen] .gc-card-panel__actions {
+    gap: 3px;
+    margin-block-end: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  [data-gc-page-fullscreen] .gc-card-panel {
+    padding-block: 1px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+  [data-gc-page-fullscreen] .gc-card-panel__controls { padding-block: 0; }
+  [data-gc-page-fullscreen] .gc-card-panel__actions { margin-block-end: 2px; }
+}

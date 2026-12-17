@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <title>Games Chest</title>
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.25.1">
-<link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=1.13.13">
+<link rel="stylesheet" href="vendor/games-chest-ui/card-backs.css">
+<link rel="stylesheet" href="tysiac.css?v=1.14.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-theme-components.css?v=0.69.4">
 <link rel="stylesheet" href="theme-gallery.css">
-<script type="module" src="theme-preview.js?v=1.9.19"></script>
+  <link rel="stylesheet" href="vendor/games-chest-ui/playing-card.css?v=0.83.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/card-hand.css?v=0.83.0">
+  <link rel="stylesheet" href="vendor/games-chest-ui/card-trick.css?v=0.84.0">
+  <script defer src="vendor/games-chest-ui/playing-card.js?v=0.83.1"></script>
+  <script defer src="vendor/games-chest-ui/card-hand.js?v=0.84.0"></script>
+  <script defer src="vendor/games-chest-ui/card-trick.js?v=0.84.0"></script>
+<script type="module" src="theme-preview.js?v=1.14.0"></script>
 </head>
 <body class="theme-preview">
   <main class="gc-theme-preview-scene" inert>
@@ -18,18 +24,12 @@
         <div class="seat"><span class="seat-avatar gc-theme-panel">E</span><span class="hand-fan"><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span></span></div>
       </div>
       <div class="trick-felt gc-theme-panel gc-theme-felt">
-        <div class="trick trick-wheel">
-          <figure data-position="west"><span class="card played red">Q♥</span></figure>
-          <figure data-position="east"><span class="card played red">A♥</span></figure>
-          <figure data-position="south"><span class="card played red">K♥</span></figure>
-        </div>
+        <div class="trick"></div>
       </div>
       <div id="human"><div class="seat current"><span class="seat-avatar gc-theme-panel">S</span></div></div>
     </section>
     <div class="hand-panel">
-      <div class="hand">
-        <span class="card">9♣</span><span class="card red">10♦</span><span class="card">J♠</span><span class="card">K♣</span><span class="card red">A♥</span>
-      </div>
+      <div class="hand"></div>
     </div>
   </main>
 </body>

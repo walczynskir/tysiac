@@ -334,7 +334,7 @@ function renderActions(focusId) {
     sync();
     const spin = make('div', null, 'bid-spin');
     spin.append(decrease, input, increase);
-    if (actionType === 'bid') area.append(button(t('pass'), () => act({ type: 'pass' })));
+    if (actionType === 'bid') area.append(button(t('pass'), () => act({ type: 'pass' }), 'bid-pass'));
     area.append(spin, accept);
   } else {
     if (actions.some(action => action.type === 'pass')) {

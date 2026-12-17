@@ -1,3 +1,7 @@
+## 1.14.8
+
+- Dostępny przycisk „Pas” w licytacji ma pogrubioną etykietę i wyraźne obramowanie w kolorze tekstu motywu.
+
 ## 1.14.7
 
 - Kwota kontraktu jest w nagłówku rozdania. Wskazówka pod stołem prowadzi do pierwszej lewy.

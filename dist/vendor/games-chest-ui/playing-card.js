@@ -19,7 +19,7 @@ globalThis.GamesChestPlayingCard = (() => {
     8: [...six,[50,49],[50,99]], 9: [...eight,[50,74]], 10: [...eight,[50,41],[50,107]]
   };
 
-  function face({ rank, suit, index = rank, label, state }, format = 'full') {
+  function face({ rank, suit, index = rank, label, state }, format = 'full', { exposed = false } = {}) {
     if (Object.hasOwn(suitNames, suit)) suit = suitNames[suit];
     if (format !== 'back' && !Object.hasOwn(shapes, suit)) throw new TypeError('Unknown card suit');
     const node = document.createElement('span');
@@ -39,28 +39,34 @@ globalThis.GamesChestPlayingCard = (() => {
     }
 
     const portrait = Object.hasOwn(court, rank) ? court[rank] : null;
-    const art = portrait
-      ? '<image x="23" y="29" width="54" height="90"/>'
-      : (Object.hasOwn(positions, rank) ? positions[rank] : [[50,74]]).map(([x,y]) => pip(x,y,rank === 'A' ? 49 : 16)).join('');
-    const compactArt = portrait
-      ? '<image width="100" height="148"/>'
-      : pip(50,74,96);
+    const hand = format === 'hand';
+    const points = Object.hasOwn(positions, rank) ? positions[rank] : [[50,74]];
+    let art;
+    if (portrait) {
+      art = hand ? '<image width="100" height="148"/>' : '<image x="23" y="29" width="54" height="90"/>';
+    } else if (hand && !exposed) {
+      art = pip(50,74,96);
+    } else {
+      // Below a horizontal index the pips can use the space normally reserved for corners.
+      const size = rank === 'A' ? (hand ? 80 : 49) : (hand ? 21 : 16);
+      art = points.map(([x,y]) => pip(hand ? 50 + (x - 50) * 1.3 : x, y, size)).join('');
+    }
     const indexArt = format === 'trick' ? '<g class="gc-pc-corner">' + corner + '</g>' : corner;
     const center = format === 'trick' ? '<g class="gc-pc-art">' + art + '</g>' : art;
     node.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 148">' +
-      (format === 'hand' ? compactArt : center + indexArt + '<g transform="rotate(180 50 74)">' + indexArt + '</g>') + '</svg>';
+      (hand ? art : center + indexArt + '<g transform="rotate(180 50 74)">' + indexArt + '</g>') + '</svg>';
     if (portrait) {
       const file = new URL('court/' + portrait + '-' + suit + '.svg', assets);
       node.querySelector('image').setAttribute('href', file.href);
     }
-    if (format === 'hand' || format === 'trick') {
+    if (hand || format === 'trick') {
       const strip = document.createElement('span');
       strip.className = 'gc-pc-index';
       strip.innerHTML = '<b></b><svg viewBox="-50 -50 100 100">' + pip(0,0,100) + '</svg>';
       strip.firstChild.textContent = index;
       node.append(strip);
     }
-    if (format !== 'hand') {
+    if (!hand) {
       for (const text of node.querySelectorAll('text')) {
         text.textContent = index;
         if (index === '10') text.setAttribute('letter-spacing','-2');

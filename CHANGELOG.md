@@ -1,3 +1,7 @@
+## 1.14.6
+
+- Na końcu wachlarza i każdego z dwóch rzędów as ma teraz duży znak koloru pod wartością i małym symbolem. Karty liczbowe pokazują odpowiednią liczbę znaków.
+
 ## 1.14.5
 
 - Usunięto pozostałości ramek wokół ilustracji waletów, dam i króli.

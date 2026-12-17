@@ -5,6 +5,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from 'playwright';
 import { applyAction, legalActions, startMatch } from '../dist/engine.js';
+import { translate } from '../dist/locale.js';
 import { profileKey } from '../dist/profile.js';
 
 const browserName = process.argv[2] ?? 'chromium';
@@ -472,7 +473,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.equal((await page.locator('#trick').textContent()).trim(), '');
     const startPlay = page.locator('#table-action');
     const prompt = await page.locator('#table-hint').textContent();
-    assert.ok(prompt.trim());
+    assert.equal(prompt, translate('startPlay', language));
     assert.equal(await startPlay.getAttribute('aria-label'), prompt);
     await startPlay.tap();
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).phase, gameKey), 'play');
@@ -487,7 +488,10 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.reload();
     await startPlay.waitFor();
     const leaderName = await page.locator('#opponents .gc-player-name').getAttribute('title');
-    assert.ok(leaderName && (await startPlay.getAttribute('aria-label')).includes(leaderName));
+    const continuePrompt = translate('continueDeal', language);
+    assert.equal(await page.locator('#table-hint').textContent(), continuePrompt);
+    assert.equal(await startPlay.getAttribute('aria-label'), continuePrompt);
+    assert.ok(leaderName && (await page.locator('#status').textContent()).includes(leaderName));
     assert.equal(await page.locator('#hand button:enabled').count(), 0);
     await startPlay.tap();
     await page.locator('#trick > [data-place="north"]').waitFor();

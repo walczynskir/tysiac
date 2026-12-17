@@ -1,3 +1,7 @@
+## 1.14.11
+
+- Po deklaracji komputera pojawia się wskazówka „Kliknij stół, aby kontynuować rozdanie”, tak jak po odkryciu musika.
+
 ## 1.14.10
 
 - W lewie na wierzchu leży ostatnia zagrana karta. Wartości i kolory wcześniejszych kart pozostają widoczne, a znacznik wskazuje kartę, która bierze lewę.

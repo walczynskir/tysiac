@@ -472,9 +472,9 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.match(await page.locator('.round-contract').textContent(), new RegExp(declaredAmount + ' ·'));
     assert.equal((await page.locator('#trick').textContent()).trim(), '');
     const startPlay = page.locator('#table-action');
-    const prompt = await page.locator('#table-hint').textContent();
-    assert.equal(prompt, translate('startPlay', language));
-    assert.equal(await startPlay.getAttribute('aria-label'), prompt);
+    const continuePrompt = translate('continueDeal', language);
+    assert.equal(await page.locator('#table-hint').textContent(), continuePrompt);
+    assert.equal(await startPlay.getAttribute('aria-label'), continuePrompt);
     await startPlay.tap();
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).phase, gameKey), 'play');
 
@@ -488,7 +488,6 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.reload();
     await startPlay.waitFor();
     const leaderName = await page.locator('#opponents .gc-player-name').getAttribute('title');
-    const continuePrompt = translate('continueDeal', language);
     assert.equal(await page.locator('#table-hint').textContent(), continuePrompt);
     assert.equal(await startPlay.getAttribute('aria-label'), continuePrompt);
     assert.ok(leaderName && (await page.locator('#status').textContent()).includes(leaderName));

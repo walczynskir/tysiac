@@ -5,7 +5,7 @@ import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
-import { languages, translate } from './locale.js?v=1.14.11';
+import { languages, translate } from './locale.js?v=1.14.12';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
 import { bindCollection } from './collection-ui.js?v=1.14.0';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.14.0';
@@ -414,7 +414,7 @@ function renderMusiks() {
 }
 
 function tableHint() {
-  if (game.phase === 'contract-confirmed') return t(game.turn === 0 ? 'startPlay' : 'continueDeal');
+  if (game.phase === 'contract-confirmed') return t('continueDeal');
   if (game.phase === 'received-card') return t('acknowledgeCard');
   if (game.phase === 'trick') return t(game.turn === 0 ? 'takeTrick' : 'giveTrick');
   if (game.phase === 'musik-revealed') return t(game.turn === 0 ? 'collectMusik' : 'continueDeal');

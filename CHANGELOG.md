@@ -1,3 +1,7 @@
+## 1.14.12
+
+- Po deklaracji kontraktu pojawia się „Kliknij stół, aby kontynuować rozdanie” zarówno po wygranej licytacji gracza, jak i komputera.
+
 ## 1.14.11
 
 - Po deklaracji komputera pojawia się wskazówka „Kliknij stół, aby kontynuować rozdanie”, tak jak po odkryciu musika.

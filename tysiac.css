@@ -171,6 +171,7 @@ dialog::backdrop { background: #061a16a0; }
 }
 .focus-game .play-area {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
 }
 .focus-game:has(.game-update:not([hidden])) .play-area { min-block-size: 0; }

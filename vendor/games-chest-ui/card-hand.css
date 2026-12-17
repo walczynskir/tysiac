@@ -53,17 +53,21 @@
     opacity: clamp(0, (var(--step) / var(--w) - .74) * 100, 1);
   }
 }
-/* The exposed end of each row has room for a full portrait under the index. */
-.gc-hand-slot:last-child .gc-pc-hand:has(image) .gc-pc-index {
+/* The exposed end of each row has room for the full face under a single-line index. */
+.gc-hand-slot:last-child .gc-pc-hand .gc-pc-index {
   grid-template-columns: 100% 100%;
   align-items: center;
-  gap: 3%;
+  gap: .1em;
   font-size: min(var(--gc-index-size), var(--w) * .35);
   width: 1em;
 }
+.gc-hand-slot:last-child .gc-pc-hand > svg {
+  left: 13%;
+  top: 61%;
+  width: 74%;
+}
 .gc-hand-slot:last-child .gc-pc-hand > svg:has(image) {
   left: 19%;
-  top: 61%;
   width: 62%;
 }
 .gc-card-hand .gc-hand-slot:disabled { opacity: 1; cursor: default; }

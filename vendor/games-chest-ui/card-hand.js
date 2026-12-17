@@ -82,7 +82,7 @@ globalThis.GamesChestCardHand = (() => {
           if (card.id === focusId) focus = slot;
         }
         if (card.highlight) slot.setAttribute('data-highlight','');
-        slot.append(GamesChestPlayingCard.face(card, 'hand'));
+        slot.append(GamesChestPlayingCard.face(card, 'hand', { exposed: i === group.length - 1 }));
         const offset = i - (group.length - 1) / 2;
         const t = 2 * offset / (max - 1);
         slot.style.setProperty('--gc-offset', offset);

@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.84.3",
-  "revision": "161c18cd2369b2cbce0db3566780fb867c032486",
+  "version": "0.84.4",
+  "revision": "3d4375248b03ee3068efd0a19bc424777ac8da28",
   "game": "tysiac",
   "modules": [
     "backup",
@@ -96,9 +96,9 @@
     "classic-control-borders.css": "f5f974938624ef25d3cf49ab500fd168e61b898b52b46e8a45c26daaf2e83427",
     "shared-palettes.css": "6c8fe6f2c4b15a4577a37a5c93744e1fe35da5d907b7930f9750bd243c16fd74",
     "playing-card.css": "77c1eaacc8af85c8d493eab3d9b02f40bead19759be7e7ddf03bb65ef84a04cd",
-    "playing-card.js": "b0e9d4cae32c4d8fe1465ce33177840acc65bdf839ae2d3f705567602efc6bf7",
-    "card-hand.css": "0daa3f807fbc1b289c04b24f868d1296e3792824d295170bb3729ae3ddcd1812",
-    "card-hand.js": "2483cbb151fdddfa83ae38c90a1bc337517a5367bfd9450fd79c4bdd716c62b1",
+    "playing-card.js": "5eaf66d2fc785430b22456ec63ea56d48c44f3e7b052555e0cc5567c419026c2",
+    "card-hand.css": "5d7121478082d892e5fbcf56f9e6859811b03a7f49899792f7f6992464f7499c",
+    "card-hand.js": "853a22950d510d3537b5cf90074d812b6474efb7c2f0b467836549bba6b60389",
     "card-trick.css": "d8d033ff96fe11fc56478c3fa21da3621f879f371103d09ef14be091e12ea6af",
     "card-trick.js": "f7b7093a47b0b5967d535c3a14083460c88b986f706512055429a4711417538a",
     "card-table.css": "88c3d26719e3671dd9d709ad932e2d2a7e368ecc9435e54b73682cf13ef45b75",

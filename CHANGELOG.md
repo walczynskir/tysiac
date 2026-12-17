@@ -1,3 +1,7 @@
+## 1.14.5
+
+- Usunięto pozostałości ramek wokół ilustracji waletów, dam i króli.
+
 ## 1.14.4
 
 - W niskim pełnym ekranie powiększenie dotyczy musika. Karty zagrane do lewy wracają do wcześniejszego rozmiaru.

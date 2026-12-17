@@ -1252,14 +1252,6 @@
            style="fill:#ffffff;fill-opacity:1;stroke:none" />
       </g>
       <path
-         d="m 30,662.36218 0,360.00002 270,0"
-         id="path5865-4"
-         style="fill:none;stroke:#5555aa;stroke-width:2;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
-      <path
-         d="m 60,542.36218 270,0 0,360 0,0"
-         id="path6635-0-9"
-         style="fill:none;stroke:#5555aa;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
-      <path
          d="M 158.37442,775.2928 172,775.86218 l 0.5,-10.75 15.75,-0.25 0,10.75 13.58372,0.22248 0.0419,13.70814 -13.37562,-0.18062 -0.25,10.75 -16.09031,-0.27752 -0.0485,-10.51434 -13.36119,0.0419 z"
          id="path5269"
          style="fill:#ffff55;fill-opacity:1;stroke:none" />

@@ -2131,14 +2131,6 @@
            style="fill:none;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
       </g>
       <path
-         d="m 30,662.36218 0,360.00002 270,0"
-         id="path5865-78"
-         style="fill:none;stroke:#5555aa;stroke-width:2;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
-      <path
-         d="m 60,542.36218 270,0 0,360 0,0"
-         id="path6635-7"
-         style="fill:none;stroke:#5555aa;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0" />
-      <path
          d="m 163.36445,764.07737 33.69792,-0.38978 -0.8969,18.44967 1.15316,18.0599 -34.08231,0.51971 0.8969,-18.70954 z"
          id="path5854"
          style="fill:#000000;fill-opacity:1;stroke:none" />

@@ -43,8 +43,8 @@ globalThis.GamesChestPlayingCard = (() => {
       ? '<image x="23" y="29" width="54" height="90"/>'
       : (Object.hasOwn(positions, rank) ? positions[rank] : [[50,74]]).map(([x,y]) => pip(x,y,rank === 'A' ? 49 : 16)).join('');
     const compactArt = portrait
-      ? '<image x="32" y="86" width="36" height="58"/>'
-      : pip(51,111,40);
+      ? '<image width="100" height="148"/>'
+      : pip(50,74,96);
     const indexArt = format === 'trick' ? '<g class="gc-pc-corner">' + corner + '</g>' : corner;
     const center = format === 'trick' ? '<g class="gc-pc-art">' + art + '</g>' : art;
     node.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 148">' +

@@ -1,3 +1,7 @@
+## 1.14.7
+
+- Kwota kontraktu jest w nagłówku rozdania. Wskazówka pod stołem prowadzi do pierwszej lewy.
+
 ## 1.14.6
 
 - Na końcu wachlarza i każdego z dwóch rzędów as ma teraz duży znak koloru pod wartością i małym symbolem. Karty liczbowe pokazują odpowiednią liczbę znaków.

@@ -466,6 +466,16 @@ async function check(browser, origin, language, theme, palette = theme) {
     }
     await page.locator('#actions .primary').tap();
     assert.equal(await exchangeHand.count(), 10);
+    const declaredAmount = await page.locator('#actions .bid-spin input').inputValue();
+    await page.locator('#actions .primary').tap();
+    assert.match(await page.locator('.round-contract').textContent(), new RegExp(declaredAmount + ' ·'));
+    assert.equal((await page.locator('#trick').textContent()).trim(), '');
+    const startPlay = page.locator('#table-action');
+    const prompt = await page.locator('#table-hint').textContent();
+    assert.ok(prompt.trim());
+    assert.equal(await startPlay.getAttribute('aria-label'), prompt);
+    await startPlay.tap();
+    assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).phase, gameKey), 'play');
     const revealed = applyAction(wonBid, { type: 'musik', index: 1 }, random);
     const bombed = applyAction(revealed, { type: 'bomb' }, random);
     await page.evaluate(({ key, bombed }) => {

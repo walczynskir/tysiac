@@ -19,7 +19,7 @@ globalThis.GamesChestPlayingCard = (() => {
     8: [...six,[50,49],[50,99]], 9: [...eight,[50,74]], 10: [...eight,[50,41],[50,107]]
   };
 
-  function face({ rank, suit, index = rank, label, state }, format = 'full', { exposed = false } = {}) {
+  function face({ rank, suit, index = rank, label, state }, format = 'full', { exposed = false, band } = {}) {
     if (Object.hasOwn(suitNames, suit)) suit = suitNames[suit];
     if (format !== 'back' && !Object.hasOwn(shapes, suit)) throw new TypeError('Unknown card suit');
     const node = document.createElement('span');
@@ -32,6 +32,14 @@ globalThis.GamesChestPlayingCard = (() => {
       (y > 74 ? -w : w) / 100 + ')" fill="currentColor" d="' + shapes[suit] + '"/>';
     const corner = '<text x="13" y="21" font-size="21" text-anchor="middle" fill="currentColor"></text>' + pip(13,33,18);
     node.classList.toggle('gc-pc-red', suit === 'diamonds' || suit === 'hearts');
+    if (format === 'full' && ['top','center','bottom'].includes(band)) {
+      node.dataset.gcBand = band;
+      const strip = document.createElement('span');
+      strip.className = 'gc-pc-band';
+      strip.textContent = index + Object.keys(suitNames).find(symbol => suitNames[symbol] === suit);
+      node.append(strip);
+      return node;
+    }
     if (format === 'mini') {
       node.innerHTML = '<b></b><svg viewBox="-50 -50 100 100">' + pip(0,0,100) + '</svg>';
       node.firstChild.textContent = index;

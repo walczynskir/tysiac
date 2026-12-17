@@ -134,10 +134,10 @@
 
 /* Full exchanges can temporarily use the seat rows. Keep the prompt and
    the table action available throughout the reveal. */
-.gc-card-table[data-gc-card-reveal="large"] .gc-card-table__felt { grid-row: 2 / 5; }
+.gc-card-table[data-gc-card-reveal="large"]:not([data-gc-card-shape="square"]) .gc-card-table__felt { grid-row: 2 / 5; }
 .gc-card-table[data-gc-card-reveal="large"] [data-gc-card-seat] { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 520px) {
-  [data-gc-page-fullscreen] .gc-card-table[data-gc-card-reveal] .gc-card-table__felt { grid-row: 2 / 5; }
+  [data-gc-page-fullscreen] .gc-card-table[data-gc-card-reveal]:not([data-gc-card-shape="square"]) .gc-card-table__felt { grid-row: 2 / 5; }
   [data-gc-page-fullscreen] .gc-card-table[data-gc-card-reveal] [data-gc-card-seat] { visibility: hidden; }
 }
 
@@ -195,4 +195,253 @@
   }
   [data-gc-page-fullscreen] .gc-card-panel__controls { padding-block: 0; }
   [data-gc-page-fullscreen] .gc-card-panel__actions { margin-block-end: 2px; }
+}
+
+/* Square layout. Keep the felt and all seats in one physical coordinate system.
+   The table owns the prompt row. The game supplies only the content of the felt. */
+.gc-card-table[data-gc-card-shape="square"] {
+  --gc-theme-surface: var(--palette-felt);
+  --gc-player-avatar-size: clamp(44px, 12vw, 52px);
+  --gc-fan-width: 15px;
+  grid-template: minmax(0, 1fr) calc(2.22rem + 16px) / 100%;
+  border: 0;
+  padding: 5px 0;
+}
+[data-gc-card-shape="square"] > .gc-game-prompt {
+  grid-area: 2 / 1;
+  max-inline-size: calc(100% - 6px);
+  align-self: end;
+}
+[data-gc-card-shape="square"] > .gc-card-table__seats {
+  display: grid;
+  direction: ltr;
+  grid-area: 1 / 1;
+  place-self: stretch;
+  min-block-size: 0;
+  container: gc-places / size;
+  contain-intrinsic-block-size: clamp(300px, 100vw, 500px);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+[data-gc-card-shape="square"] .gc-card-table__seats > * {
+  --gc-side: clamp(56px, 19.2cqw, 80px);
+  --gc-edge: min(100cqw - 2 * var(--gc-side), 100cqh - 2 * var(--gc-player-avatar-size) - 18px, 355px);
+  grid-area: 1 / 1;
+}
+[data-gc-card-shape="square"] .gc-card-table__felt {
+  inline-size: var(--gc-edge);
+  block-size: var(--gc-edge);
+  border-radius: 12%;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+[data-gc-card-shape="square"] .gc-card-table__felt::before { inset: 3%; }
+/* A table-wide action lives beneath the player controls. Games may refresh
+   independent groups of seats without replacing the felt or action button. */
+.gc-card-table__players { display: contents; }
+[data-gc-card-shape="square"] .gc-card-table__seats > .gc-card-table__action { z-index: 1; }
+[data-gc-card-shape="square"] .gc-card-table__felt > .gc-card-table__action { z-index: 10; }
+[data-gc-card-shape="square"] .gc-card-table__seats { position: relative; }
+[data-gc-card-shape="square"] .gc-card-table__felt { position: relative; }
+[data-gc-card-shape="square"] :is([data-gc-card-seat="west"], [data-gc-card-seat="east"]) .gc-card-table__rack {
+  flex-direction: column;
+  align-self: start;
+  gap: 5px;
+}
+[data-gc-card-shape="square"][data-gc-card-reveal="large"] .gc-card-table__felt {
+  inline-size: min(96cqw, 440px);
+  block-size: 96cqh;
+  border-radius: 20px;
+}
+[data-gc-card-shape="square"] .gc-card-trick[data-seats="4"] > .gc-playing-card { --gc-trick-scale: .97; }
+
+[data-gc-card-shape="square"] [data-gc-card-seat] {
+  grid-area: 1 / 1;
+  --gc-distance: calc((var(--gc-edge) + var(--gc-player-avatar-size)) / 2 +
+    clamp(8px, (100cqh - var(--gc-edge) - 2 * var(--gc-player-avatar-size)) / 4, 30px));
+  margin: 0;
+  max-inline-size: none;
+  inline-size: 100%;
+  place-self: center;
+  place-items: center;
+  grid-template: "rack avatar name" auto / minmax(0,1fr) var(--gc-player-avatar-size) minmax(0,1fr);
+  gap: 8px;
+}
+[data-gc-card-shape="square"] [data-gc-card-seat="north"] { translate: 0 calc(-1 * var(--gc-distance)); }
+[data-gc-card-shape="square"] [data-gc-card-seat="south"] { translate: 0 var(--gc-distance); }
+[data-gc-card-shape="square"] [data-gc-card-seat] .gc-card-table__rack { justify-self: end; }
+[data-gc-card-shape="square"] .gc-card-table__fan { padding: 0 3px; }
+[data-gc-card-shape="square"] .gc-card-table__fan > * + * { margin-inline-start: calc(3px - var(--gc-fan-width)); }
+[data-gc-card-shape="square"] .gc-player-seat__caption[data-caption] {
+  flex-wrap: wrap;
+  max-inline-size: calc(100% - 4px);
+  justify-self: start;
+  gap: 1px 2px;
+}
+[data-gc-card-shape="square"] .gc-player-seat__caption .gc-player-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  order: 1;
+  color: var(--gc-theme-panel-ink);
+  background: var(--gc-theme-panel);
+}
+[data-gc-card-shape="square"] [data-gc-count] .gc-player-value::before {
+  content: "";
+  width: .56em;
+  height: .75em;
+  border: 1px solid;
+  border-radius: 2px;
+  box-shadow: -2px 2px 0 -1px var(--gc-theme-panel), -2px 2px currentColor;
+  margin: 0 1px 2px 2px;
+}
+[data-gc-card-shape="square"] .gc-player-seat__status { font-weight: 700; }
+[data-gc-card-shape="square"] [data-gc-move="pass"] .gc-player-seat__status {
+  color: var(--palette-ink);
+  background: var(--palette-paper);
+}
+[data-gc-card-shape="square"] [data-gc-move="card"] .gc-player-seat__status {
+  direction: ltr;
+  color: #172820;
+  background: #fffefa;
+}
+[data-gc-card-shape="square"] [data-gc-move="card"][data-gc-red] .gc-player-seat__status { color: #bd1b36; }
+
+/* All side captions live in bounded, independent tracks. No content measurement
+   or localized text can move a portrait or resize the table. */
+[data-gc-card-shape="square"] :is([data-gc-card-seat="west"], [data-gc-card-seat="east"]) {
+  --gc-offset: calc((var(--gc-edge) + var(--gc-side)) / 2);
+  inline-size: var(--gc-side);
+  grid-template: "avatar" var(--gc-player-avatar-size) "name" 22px "rack" 23px
+    "move" 21px "count" 20px / minmax(0,1fr);
+  gap: 2px;
+  translate: var(--gc-offset) 0;
+}
+[data-gc-card-shape="square"] [data-gc-card-seat="west"] { translate: calc(-1 * var(--gc-offset)) 0; }
+[data-gc-card-shape="square"] :is([data-gc-card-seat="west"], [data-gc-card-seat="east"]) .gc-player-seat__caption {
+  display: contents;
+}
+[data-gc-card-shape="square"] :is([data-gc-card-seat="west"], [data-gc-card-seat="east"]) .gc-player-name {
+  grid-area: name;
+  inline-size: calc(100% - 3px);
+}
+[data-gc-card-shape="square"] [data-gc-card-seat] .gc-player-name bdi { padding-inline: 2px; }
+[data-gc-card-shape="square"] :is([data-gc-card-seat="west"], [data-gc-card-seat="east"]) .gc-card-table__rack {
+  justify-self: center;
+}
+[data-gc-card-shape="square"] :is([data-gc-card-seat="west"], [data-gc-card-seat="east"]) .gc-card-table__fan { padding: 0; }
+[data-gc-card-shape="square"] .gc-player-seat__status {
+  grid-area: move;
+  max-inline-size: calc(100% - 4px);
+  padding-inline: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-gc-card-shape="square"] .gc-player-value { grid-area: count; }
+[data-gc-card-shape="square"] [data-gc-card-seat]:not(:has(.gc-player-seat__status)) .gc-player-value { grid-area: move; }
+[data-gc-card-shape="square"] [data-gc-empty-rack]:not(:has(.gc-player-seat__status)) .gc-player-value {
+  grid-area: rack;
+}
+@container gc-places (width < 350px) {
+  [data-gc-card-shape="square"] .gc-card-table__seats > * { --gc-side: 56px; }
+  [data-gc-card-shape="square"] :is([data-gc-card-seat="north"], [data-gc-card-seat="south"]) .gc-player-name { inline-size: 100%; }
+  [data-gc-card-shape="square"] :is([data-gc-card-seat="north"], [data-gc-card-seat="south"]) .gc-player-name bdi { justify-self: start; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .gc-card-table[data-gc-card-shape="square"] {
+    --gc-player-avatar-size: 44px;
+    grid-template-rows: minmax(0,1fr) calc(2.22rem + 12px);
+  }
+  [data-gc-card-shape="square"] .gc-card-table__seats > * {
+    --gc-edge: min(100cqw - 2 * var(--gc-side), 100cqh - 102px, 330px);
+  }
+  [data-gc-card-shape="square"] [data-gc-card-seat] { --gc-distance: calc((var(--gc-edge) + 56px) / 2); }
+}
+
+/* A single hand budget for either layout. On short screens the lower row
+   covers only the foot of the upper cards, leaving both indices exposed. */
+.gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-hand {
+  --gc-hand-size: clamp(38px, min(15vw, 7.3dvh), 64px);
+  --gc-hand-row-size: clamp(26px, min(10vw, 4.65dvh), 45px);
+  --gc-fan-space: calc(var(--gc-hand-size) * 1.48 + 6px);
+  --gc-row-space: calc(var(--gc-hand-row-size) * 2.96 + 11px);
+  block-size: max(var(--gc-fan-space), min(var(--gc-row-space), 100dvh - 565px));
+}
+.gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-hand[data-layout="rows"] {
+  --gc-hand-lift: -3px;
+  grid-template-rows: minmax(0,1fr) auto;
+  align-items: start;
+  gap: 0;
+}
+.gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-panel__actions .gc-trump-picker__options { gap: 4px; }
+.gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-panel__actions .gc-trump-picker__alternative { flex-basis: auto; }
+.gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-panel__actions .gc-trump-picker__no-trump { padding: 2px 5px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-hand {
+    --gc-hand-size: min(13.5dvh, 58px);
+    --gc-hand-row-size: min(8.7dvh, 38px);
+    block-size: calc(var(--gc-hand-row-size) * 2.96 + 8px);
+  }
+  .gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-hand-row { --rise: 1px; }
+  .gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-panel__actions .gc-trump-picker__options { gap: 2px; }
+  .gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-panel__actions .gc-trump-picker__no-trump { padding: 2px; }
+}
+
+/* On a low screen both full-width bars share the height with the game.
+   Only reclaim the missing north seat when the square would be too small. */
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-gc-page-fullscreen] .gc-card-panel:has(> [data-gc-card-shape="square"]) .gc-card-table {
+    padding-block: 4px;
+    grid-template-rows: minmax(0, 1fr) calc(2.22rem + 11px);
+  }
+  [data-gc-page-fullscreen] [data-gc-card-shape="square"][data-gc-card-reveal] .gc-card-table__felt {
+    inline-size: 96cqw;
+    block-size: 96cqh;
+    border-radius: 16px;
+  }
+}
+@container gc-places (height < 218px) {
+  [data-gc-card-shape="square"] .gc-card-table__seats:not(:has([data-gc-card-seat="north"])) > * {
+    --gc-edge: min(100cqw - 2 * var(--gc-side), 100cqh - 60px);
+    --gc-origin: -24px;
+  }
+  [data-gc-card-shape="square"]:not([data-gc-card-reveal]) .gc-card-table__felt { translate: 0 var(--gc-origin, 0px); }
+  [data-gc-card-shape="square"] [data-gc-card-seat="south"] { translate: 0 calc(var(--gc-distance) + var(--gc-origin, 0px)); }
+  [data-gc-card-shape="square"] :is([data-gc-card-seat="west"], [data-gc-card-seat="east"]) {
+    grid-template-rows: var(--gc-player-avatar-size) 20px 21px 20px 18px;
+    gap: 1px;
+  }
+}
+
+/* On short screens reserve the top of the control column for the toolbar.
+   This gives the seats the full height down to the shared score rail. */
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 420px) {
+  .gc-game-page[data-gc-page-fullscreen] :is(.gc-game-page__main, [data-gc-page-rail]):has(> .gc-card-panel[data-gc-split-toolbar]) {
+    --gc-controls-width: max(288px, 52%);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  [data-gc-page-fullscreen] [data-gc-page-part="toolbar"]:has(+ .gc-card-panel[data-gc-split-toolbar]) {
+    grid-area: 1 / 1;
+    place-self: start end;
+    width: var(--gc-controls-width);
+    margin: 3px 6px;
+    z-index: 3;
+  }
+  [data-gc-page-fullscreen] .gc-card-panel[data-gc-split-toolbar] {
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1fr) var(--gc-controls-width);
+    gap: 3px;
+  }
+  [data-gc-page-fullscreen] .gc-card-panel[data-gc-split-toolbar] .gc-card-panel__header {
+    padding-block-start: 51px;
+  }
+}
+
+/* A three-digit meld must clear the edit affordance on the side seats. */
+@container gc-trick (width < 160px) {
+  [data-gc-card-shape="square"] .gc-card-trick[data-seats="3"] [data-note]::before {
+    padding-inline: 1px;
+    font-size: .68rem;
+  }
 }

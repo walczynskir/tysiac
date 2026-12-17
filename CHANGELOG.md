@@ -1,3 +1,7 @@
+## 1.14.2
+
+- Na końcu wachlarza i każdego rzędu większa ilustracja waleta, damy lub króla jest wyśrodkowana pod wartością i symbolem koloru.
+
 ## 1.14.1
 
 - W ręce gracza ilustracje figur są wyśrodkowane obok wartości karty. Duży symbol koloru jest zwrócony do gracza.

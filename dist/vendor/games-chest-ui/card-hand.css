@@ -53,6 +53,19 @@
     opacity: clamp(0, (var(--step) / var(--w) - .74) * 100, 1);
   }
 }
+/* The exposed end of each row has room for a full portrait under the index. */
+.gc-hand-slot:last-child .gc-pc-hand:has(image) .gc-pc-index {
+  grid-template-columns: 100% 100%;
+  align-items: center;
+  gap: 3%;
+  font-size: min(var(--gc-index-size), var(--w) * .35);
+  width: 1em;
+}
+.gc-hand-slot:last-child .gc-pc-hand > svg:has(image) {
+  left: 19%;
+  top: 61%;
+  width: 62%;
+}
 .gc-card-hand .gc-hand-slot:disabled { opacity: 1; cursor: default; }
 .gc-hand-slot:disabled .gc-playing-card { color: #53584f; background: #e6e3d8; }
 .gc-hand-slot:disabled .gc-pc-red { color: #704650; }

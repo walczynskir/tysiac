@@ -10,7 +10,11 @@
   min-inline-size: 0;
   min-block-size: 0;
   display: grid;
-  grid-template: auto minmax(0, var(--gc-oval-height)) auto auto / minmax(0, 520px);
+  /* Equal flexible tracks centre the seats and felt above the status row.
+     Reserve room for two lines when possible, keeping a single line compact. */
+  grid-template-columns: minmax(0, 520px);
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, var(--gc-oval-height))
+    auto minmax(0, 1fr) minmax(max-content, var(--gc-prompt-space, auto));
   place-content: center;
   justify-items: center;
   padding: 11px 9px;
@@ -33,7 +37,7 @@
 }
 .gc-card-table__seats { display: contents; }
 .gc-card-table__felt {
-  grid-area: 2 / 1;
+  grid-area: 3 / 1;
   display: grid;
   place-items: center;
   grid-template-rows: minmax(0, 1fr);
@@ -41,10 +45,10 @@
   min-block-size: 0;
   min-inline-size: 0;
 }
-.gc-card-table > .gc-game-prompt { grid-area: 4 / 1; }
+.gc-card-table > .gc-game-prompt { grid-area: 6 / 1; align-self: end; }
 
 [data-gc-card-seat] {
-  grid-area: 1 / 1;
+  grid-area: 2 / 1;
   position: relative;
   z-index: 2;
   pointer-events: none;
@@ -66,7 +70,7 @@
 }
 [data-gc-card-seat="east"] :is(.gc-player-seat__caption, .gc-card-table__rack) { flex-direction: row-reverse; }
 [data-gc-card-seat="south"] {
-  grid-area: 3 / 1;
+  grid-area: 4 / 1;
   grid-template: "rack avatar name" auto / minmax(0, 1fr) var(--gc-player-avatar-size) minmax(0, 1fr);
   inline-size: min(100%, 300px);
   max-inline-size: none;
@@ -99,13 +103,16 @@
   border: 1px solid var(--card-back-edge);
 }
 
+/* Two A+ lines (.92rem × 1.2), rounded up, plus the gap and text padding. */
+[data-gc-page-fullscreen] .gc-card-table { --gc-prompt-space: calc(2.22rem + 16px); }
+
 /* Reserve space for the actual hand and controls on a short phone. */
 @media (max-width: 370px), (orientation: landscape) and (max-height: 520px) {
   .gc-card-table {
     --gc-player-avatar-size: 44px;
     --gc-fan-width: 16px;
     --gc-oval-gap: 8px;
-    padding: 7px;
+    padding: 7px 7px 10px;
   }
   [data-gc-card-seat]:not([data-gc-card-seat="south"]) {
     grid-template-rows: auto 23px;
@@ -120,20 +127,24 @@
   [data-gc-page-fullscreen] .gc-card-table {
     --gc-oval-height: clamp(48px, 100dvh - 250px, 184px);
     --gc-oval-gap: 6px;
-    padding: 4px 6px;
+    --gc-prompt-space: calc(2.22rem + 14px);
+    padding: 4px 6px 10px;
   }
 }
 
 /* Full exchanges can temporarily use the seat rows. Keep the prompt and
    the table action available throughout the reveal. */
-.gc-card-table[data-gc-card-reveal="large"] .gc-card-table__felt { grid-row: 1 / 4; }
+.gc-card-table[data-gc-card-reveal="large"] .gc-card-table__felt { grid-row: 2 / 5; }
 .gc-card-table[data-gc-card-reveal="large"] [data-gc-card-seat] { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 520px) {
-  [data-gc-page-fullscreen] .gc-card-table[data-gc-card-reveal] .gc-card-table__felt { grid-row: 1 / 4; }
+  [data-gc-page-fullscreen] .gc-card-table[data-gc-card-reveal] .gc-card-table__felt { grid-row: 2 / 5; }
   [data-gc-page-fullscreen] .gc-card-table[data-gc-card-reveal] [data-gc-card-seat] { visibility: hidden; }
 }
 
 @media (orientation: landscape) and (max-height: 350px) {
-  [data-gc-page-fullscreen] .gc-card-table { padding-block: 3px 1px; }
+  [data-gc-page-fullscreen] .gc-card-table {
+    --gc-prompt-space: calc(2.22rem + 12px);
+    padding-block: 3px clamp(5px, 100dvh - 295px, 10px);
+  }
   [data-gc-page-fullscreen] .gc-card-table > .gc-game-prompt { padding: 1px 3px; }
 }

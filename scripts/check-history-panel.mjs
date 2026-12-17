@@ -38,7 +38,7 @@ for (let i = 0; i < 500; i++) {
 }
 assert.ok(match.round >= 3);
 assert.equal(match.phase, 'play');
-assert.ok(match.history[0].tricks.length >= 8);
+assert.ok(match.history[0].tricks.length >= 9);
 assert.equal(match.turn, 0);
 assert.equal(match.trick.length, 1);
 
@@ -110,14 +110,16 @@ async function check(browser, origin, language, theme, palette = theme) {
     const scoreHandle = score.locator('[data-gc-history-close]');
     const oldDeal = history.locator('details[data-deal="1"]');
     const scroll = history.locator('[data-gc-history-scroll]');
-    const anchor = history.locator('[data-gc-history-anchor="trick-1-6"]');
+    // Compact mini cards fit more tricks on screen. Leave enough rows below the
+    // anchor to exercise a full scroll gesture after rotating back to portrait.
+    const anchor = history.locator('[data-gc-history-anchor="trick-1-9"]');
     const pageWidth = () => page.evaluate(() => document.documentElement.clientWidth);
     const anchorOffset = () => anchor.evaluate(row => {
       const area = row.closest('[data-gc-history-scroll]');
       return row.getBoundingClientRect().top - area.getBoundingClientRect().top - area.clientTop;
     });
     const waitForAnchorOffset = offset => page.waitForFunction(expected => {
-      const row = document.querySelector('[data-gc-history-anchor="trick-1-6"]');
+      const row = document.querySelector('[data-gc-history-anchor="trick-1-9"]');
       const area = row.closest('[data-gc-history-scroll]');
       return Math.abs(row.getBoundingClientRect().top - area.getBoundingClientRect().top - area.clientTop - expected) <= 2;
     }, offset);
@@ -440,11 +442,11 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.ok(Math.abs(firstBack[0] - secondBack[0]) < firstBack[2], 'cards overlap within each musik');
     await musiks.nth(1).tap();
     assert.equal(await musiks.nth(0).locator('.mini-back').count(), 2);
-    assert.equal(await musiks.nth(1).locator('.card').count(), 2);
+    assert.equal(await musiks.nth(1).locator('.gc-playing-card').count(), 2);
     assert.deepEqual(await stackGeometry(), covered, 'the selected cards reveal in place and the second pile stays put');
     assert.ok(await page.locator('#table-action').evaluate(button => document.activeElement === button));
     await page.reload();
-    await musiks.nth(1).locator('.card').first().waitFor();
+    await musiks.nth(1).locator('.gc-playing-card').first().waitFor();
     assert.equal(await musiks.nth(0).locator('.mini-back').count(), 2);
     const reserve = page.locator('#musik-reserve');
     assert.ok(await reserve.isHidden());
@@ -455,6 +457,14 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.reload();
     await reserve.waitFor();
     assert.equal(await reserve.locator('.mini-back').count(), 2);
+    const exchangeHand = page.locator('#hand button');
+    assert.equal(await exchangeHand.count(), 12);
+    for (const index of [0, 1]) {
+      await exchangeHand.nth(index).locator('.gc-pc-index b').tap();
+      assert.equal(await page.locator('#hand [aria-pressed=true]').count(), index + 1);
+    }
+    await page.locator('#actions .primary').tap();
+    assert.equal(await exchangeHand.count(), 10);
     const revealed = applyAction(wonBid, { type: 'musik', index: 1 }, random);
     const bombed = applyAction(revealed, { type: 'bomb' }, random);
     await page.evaluate(({ key, bombed }) => {
@@ -504,6 +514,20 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.waitForFunction(() => window.innerWidth === 568 && document.body.hasAttribute('data-gc-page-fullscreen'));
     await checkShortScreen();
     await checkTableClearance();
+    assert.equal(await page.locator('#hand').getAttribute('data-layout'), 'fan');
+    await toolbarAction(page, 'settings-button');
+    await page.locator('#hand-layout').selectOption('rows');
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 568, height: 300 });
+    await page.waitForFunction(() => window.innerHeight === 300);
+    assert.equal(await page.locator('#hand .gc-hand-row').count(), 2);
+    const railTop = (await scoreButton.boundingBox()).y;
+    for (const card of await page.locator('#hand button').all()) {
+      const area = await card.boundingBox();
+      assert.ok(area.y + area.height <= railTop + 1, 'both rows clear the score rail');
+    }
+    await page.reload();
+    await page.locator('#hand[data-layout=rows] button').first().waitFor();
     assert.deepEqual(errors, []);
     console.log(`Tysiąc · ${browserName} · ${language} · ${theme} · 320 × 640 / 568 × 310 · A+ · ruch, obrót, fokus i zapis OK`);
   } finally {

@@ -1,6 +1,10 @@
 export const languages = ["pl","en","de","es","fr","it","uk","ar","hi","zh-Hans"];
 
 const copy = {
+  handLayout: ["Układ kart w ręce","Hand layout","Kartenanordnung","Cartas en la mano","Disposition des cartes","Disposizione delle carte","Розклад карт у руці","ترتيب أوراق اليد","पत्तों की व्यवस्था","手牌布局"],
+  handFan: ["Wachlarz","Fan","Fächer","Abanico","Éventail","Ventaglio","Віяло","مروحة","पंखा","扇形"],
+  handRows: ["Dwa rzędy","Two rows","Zwei Reihen","Dos filas","Deux rangées","Due file","Два ряди","صفّان","दो पंक्तियाँ","两行"],
+  handLayoutDetail: ["W dwóch rzędach karty mniej na siebie nachodzą. Łatwiej wybrać kartę na małym ekranie.","Cards overlap less in two rows, making them easier to pick on small screens.","In zwei Reihen überlappen sich die Karten weniger. Auf kleinen Bildschirmen sind sie so leichter auszuwählen.","En dos filas las cartas se superponen menos y es más fácil elegirlas en pantallas pequeñas.","Sur deux rangées, les cartes se chevauchent moins et sont plus faciles à choisir sur un petit écran.","Su due file le carte si sovrappongono meno ed è più facile sceglierle su schermi piccoli.","У двох рядах карти менше перекривають одна одну. На малому екрані їх легше вибирати.","تتداخل الأوراق بدرجة أقل في صفّين، مما يسهّل اختيارها على الشاشات الصغيرة.","दो पंक्तियों में पत्ते एक दूसरे को कम ढकते हैं। छोटी स्क्रीन पर पत्ता चुनना आसान होता है।","分两行显示时，手牌重叠较少，在小屏幕上更方便选牌。"],
   "title": ["Tysiąc","Thousand","Tausend","Mil","Mille","Mille","Тисяча","الألف","हज़ार","一千分"],
   "contrast": ["Kontrast","Contrast","Kontrast","Contraste","Contraste","Contrasto","Контраст","تباين","कॉन्ट्रास्ट","高对比度"],
   "large": ["Większy tekst","Larger text","Größerer Text","Texto más grande","Texte agrandi","Testo più grande","Більший текст","نص أكبر","बड़ा टेक्स्ट","大号文字"],

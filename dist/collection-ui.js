@@ -1,5 +1,5 @@
 import { featuredThemes, rewardProgress, rewards, themes } from './themes.js?v=1.4.5';
-import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=1.7.0';
+import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=1.14.0';
 
 const $ = id => document.getElementById(id);
 const themeSlot = id => ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id;
@@ -40,7 +40,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
         };
       }),
       featured: featuredThemes, current: prefs.theme, trigger: selector,
-      preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.9.19', label),
+      preview: ({ id, label }) => GamesChestThemeGallery.frame('theme-preview.html?theme=' + id + '&v=1.14.0', label),
       choose: updateTheme, onClose: resume
     });
   }
@@ -160,6 +160,7 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
       const merged = mergeProgress(getProgress(), pending.progress);
       const { preferences, skipped } = GamesChestPreferences.resolveTheme(pending.preferences, prefs.theme,
         value => themes.includes(value), value => !Object.hasOwn(rewards, value) || merged.unlocked.includes(value));
+      preferences.handLayout ??= prefs.handLayout;
       preferences.avatarEditingLocked ??= prefs.avatarEditingLocked;
       const saved = saveProfile(preferences, merged);
       if (saved) render();

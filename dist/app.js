@@ -5,10 +5,10 @@ import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
-import { languages, translate } from './locale.js?v=1.13.12';
+import { languages, translate } from './locale.js?v=1.14.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.9.19';
-import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.7.0';
+import { bindCollection } from './collection-ui.js?v=1.14.0';
+import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.14.0';
 
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -21,8 +21,9 @@ const legacyPrefs = load('games-chest-tysiac.prefs.v1', {});
 const { prefs: storedPrefs = legacyPrefs, progress: storedProgress } = load(profileKey, {});
 const { bombEnabled, ...settings } = storedPrefs;
 const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, limitBidding: true, difficulty: 'medium',
-  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true, avatarEditingLocked: false,
+  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true, handLayout: 'fan', avatarEditingLocked: false,
   names: ['', '', ''], ...settings };
+if (!backupSchema.options.handLayout(prefs.handLayout)) prefs.handLayout = 'fan';
 if (!languages.includes(prefs.language)) prefs.language = 'pl';
 if (!themes.includes(prefs.theme)) prefs.theme = 'classic';
 if (!backupSchema.options.bombBidLimit(prefs.bombBidLimit)) prefs.bombBidLimit = null;
@@ -131,9 +132,9 @@ function schedule() {
 
 function act(action, human = true) {
   const player = game.turn;
-  const previousCards = [...$('trick').querySelectorAll('.played')];
+  const previousCards = [...$('trick').querySelectorAll('.gc-pc-trick')];
   const source = action.type === 'play' && (player === 0
-    ? [...$('hand').children].find(node => node.dataset.card === action.card)
+    ? [...$('hand').querySelectorAll('[data-card]')].find(node => node.dataset.card === action.card)
     : $('opponents').children[player - 1]?.querySelector('.gc-card-table__fan'));
   const origin = source && source.getBoundingClientRect();
   const next = applyAction(game, action, Math.random, bombMode);
@@ -164,7 +165,7 @@ function act(action, human = true) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) return;
   if (origin) {
-    const card = $('trick').lastElementChild.querySelector('.card');
+    const card = $('trick').lastElementChild;
     flyCard(card, origin, card.getBoundingClientRect());
   }
   if (collected.length) {
@@ -185,7 +186,7 @@ function flyCard(node, start, end, collecting = false) {
   const y = end.top + end.height / 2 - start.top - start.height / 2;
   const frames = collecting
     ? [{ transform: 'none' }, { transform: `translate(${x}px,${y}px) scale(.38)`, opacity: .2 }]
-    : [{ transform: `translate(${-x}px,${-y}px) scale(.55)` }, { transform: 'none' }];
+    : [{ translate: `${-x}px ${-y}px`, scale: .55 }, { translate: '0px 0px', scale: 1 }];
   const animation = node.animate(frames, { duration: cardFlightDuration, easing: 'cubic-bezier(.2,.75,.3,1)' });
   if (collecting) animation.finished.then(() => node.remove(), () => node.remove());
 }
@@ -205,6 +206,10 @@ function inAuction() {
   return ['bid', 'musik'].includes(game.phase);
 }
 
+function placeFor(player) {
+  return player === 0 ? 'south' : game.players === 2 ? 'north' : player === 1 ? 'west' : 'east';
+}
+
 function seat(player) {
   let value;
   if (inAuction()) {
@@ -219,10 +224,7 @@ function seat(player) {
     badge.setAttribute('role', 'img');
     badge.setAttribute('aria-label', badge.title);
   }
-  const visible = Math.min(game.hands[player].length, 8);
-  const cards = player === 0 ? game.hands[0].slice(0, visible).map(card =>
-    make('span', cardLabel(card), ['♥', '♦'].includes(suitOf(card)) ? 'mini-face red' : 'mini-face')
-  ) : visible;
+  const cards = player ? Math.min(game.hands[player].length, 8) : 0;
   const stack = make('div', null, 'trick-stack');
   const won = game.tricksWon[player];
   if (won) {
@@ -238,7 +240,7 @@ function seat(player) {
   }
   const node = createCardTableSeat({
     avatar: avatar.avatar(player), name: name(player), value, badge,
-    place: player === 0 ? 'south' : game.players === 2 ? 'north' : player === 1 ? 'west' : 'east',
+    place: placeFor(player),
     cards, pile: stack,
     active: game.turn === player && !['trick', 'round', 'finished'].includes(game.phase),
     winner: game.turn === player && game.phase === 'trick'
@@ -253,17 +255,15 @@ function cardLabel(card) {
   const rank = ranks[prefs.language]?.['JQKA'.indexOf(card[0])];
   return rank ? rank + card.slice(1) : card;
 }
-function cardNode(card, handler) {
-  const node = handler ? button(cardLabel(card), handler, 'card') : make('span', cardLabel(card), 'card played');
-  if (['♥', '♦'].includes(suitOf(card))) node.classList.add('red');
-  return node;
+function describeCard(card) {
+  const label = cardLabel(card);
+  return { id: card, rank: card.slice(0, -1), suit: suitOf(card), index: label.slice(0, -1), label };
 }
 
-function renderActions() {
+function renderActions(focusId) {
   const area = $('actions');
   const hand = $('hand');
   const cards = game.hands[0];
-  hand.style.setProperty('--gaps', Math.max(1, cards.length - 1));
   area.replaceChildren();
   if (game.phase === 'finished') {
     const newGame = button(t('new'), event => openNewGame(true, event.currentTarget), 'primary gc-theme-action');
@@ -274,33 +274,31 @@ function renderActions() {
   const actions = game.turn === 0 || ['trick', 'round'].includes(game.phase) ? legalActions(game, bombMode) : [];
   const discardPairs = actions.filter(action => action.type === 'bury-pair');
   const choosingDiscards = discardPairs.length > 0;
-  hand.replaceChildren(...cards.map((card, index) => {
-    const options = choosingDiscards ? [] : actions.filter(action => action.card === card);
-    const node = cardNode(card, () => {
+  const optionsFor = card => actions.filter(action => action.card === card);
+  GamesChestCardHand.render(hand, cards.map(card => {
+    const options = optionsFor(card);
+    return {
+      ...describeCard(card),
+      disabled: choosingDiscards ? discardSelection.size === 2 && !discardSelection.has(card) : !options.length,
+      selected: choosingDiscards ? discardSelection.has(card) : undefined,
+      expanded: options.length > 1 ? chosen === card : undefined,
+      highlight: game.phase === 'received-card' && game.receivedCard === card
+    };
+  }), {
+    layout: prefs.handLayout, focusId,
+    onChoose(card) {
+      const options = optionsFor(card);
       if (choosingDiscards) {
         if (!discardSelection.delete(card) && discardSelection.size < 2) discardSelection.add(card);
-        renderActions();
-        hand.children[index].focus({ preventScroll: true });
+        renderActions(card);
       } else if (options.length === 1) act(options[0]);
       else {
         chosen = chosen === card ? null : card;
-        renderActions();
-        if (chosen) area.firstElementChild?.focus();
+        renderActions(card);
+        if (chosen) area.firstElementChild?.focus({ preventScroll: true });
       }
-    });
-    const label = cardLabel(card);
-    node.setAttribute('aria-label', label);
-    node.replaceChildren(make('span', label.slice(0, -1)), make('span', label.at(-1)));
-    const offset = cards.length > 1 ? 2 * index / (cards.length - 1) - 1 : 0;
-    node.style.setProperty('--angle', offset * 8 + 'deg');
-    node.style.setProperty('--drop', Math.abs(offset) ** 2 * 6 + 'px');
-    node.dataset.card = card;
-    node.classList.toggle('received-card', game.phase === 'received-card' && game.receivedCard === card);
-    node.disabled = choosingDiscards ? discardSelection.size === 2 && !discardSelection.has(card) : !options.length;
-    if (choosingDiscards) node.setAttribute('aria-pressed', String(discardSelection.has(card)));
-    if (options.length > 1) node.setAttribute('aria-expanded', String(chosen === card));
-    return node;
-  }));
+    }
+  });
   if (choosingDiscards) {
     const pair = discardPairs.find(action => discardSelection.has(action.first) && discardSelection.has(action.second));
     const discard = button(t('buryPair'), () => act(pair), 'primary gc-theme-action');
@@ -377,7 +375,7 @@ function musikStack(cards, index, revealed) {
     const stack = make('div', null, 'musik-stack');
     stack.setAttribute('role', 'group');
     stack.setAttribute('aria-label', t('shown'));
-    stack.append(...cards.map(card => cardNode(card)));
+    stack.append(...cards.map(card => GamesChestPlayingCard.face(describeCard(card))));
     return stack;
   }
   const canChoose = game.phase === 'musik' && game.turn === 0;
@@ -474,12 +472,9 @@ function renderHistoryTricks(number, tricks) {
     cards.style.setProperty('--players', game.players);
     for (const { player, card, meld } of trick.cards.slice().sort((a, b) => a.player - b.player)) {
       const item = make('li', null, player === trick.winner ? 'took-trick' : '');
-      const face = cardNode(card);
-      if (player === trick.winner) {
-        const mark = make('span', '✓', 'trick-mark');
-        mark.setAttribute('aria-hidden', 'true');
-        face.append(mark);
-      }
+      const face = GamesChestPlayingCard.face({
+        ...describeCard(card), state: player === trick.winner ? 'winner' : undefined
+      }, 'mini');
       item.append(make('bdi', name(player)), face);
       if (meld) item.append(make('span', '+' + marriages[suitOf(card)]));
       cards.append(item);
@@ -566,6 +561,7 @@ function render() {
   $('bomb-mode').value = prefs.bombMode;
   $('bomb-bid-limit').value = prefs.bombBidLimit ?? '';
   $('trick-history-enabled').checked = prefs.trickHistory;
+  $('hand-layout').value = prefs.handLayout;
   $('newest-scores').checked = prefs.newestScores;
   $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
   $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
@@ -595,27 +591,22 @@ function render() {
   } else {
     contract.append(t('contract') + ' ' + game.contract + ' · ', bidder);
   }
-  $('round-info').replaceChildren(
-    make('strong', `${t('round')} ${game.round}${game.pagat ? ' · Pagat' : ''}`), trump,
-    dealer, contract
-  );
-  $('trick').classList.toggle('trick-wheel', game.trick.length > 0);
-  $('trick').replaceChildren(...game.trick.map(play => {
-    const figure = make('figure');
-    figure.dataset.position = play.player === 0 ? 'south' : game.players === 2 ? 'north' : play.player === 1 ? 'west' : 'east';
-    const card = cardNode(play.card);
-    if (game.phase === 'trick' && play.player === game.turn) {
-      figure.classList.add('winning-card');
-      const mark = make('span', '✓', 'trick-mark');
-      mark.setAttribute('aria-hidden', 'true');
-      card.append(mark);
-    }
-    card.setAttribute('role', 'img');
-    card.setAttribute('aria-label', `${name(play.player)} · ${cardLabel(play.card)}`);
-    figure.append(card);
-    if (play.meld) figure.append(make('figcaption', `+${marriages[suitOf(play.card)]}`));
-    return figure;
-  }));
+  const heading = make('div', null, 'round-heading');
+  heading.append(make('strong', `${t('round')} ${game.round}${game.pagat ? ' · Pagat' : ''}`), trump);
+  $('round-info').replaceChildren(heading, dealer, contract);
+  const trick = $('trick');
+  if (game.trick.length) {
+    GamesChestCardTrick.render(trick, game.trick.map(play => {
+      const card = describeCard(play.card);
+      const note = play.meld ? '+' + marriages[card.suit] : '';
+      card.label = [name(play.player), card.label, note].filter(Boolean).join(' · ');
+      return { place: placeFor(play.player), card, note, winner: game.phase === 'trick' && play.player === game.turn };
+    }), { seats: game.players });
+  } else {
+    trick.replaceChildren();
+    trick.classList.remove('gc-card-trick');
+    delete trick.dataset.seats;
+  }
   if (game.phase === 'contract-confirmed') {
     const label = t('confirmedContract')
       .replace(/\{(player|amount)\}/g, (_, field) => field === 'player' ? name(game.bidder) : game.contract);
@@ -627,6 +618,7 @@ function render() {
     : status();
   if ($('status').textContent !== message) $('status').textContent = message;
   const received = $('received-card');
+  $('status').hidden = game.phase === 'received-card';
   received.hidden = !game.receivedCard;
   if (game.receivedCard) {
     const label = t('receivedCard').replace('{player}', () => name(game.bidder));
@@ -678,6 +670,7 @@ $('lock-avatar-editing').onchange = event => updatePref('avatarEditingLocked', e
 $('bomb-mode').onchange = event => updatePref('bombMode', event.target.value);
 $('bomb-bid-limit').onchange = event => updatePref('bombBidLimit', event.target.value === '' ? null : Number(event.target.value));
 $('trick-history-enabled').onchange = event => updatePref('trickHistory', event.target.checked);
+$('hand-layout').onchange = event => updatePref('handLayout', event.target.value);
 $('newest-scores').onchange = event => updatePref('newestScores', event.target.checked);
 const openBombConfirmation = GamesChestDialogWindow.mountConfirmation($('bomb-dialog'), {
   restoreFocus(opener) {

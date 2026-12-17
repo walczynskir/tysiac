@@ -1,3 +1,7 @@
+## 1.14.0
+
+- Karty, lewy i panel rozgrywki korzystają ze wspólnego układu z 3–5–8. W Ustawieniach możesz zmienić wachlarz na dwa rzędy.
+
 ## 1.13.14
 
 - Wskazówka jest przy dolnej krawędzi panelu. Gracze i sukno są wyśrodkowani w przestrzeni nad nią.

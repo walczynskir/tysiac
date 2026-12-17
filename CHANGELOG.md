@@ -1,3 +1,7 @@
+## 1.15.0
+
+- Historia lew pokazuje znacznik „Wist” przy karcie otwierającej, także w zapisanych rozdaniach.
+
 ## 1.14.13
 
 - Przy kwadratowym stole we dwoje siedzisz naprzeciw przeciwnika, a we troje przeciwnicy zajmują miejsca po bokach. Podczas wyboru musika karty odkrywają się na miejscu.

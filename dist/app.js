@@ -5,7 +5,7 @@ import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
-import { languages, translate } from './locale.js?v=1.14.12';
+import { languages, translate } from './locale.js?v=1.15.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
 import { bindCollection } from './collection-ui.js?v=1.14.0';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.14.0';
@@ -477,12 +477,16 @@ function renderHistoryTricks(number, tricks) {
     const heading = make('p', `${t('trick')} ${index + 1} · ${t('trickWinner')} ${name(trick.winner)}`);
     const cards = make('ul', null, 'history-trick-cards');
     cards.style.setProperty('--players', game.players);
+    const leader = trick.cards[0]?.player;
     for (const { player, card, meld } of trick.cards.slice().sort((a, b) => a.player - b.player)) {
       const item = make('li', null, player === trick.winner ? 'took-trick' : '');
       const face = GamesChestPlayingCard.face({
         ...describeCard(card), state: player === trick.winner ? 'winner' : undefined
       }, 'mini');
-      item.append(make('bdi', name(player)), face);
+      const cardLine = make('span', null, 'history-trick-card');
+      cardLine.append(face);
+      if (player === leader) cardLine.append(make('span', t('trickLead'), 'history-trick-lead'));
+      item.append(make('bdi', name(player)), cardLine);
       if (meld) item.append(make('span', '+' + marriages[suitOf(card)]));
       cards.append(item);
     }

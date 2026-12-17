@@ -298,6 +298,19 @@ async function check(browser, origin, language, theme, palette = theme) {
     await scrollPage(dockScroll);
     await oldDeal.locator('summary').tap();
     await anchor.waitFor();
+    const savedTricks = match.history[0].tricks.slice().reverse();
+    const markers = await oldDeal.locator('.history-tricks > li').evaluateAll(rows => rows.map(row => {
+      const seats = [...row.querySelectorAll('.history-trick-cards > li')];
+      return {
+        leaders: seats.flatMap((seat, player) => [...seat.querySelectorAll('.history-trick-lead')]
+          .map(marker => [player, marker.textContent, marker.previousElementSibling.matches('.gc-pc-mini')])),
+        winner: seats.findIndex(seat => seat.querySelector('.gc-pc-mini[data-state="winner"]'))
+      };
+    }));
+    assert.deepEqual(markers, savedTricks.map(trick => ({
+      leaders: [[trick.cards[0].player, translate('trickLead', language), true]],
+      winner: trick.winner
+    })));
     await anchor.evaluate(async row => {
       const area = row.closest('[data-gc-history-scroll]');
       area.scrollTop += row.getBoundingClientRect().top - area.getBoundingClientRect().top + 8;
@@ -398,6 +411,10 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.ok(await history.isVisible());
     assert.ok(await oldDeal.evaluate(deal => deal.open));
     assert.ok(Math.abs(await anchorOffset() - previousOffset) <= 2);
+    const latestTrick = history.locator(`[data-gc-history-anchor="trick-${match.round}-${match.tricks.length + 1}"]`);
+    const openingCard = latestTrick.locator('.history-trick-cards > li').nth(match.trick[0].player);
+    assert.equal(await openingCard.locator('.history-trick-lead').textContent(), translate('trickLead', language));
+    assert.equal(await latestTrick.locator('.history-trick-lead').count(), 1);
 
     await toolbarAction(page, 'settings-button');
     await page.locator('#trick-history-enabled').uncheck();

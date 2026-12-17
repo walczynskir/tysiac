@@ -128,6 +128,7 @@ button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor;
 }
 .flying-card { position: fixed; z-index: 10; pointer-events: none; }
 .actions .chosen { outline: 2px solid var(--accent); }
+#actions > .bid-pass:enabled { font-weight: 700; border-color: currentColor; }
 .bid-spin { display: inline-flex; align-items: stretch; direction: ltr; }
 .bid-spin button { min-inline-size: 44px; }
 .bid-spin button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }

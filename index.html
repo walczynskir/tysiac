@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=0.25.1"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=0.65.1"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=0.56.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css?v=0.66.2"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=0.29.0"><link rel="stylesheet" href="vendor/games-chest-ui/player-seat.css?v=0.80.0"><link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=0.63.0"><link rel="stylesheet" href="card-backs.css">
-<link rel="stylesheet" href="tysiac.css?v=1.13.12">
+<link rel="stylesheet" href="tysiac.css?v=1.13.13">
 <link rel="stylesheet" href="vendor/games-chest-ui/scorecard.css?v=0.79.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/history-panel.css?v=0.78.2">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=0.58.1">
@@ -33,7 +33,7 @@
 <script defer src="vendor/games-chest-ui/new-game-button.js?v=0.11.0"></script>
 <script defer src="vendor/games-chest-ui/game-toolbar.js?v=0.12.1"></script>
 <script defer src="vendor/games-chest-ui/new-game-dialog.js?v=0.40.0"></script>
-<script type="module" src="app.js?v=1.13.12"></script>
+<script type="module" src="app.js?v=1.13.13"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="thousand.games-chest.com,walczynskir.github.io" data-tag="tysiac" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=0.65.1"></script>
 <script defer src="welcome-content.js"></script>
@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/dialog-buttons.css?v=0.25.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-panel.css?v=0.13.10">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-prompt.css?v=0.81.0">
+<link rel="stylesheet" href="vendor/games-chest-ui/card-table.css?v=0.82.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-header.css?v=0.25.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-welcome.css?v=0.65.1">
 <link rel="stylesheet" href="vendor/games-chest-ui/game-page.css?v=0.61.0">
@@ -84,14 +85,14 @@
         <p id="status" role="status"></p>
         <p id="received-card" role="status" hidden></p>
       </div>
-      <section id="table" class="table gc-theme-table gc-theme-scene-table" data-gc-game-panel data-label="table">
-        <button id="table-action" type="button" hidden></button>
-        <div id="opponents" class="opponents"></div>
-        <div class="trick-felt gc-theme-panel gc-theme-felt">
+      <section id="table" class="table gc-card-table gc-theme-table gc-theme-scene-table" data-gc-game-panel data-label="table">
+        <button id="table-action" class="gc-card-table__action" type="button" hidden></button>
+        <div id="opponents" class="opponents gc-card-table__seats"></div>
+        <div class="trick-felt gc-card-table__felt gc-theme-panel gc-theme-felt">
           <div id="trick" class="trick"></div>
           <div id="musik-reserve" class="musik-stack musik-reserve" aria-hidden="true" hidden></div>
         </div>
-        <div id="human"></div>
+        <div id="human" class="gc-card-table__seats"></div>
         <p id="table-hint" class="gc-game-prompt" role="status"></p>
       </section>
       <section class="hand-panel" data-label="hand">
@@ -300,7 +301,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.13.12</span>
+    <span id="footer-version" translate="no">v1.13.13</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

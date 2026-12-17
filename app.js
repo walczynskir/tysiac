@@ -1,4 +1,4 @@
-import { createPlayerSeat } from './vendor/games-chest-ui/player-seat.js';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.13.2';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
@@ -134,7 +134,7 @@ function act(action, human = true) {
   const previousCards = [...$('trick').querySelectorAll('.played')];
   const source = action.type === 'play' && (player === 0
     ? [...$('hand').children].find(node => node.dataset.card === action.card)
-    : $('opponents').children[player - 1]?.querySelector('.hand-fan'));
+    : $('opponents').children[player - 1]?.querySelector('.gc-card-table__fan'));
   const origin = source && source.getBoundingClientRect();
   const next = applyAction(game, action, Math.random, bombMode);
   if (human) {
@@ -206,7 +206,6 @@ function inAuction() {
 }
 
 function seat(player) {
-  const node = make('div', null, 'seat');
   let value;
   if (inAuction()) {
     const last = game.bidLog?.findLast(entry => entry.player === player);
@@ -220,21 +219,10 @@ function seat(player) {
     badge.setAttribute('role', 'img');
     badge.setAttribute('aria-label', badge.title);
   }
-  const playerSeat = createPlayerSeat({
-    avatar: avatar.avatar(player), name: name(player), value, badge,
-    layout: 'grid', captionLayout: 'inline',
-    active: game.turn === player && !['trick', 'round', 'finished'].includes(game.phase),
-    winner: game.turn === player && game.phase === 'trick'
-  });
-  const fan = make('div', null, 'hand-fan');
-  fan.setAttribute('aria-hidden', 'true');
   const visible = Math.min(game.hands[player].length, 8);
-  for (let i = 0; i < visible; i++) {
-    const card = make('span', player === 0 ? cardLabel(game.hands[player][i]) : null, player === 0 ? 'mini-face' : 'mini-back');
-    if (player === 0 && ['♥', '♦'].includes(suitOf(game.hands[player][i]))) card.classList.add('red');
-    card.style.setProperty('--angle', `${(i - (visible - 1) / 2) * 5}deg`);
-    fan.append(card);
-  }
+  const cards = player === 0 ? game.hands[0].slice(0, visible).map(card =>
+    make('span', cardLabel(card), ['♥', '♦'].includes(suitOf(card)) ? 'mini-face red' : 'mini-face')
+  ) : visible;
   const stack = make('div', null, 'trick-stack');
   const won = game.tricksWon[player];
   if (won) {
@@ -248,9 +236,14 @@ function seat(player) {
     }
     stack.append(make('span', won, 'trick-count gc-player-value'));
   }
-  const cards = make('div', null, 'seat-cards');
-  cards.append(fan, stack);
-  node.append(playerSeat, cards);
+  const node = createCardTableSeat({
+    avatar: avatar.avatar(player), name: name(player), value, badge,
+    place: player === 0 ? 'south' : game.players === 2 ? 'north' : player === 1 ? 'west' : 'east',
+    cards, pile: stack,
+    active: game.turn === player && !['trick', 'round', 'finished'].includes(game.phase),
+    winner: game.turn === player && game.phase === 'trick'
+  });
+  node.className = 'seat';
   return node;
 }
 

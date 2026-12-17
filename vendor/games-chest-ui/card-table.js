@@ -1,0 +1,28 @@
+import { createPlayerSeat } from './player-seat.js';
+
+/** Physical places stay fixed in RTL. Provide either face nodes or a count of backs. */
+export function createCardTableSeat({ place, cards = 0, pile, ...player }) {
+  const seat = document.createElement('div');
+  seat.dataset.gcCardSeat = place;
+  seat.append(createPlayerSeat({
+    shortName: Array.from(player.name || '')[0],
+    ...player, layout: 'grid', captionLayout: 'inline'
+  }));
+  const rack = document.createElement('div');
+  rack.className = 'gc-card-table__rack';
+  const fan = document.createElement('div');
+  fan.className = 'gc-card-table__fan';
+  fan.setAttribute('aria-hidden', 'true');
+  const faces = Array.isArray(cards);
+  const count = faces ? cards.length : cards;
+  for (let i = 0; i < count; i++) {
+    const card = faces ? cards[i] : document.createElement('span');
+    if (!faces) card.className = 'gc-card-table__back';
+    card.style.setProperty('--gc-fan-angle', (i - (count - 1) / 2) * 5 + 'deg');
+    fan.append(card);
+  }
+  rack.append(fan);
+  if (pile) rack.append(pile);
+  seat.append(rack);
+  return seat;
+}

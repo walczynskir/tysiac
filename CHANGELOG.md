@@ -1,3 +1,7 @@
+## 1.14.4
+
+- W niskim pełnym ekranie powiększenie dotyczy musika. Karty zagrane do lewy wracają do wcześniejszego rozmiaru.
+
 ## 1.14.3
 
 - Podczas wyboru i odkrywania karty musika korzystają z awersów i rewersów wspólnej talii oraz ze skali kart lewy. Każda karta odkrywa się w tej samej pozycji i w tym samym rozmiarze.

@@ -1,5 +1,5 @@
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.85.1';
-import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.13.2';
+import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
@@ -98,6 +98,7 @@ function recordResult(outcome) {
 let chosen = null;
 const discardSelection = new Set();
 let timer;
+let computerWorker;
 const cardFlightDuration = 290;
 const tableAction = $('table-action');
 let revealingTrick = null;
@@ -114,19 +115,57 @@ const avatar = createAvatarEditor({
     },
     focusWhenLocked: '#settings-button:not([data-gc-folded]), #gc-toolbar-more'
   },
-  onOpen: () => clearTimeout(timer), onSave: render, onClose: schedule
+  onOpen: stopComputer, onSave: render, onClose: schedule
 });
 
-document.addEventListener('gc-welcome-open', () => clearTimeout(timer));
+document.addEventListener('gc-welcome-open', stopComputer);
 document.addEventListener('gc-welcome-close', schedule);
-function schedule() {
+window.addEventListener('pagehide', stopComputer);
+window.addEventListener('pageshow', event => { if (event.persisted) schedule(); });
+
+function stopComputer() {
   clearTimeout(timer);
-  if (game.turn !== 0 && ['bid', 'musik', 'exchange', 'contract', 'play'].includes(game.phase) && !document.querySelector('dialog[open]')) {
-    const position = game;
-    const delay = inAuction() ? 1250 : 550;
-    timer = setTimeout(() => {
-      if (game === position) act(computerAction(position, Math.random, bombMode, position.difficulty), false);
-    }, delay);
+  computerWorker?.terminate();
+  computerWorker = null;
+}
+
+function schedule() {
+  stopComputer();
+  if (game.turn === 0 || !['bid', 'musik', 'exchange', 'contract', 'play'].includes(game.phase) ||
+      document.querySelector('dialog[open]')) return;
+  const position = game;
+  const delay = inAuction() ? 1250 : 550;
+  const play = action => {
+    if (game === position && !document.querySelector('dialog[open]')) act(action, false);
+  };
+  if (position.phase === 'play' && position.difficulty === 'hard') {
+    searchComputerPlay(position, delay, play);
+  } else {
+    timer = setTimeout(() => play(computerAction(position, Math.random, bombMode, position.difficulty)), delay);
+  }
+}
+
+function searchComputerPlay(position, delay, play) {
+  const readyAt = performance.now() + delay;
+  let worker;
+  const finish = action => {
+    if (worker && computerWorker !== worker) return;
+    stopComputer();
+    timer = setTimeout(() => play(action ?? computerAction(position)), Math.max(0, readyAt - performance.now()));
+  };
+  try {
+    worker = new Worker(new URL('./computer-worker.js?v=1.16.0', import.meta.url), { type: 'module' });
+    computerWorker = worker;
+    worker.onmessage = ({ data }) => finish(data);
+    worker.onmessageerror = () => finish();
+    worker.onerror = event => {
+      event.preventDefault();
+      finish();
+    };
+    timer = setTimeout(() => finish(), 1200);
+    worker.postMessage({ ...position, history: [] });
+  } catch {
+    finish();
   }
 }
 
@@ -193,7 +232,7 @@ function flyCard(node, start, end, collecting = false) {
 
 function restore(from, to) {
   if (!prefs.undoRedo || !from.length || game.phase === 'finished') return;
-  clearTimeout(timer);
+  stopComputer();
   to.push(game);
   game = from.pop();
   chosen = null;
@@ -721,7 +760,7 @@ $('fullscreen').onclick = () => {
 const renderHelp = GamesChestHelpDialog.mount($('help'), {
   opener: $('help-button'),
   beforeOpen: () => {
-    clearTimeout(timer);
+    stopComputer();
     renderHelp({ heading: t('help'), closeLabel: t('close') });
   },
   restoreFocus: () => GamesChestToolbar.focus($('help-button')),
@@ -731,13 +770,13 @@ const gameSettings = mountSettingsDialog($('settings'), {
   sharedWindow: true,
   opener: $('settings-button'),
   restoreFocus: () => GamesChestToolbar.focus($('settings-button')),
-  onOpen: () => clearTimeout(timer),
+  onOpen: stopComputer,
 });
 $('settings').addEventListener('close', schedule);
 
 const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
 function openNewGame(choosePlayers, opener) {
-  clearTimeout(timer);
+  stopComputer();
   $('new-form').elements.players.value = game.pagat ? 'pagat' : String(game.players);
   $('new-form').querySelector('.player-options').hidden = !choosePlayers;
   $('restart-note').hidden = matchResult(game, hasStarted) !== 'abandoned';
@@ -748,7 +787,7 @@ function openNewGame(choosePlayers, opener) {
 }
 
 function beginMatch(variant) {
-  clearTimeout(timer);
+  stopComputer();
   if (!recordResult(matchResult(game, hasStarted))) {
     render();
     return;
@@ -778,9 +817,9 @@ $('new-form').addEventListener('submit', event => {
 });
 const { renderThemeControl, renderProgress, renderBackup } = bindCollection({
   prefs, t, getProgress: () => progress, saveProfile, updateTheme: value => updatePref('theme', value),
-  pause: () => clearTimeout(timer), resume: schedule, render
+  pause: stopComputer, resume: schedule, render
 });
 $('game-picker').addEventListener('close', schedule);
-$('game-picker-button').addEventListener('click', () => clearTimeout(timer));
+$('game-picker-button').addEventListener('click', stopComputer);
 if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
 render();

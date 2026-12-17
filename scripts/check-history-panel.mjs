@@ -507,7 +507,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await startPlay.tap();
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).phase, gameKey), 'play');
 
-    const computerAuction = startMatch(2, 900, () => .542, true, true, 'medium', 1);
+    const computerAuction = startMatch(2, 900, () => .542, true, true, 'hard', 1);
     const computerWon = applyAction(computerAuction, { type: 'pass' }, random, 'off');
     const computerRevealed = applyAction(computerWon, { type: 'musik', index: 0 }, random, 'off');
     const computerTook = applyAction(computerRevealed, { type: 'take-musik' }, random, 'off');
@@ -521,7 +521,8 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.equal(await startPlay.getAttribute('aria-label'), continuePrompt);
     assert.ok(leaderName && (await page.locator('#status').textContent()).includes(leaderName));
     assert.equal(await page.locator('#hand button:enabled').count(), 0);
-    await startPlay.tap();
+    const [worker] = await Promise.all([page.waitForEvent('worker'), startPlay.tap()]);
+    assert.match(worker.url(), /\/computer-worker\.js\?/);
     await page.locator('#trick > [data-place="north"]').waitFor();
     const opening = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).trick[0], gameKey);
     assert.equal(opening.player, computerDeclared.bidder);

@@ -1,3 +1,7 @@
+## 1.16.0
+
+- Na poziomie Trudnym komputer sprawdza możliwą obronę już przed pierwszym wistem. Oblicza zagrania kart w tle, zachowując dostęp do interfejsu w trakcie decyzji.
+
 ## 1.15.0
 
 - Historia lew pokazuje znacznik „Wist” przy karcie otwierającej, także w zapisanych rozdaniach.

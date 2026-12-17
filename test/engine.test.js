@@ -215,6 +215,30 @@ test('computer uses a free bomb with a club marriage and little strength outside
   }
 });
 
+test('hard can account for defense on the first lead without reading hidden cards', () => {
+  const game = {
+    ...startMatch(2), phase: 'play', turn: 1, bidder: 1, contract: 100,
+    hands: [
+      ['9♣', 'K♣', 'A♣', '9♦', 'J♦', 'Q♦', 'A♦', 'J♥', 'K♥', 'A♥'],
+      ['J♠', 'Q♠', 'K♠', 'J♣', 'Q♣', '10♣', 'K♦', '10♦', 'Q♥', '10♥']
+    ],
+    buried: ['10♠', 'A♠'], musiks: [['9♠', '9♥']]
+  };
+  const pick = position => {
+    let seed = 7;
+    return computerAction(position, () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    }, 'off', 'hard');
+  };
+  const meld = { type: 'play', card: 'Q♠', meld: true };
+  assert.deepEqual(pick(game), meld);
+  const differentHiddenCards = structuredClone(game);
+  [differentHiddenCards.hands[0][0], differentHiddenCards.musiks[0][0]] =
+    [differentHiddenCards.musiks[0][0], differentHiddenCards.hands[0][0]];
+  assert.deepEqual(pick(differentHiddenCards), meld);
+});
+
 test('hard can announce the spade marriage after taking the first trick with the ace', () => {
   const game = {
     ...startMatch(2), phase: 'play', turn: 1, bidder: 1, bid: 100, contract: 100,

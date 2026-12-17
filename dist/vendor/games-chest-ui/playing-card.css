@@ -23,6 +23,19 @@
   content: ""; position: absolute; inset: 7% 10%;
   border: 1px solid var(--card-back-edge); border-radius: 45%;
 }
+/* Centre the suit below the index, or the taller court portrait beside it. */
+.gc-pc-hand > svg {
+  position: absolute;
+  left: 29%;
+  top: 72%;
+  width: 42%;
+  transform: translateY(-50%);
+}
+.gc-pc-hand > svg:has(image) {
+  left: 46%;
+  top: 50%;
+  width: 48%;
+}
 .gc-pc-index {
   position: absolute;
   left: 1px; top: 4%; width: var(--gc-index-size);

@@ -44,6 +44,10 @@
 .gc-hand-slot:not(:last-child) .gc-pc-hand > svg {
   opacity: 0;
 }
+/* Leave a gap between the portrait and the next card in a loose fan. */
+.gc-hand-slot:not(:last-child) .gc-pc-hand > svg:has(image) {
+  width: max(0px, var(--step) - var(--w) * .52);
+}
 @supports (opacity: calc(1px / 1px)) {
   .gc-hand-slot:not(:last-child) .gc-pc-hand > svg {
     opacity: clamp(0, (var(--step) / var(--w) - .74) * 100, 1);

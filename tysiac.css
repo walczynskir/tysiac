@@ -105,7 +105,7 @@ button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor;
 }
 .musik-stack > * + * { margin-left: calc(-1 * var(--musik-overlap)); }
 [dir="rtl"] .musik-reserve > * + * { margin-left: 0; margin-right: calc(-1 * var(--musik-overlap)); }
-.trick-felt { --reserve-width: clamp(42px, 12vw, 58px); --compact-trick-scale: .98; }
+.trick-felt { --reserve-width: clamp(42px, 12vw, 58px); }
 .trick-felt:has(.musik-reserve:not([hidden])) {
   grid-template-columns: var(--reserve-width) minmax(0, 1fr) var(--reserve-width);
 }
@@ -118,9 +118,9 @@ button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor;
 }
 .musik-reserve[data-side="start"] { grid-column: 1; justify-self: start; margin-inline: 6px 0; }
 @container gc-trick (height < 110px) {
-  .trick.gc-card-trick > .gc-playing-card { --gc-trick-scale: var(--compact-trick-scale); }
   .trick:has(> .musik-stack) > .musik-stack {
-    --musik-card-width: calc(var(--compact-trick-scale) * min(.29 * var(--trick-width), 62cqh));
+    /* A shallow felt can fit the kitty side by side, without changing played cards. */
+    --musik-card-width: calc(.98 * min(.29 * var(--trick-width), 62cqh));
   }
   .trick.gc-card-trick .musik-stack .gc-pc-index {
     --gc-index-size: min(.14 * var(--trick-width), 30cqh, 1.5rem);

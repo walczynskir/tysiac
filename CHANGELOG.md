@@ -1,3 +1,7 @@
+## 1.14.10
+
+- W lewie na wierzchu leży ostatnia zagrana karta. Wartości i kolory wcześniejszych kart pozostają widoczne, a znacznik wskazuje kartę, która bierze lewę.
+
 ## 1.14.9
 
 - Po deklaracji komputera wskazówka pod stołem podaje, który przeciwnik zagra pierwszą kartę po kliknięciu stołu.

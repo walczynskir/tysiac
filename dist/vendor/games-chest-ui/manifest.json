@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": "@games-chest/ui",
-  "version": "0.84.4",
-  "revision": "3d4375248b03ee3068efd0a19bc424777ac8da28",
+  "version": "0.84.5",
+  "revision": "5271175a2337e4c878b09f9da556b417b7bda6ff",
   "game": "tysiac",
   "modules": [
     "backup",
@@ -99,7 +99,7 @@
     "playing-card.js": "5eaf66d2fc785430b22456ec63ea56d48c44f3e7b052555e0cc5567c419026c2",
     "card-hand.css": "5d7121478082d892e5fbcf56f9e6859811b03a7f49899792f7f6992464f7499c",
     "card-hand.js": "853a22950d510d3537b5cf90074d812b6474efb7c2f0b467836549bba6b60389",
-    "card-trick.css": "d8d033ff96fe11fc56478c3fa21da3621f879f371103d09ef14be091e12ea6af",
+    "card-trick.css": "23f7d59590d1ea9c8cd8492c491ca1861c7b52969084a8b29867081e3065a2f0",
     "card-trick.js": "f7b7093a47b0b5967d535c3a14083460c88b986f706512055429a4711417538a",
     "card-table.css": "88c3d26719e3671dd9d709ad932e2d2a7e368ecc9435e54b73682cf13ef45b75",
     "card-table.js": "45d45bb241e9a34593a4aa0d29cca94e36e32651c69a1c7806073d7c88fd4066",

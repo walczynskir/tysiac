@@ -476,6 +476,24 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.equal(await startPlay.getAttribute('aria-label'), prompt);
     await startPlay.tap();
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).phase, gameKey), 'play');
+
+    const computerAuction = startMatch(2, 900, () => .542, true, true, 'medium', 1);
+    const computerWon = applyAction(computerAuction, { type: 'pass' }, random, 'off');
+    const computerRevealed = applyAction(computerWon, { type: 'musik', index: 0 }, random, 'off');
+    const computerTook = applyAction(computerRevealed, { type: 'take-musik' }, random, 'off');
+    const computerExchanged = applyAction(computerTook, legalActions(computerTook, 'off')[0], random, 'off');
+    const computerDeclared = applyAction(computerExchanged, { type: 'contract', amount: computerExchanged.bid }, random, 'off');
+    await page.evaluate(({ key, state }) => localStorage.setItem(key, JSON.stringify(state)), { key: gameKey, state: computerDeclared });
+    await page.reload();
+    await startPlay.waitFor();
+    const leaderName = await page.locator('#opponents .gc-player-name').getAttribute('title');
+    assert.ok(leaderName && (await startPlay.getAttribute('aria-label')).includes(leaderName));
+    assert.equal(await page.locator('#hand button:enabled').count(), 0);
+    await startPlay.tap();
+    await page.locator('#trick > [data-place="north"]').waitFor();
+    const opening = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).trick[0], gameKey);
+    assert.equal(opening.player, computerDeclared.bidder);
+
     const revealed = applyAction(wonBid, { type: 'musik', index: 1 }, random);
     const bombed = applyAction(revealed, { type: 'bomb' }, random);
     await page.evaluate(({ key, bombed }) => {

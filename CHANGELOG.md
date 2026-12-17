@@ -1,3 +1,7 @@
+## 1.14.9
+
+- Po deklaracji komputera wskazówka pod stołem podaje, który przeciwnik zagra pierwszą kartę po kliknięciu stołu.
+
 ## 1.14.8
 
 - Dostępny przycisk „Pas” w licytacji ma pogrubioną etykietę i wyraźne obramowanie w kolorze tekstu motywu.

@@ -5,7 +5,7 @@ import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
 import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
 
-import { languages, translate } from './locale.js?v=1.14.0';
+import { languages, translate } from './locale.js?v=1.14.7';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
 import { bindCollection } from './collection-ui.js?v=1.14.0';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.14.0';
@@ -613,11 +613,6 @@ function render() {
     trick.replaceChildren();
     trick.classList.remove('gc-card-trick');
     delete trick.dataset.seats;
-  }
-  if (game.phase === 'contract-confirmed') {
-    const label = t('confirmedContract')
-      .replace(/\{(player|amount)\}/g, (_, field) => field === 'player' ? name(game.bidder) : game.contract);
-    $('trick').append(make('strong', label, 'contract-announcement'));
   }
   renderMusiks();
   const message = ['play', 'trick'].includes(game.phase)

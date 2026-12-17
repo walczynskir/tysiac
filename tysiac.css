@@ -126,7 +126,6 @@ button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor;
     --gc-index-size: min(.14 * var(--trick-width), 30cqh, 1.5rem);
   }
 }
-.contract-announcement { max-inline-size: 15ch; font-size: 1.15em; overflow-wrap: anywhere; }
 .flying-card { position: fixed; z-index: 10; pointer-events: none; }
 .actions .chosen { outline: 2px solid var(--accent); }
 .bid-spin { display: inline-flex; align-items: stretch; direction: ltr; }
@@ -224,7 +223,6 @@ dialog::backdrop { background: #061a16a0; }
 /* Keep the hand and table hint above the shared bar on short phones. */
 @media (orientation: landscape) and (max-height: 350px) {
   .focus-game #actions:has(.bid-spin) > button { padding-inline: .35em; min-inline-size: 44px; }
-  .focus-game .contract-announcement { font-size: .9em; line-height: 1.12; }
   .focus-game .trick-felt { --reserve-width: 44px; }
 }
 

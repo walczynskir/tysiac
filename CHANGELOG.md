@@ -1,3 +1,7 @@
+## 1.14.3
+
+- Podczas wyboru i odkrywania karty musika korzystają z awersów i rewersów wspólnej talii oraz ze skali kart lewy. Każda karta odkrywa się w tej samej pozycji i w tym samym rozmiarze.
+
 ## 1.14.2
 
 - Na końcu wachlarza i każdego rzędu większa ilustracja waleta, damy lub króla jest wyśrodkowana pod wartością i symbolem koloru.

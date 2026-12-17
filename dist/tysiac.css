@@ -79,23 +79,34 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
   padding-block: 12px 8px;
 }
 .trick:not(.gc-card-trick) { position: relative; display: flex; align-items: start; justify-content: center; gap: 3px; }
-.trick:has(.musik-stack) { inline-size: 100%; align-items: center; gap: 26px; }
+.trick.gc-card-trick:has(> .musik-stack) {
+  display: flex; justify-content: center; align-items: center; gap: 26px; direction: inherit;
+}
+.trick:has(> .musik-stack) > .musik-stack {
+  /* Match card-trick sizing in the space it uses between the reserve columns. */
+  --trick-width: calc(100cqw - 2 * var(--reserve-width));
+  --musik-card-width: calc(.81 * min(80px, .43 * var(--trick-width), 36cqh));
+  direction: ltr;
+}
+.trick:has(> .musik-stack:nth-child(2) > :nth-child(3)) > .musik-stack {
+  --musik-overlap: max(clamp(3px, 1vw, 6px), (6 * var(--musik-card-width) + 26px - 100cqw) / 4);
+}
 .musik-stack {
-  --musik-card-width: clamp(30px, 8.5vw, 46px);
   --musik-overlap: clamp(3px, 1vw, 6px);
   display: flex; align-items: center;
   min-inline-size: 0; min-block-size: 44px;
 }
 button.musik-stack { position: relative; z-index: 2; padding: 0; border: 0; background: transparent; color: inherit; }
 button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
-.musik-stack :is(.mini-back, .gc-playing-card) {
+.musik-stack > .gc-playing-card { --gc-card-size: var(--musik-card-width); flex: none; }
+.musik-reserve > .mini-back {
   flex: 0 1 auto; inline-size: var(--musik-card-width); min-inline-size: 0; block-size: auto;
   aspect-ratio: 100 / 148; border-radius: 5px;
 }
 .musik-stack > * + * { margin-left: calc(-1 * var(--musik-overlap)); }
-[dir="rtl"] .musik-stack > * + * { margin-left: 0; margin-right: calc(-1 * var(--musik-overlap)); }
+[dir="rtl"] .musik-reserve > * + * { margin-left: 0; margin-right: calc(-1 * var(--musik-overlap)); }
+.trick-felt { --reserve-width: clamp(42px, 12vw, 58px); --compact-trick-scale: .98; }
 .trick-felt:has(.musik-reserve:not([hidden])) {
-  --reserve-width: clamp(42px, 12vw, 58px);
   grid-template-columns: var(--reserve-width) minmax(0, 1fr) var(--reserve-width);
 }
 .trick-felt:has(.musik-reserve:not([hidden])) > .trick { grid-area: 1 / 2; max-inline-size: 100%; }
@@ -106,6 +117,15 @@ button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor;
   min-block-size: 0; pointer-events: none;
 }
 .musik-reserve[data-side="start"] { grid-column: 1; justify-self: start; margin-inline: 6px 0; }
+@container gc-trick (height < 110px) {
+  .trick.gc-card-trick > .gc-playing-card { --gc-trick-scale: var(--compact-trick-scale); }
+  .trick:has(> .musik-stack) > .musik-stack {
+    --musik-card-width: calc(var(--compact-trick-scale) * min(.29 * var(--trick-width), 62cqh));
+  }
+  .trick.gc-card-trick .musik-stack .gc-pc-index {
+    --gc-index-size: min(.14 * var(--trick-width), 30cqh, 1.5rem);
+  }
+}
 .contract-announcement { max-inline-size: 15ch; font-size: 1.15em; overflow-wrap: anywhere; }
 .flying-card { position: fixed; z-index: 10; pointer-events: none; }
 .actions .chosen { outline: 2px solid var(--accent); }
@@ -205,8 +225,7 @@ dialog::backdrop { background: #061a16a0; }
 @media (orientation: landscape) and (max-height: 350px) {
   .focus-game #actions:has(.bid-spin) > button { padding-inline: .35em; min-inline-size: 44px; }
   .focus-game .contract-announcement { font-size: .9em; line-height: 1.12; }
-  .focus-game .trick .musik-stack { --musik-card-width: clamp(24px, 8.4dvh, 30px); }
-  .focus-game .trick-felt:has(.musik-reserve:not([hidden])) { --reserve-width: 44px; }
+  .focus-game .trick-felt { --reserve-width: 44px; }
 }
 
 @media (orientation: landscape) and (max-height: 350px) and (max-width: 520px) {

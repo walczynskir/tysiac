@@ -365,7 +365,7 @@ function status() {
   return t('yourTurn');
 }
 
-function musikBacks(count) {
+function reserveBacks(count) {
   return Array.from({ length: count }, () => make('span', null, 'mini-back'));
 }
 
@@ -375,7 +375,7 @@ function musikStack(cards, index, revealed) {
     const stack = make('div', null, 'musik-stack');
     stack.setAttribute('role', 'group');
     stack.setAttribute('aria-label', t('shown'));
-    stack.append(...cards.map(card => GamesChestPlayingCard.face(describeCard(card))));
+    stack.append(...cards.map(card => GamesChestPlayingCard.face(describeCard(card), 'trick')));
     return stack;
   }
   const canChoose = game.phase === 'musik' && game.turn === 0;
@@ -385,7 +385,11 @@ function musikStack(cards, index, revealed) {
   }, 'musik-stack') : make('div', null, 'musik-stack');
   if (canChoose) stack.setAttribute('aria-label', label);
   else stack.setAttribute('aria-hidden', 'true');
-  stack.append(...musikBacks(cards.length));
+  stack.append(...cards.map(() => {
+    const back = GamesChestPlayingCard.face({}, 'back');
+    back.setAttribute('aria-hidden', 'true');
+    return back;
+  }));
   return stack;
 }
 
@@ -395,7 +399,10 @@ function renderMusiks() {
     const revealedIndex = phase === 'musik-revealed' ? (game.shownMusikIndex ?? 0) : -1;
     const piles = musiks.slice();
     if (revealedIndex >= 0) piles.splice(revealedIndex, 0, shownMusik);
-    $('trick').append(...piles.map((cards, index) => musikStack(cards, index, index === revealedIndex)));
+    const trick = $('trick');
+    trick.classList.add('gc-card-trick');
+    trick.dataset.seats = players;
+    trick.append(...piles.map((cards, index) => musikStack(cards, index, index === revealedIndex)));
   }
   const reserve = $('musik-reserve');
   const afterTaking = ['exchange', 'received-card', 'contract', 'contract-confirmed', 'play', 'trick'].includes(phase);
@@ -403,7 +410,7 @@ function renderMusiks() {
   const count = afterTaking ? (cards?.length ?? 0) : 0;
   reserve.hidden = count === 0;
   reserve.dataset.side = players === 2 && game.shownMusikIndex === 1 ? 'start' : 'end';
-  if (reserve.childElementCount !== count) reserve.replaceChildren(...musikBacks(count));
+  if (reserve.childElementCount !== count) reserve.replaceChildren(...reserveBacks(count));
 }
 
 function tableHint() {

@@ -1,3 +1,7 @@
+## 1.13.13
+
+- Wspólny owalny stół oddziela wachlarze kart przeciwników od sukna. W niskim pełnym ekranie nagłówek rozdania i karty gracza mieszczą się obok stołu.
+
 ## 1.13.12
 
 - Bieżąca stawka i prowadzący są w nagłówku rozdania. Podczas licytacji środek stołu jest pusty.

@@ -1,0 +1,139 @@
+/* One bounded playing surface with independent rows for the players and hint. */
+.gc-card-table {
+  --gc-oval-height: clamp(116px, min(100vw - 202px, 60vw - 44px), 264px);
+  --gc-oval-gap: 12px;
+  --gc-player-avatar-size: 48px;
+  --gc-fan-width: 19px;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 0;
+  display: grid;
+  grid-template: auto minmax(0, var(--gc-oval-height)) auto auto / minmax(0, 520px);
+  place-content: center;
+  justify-items: center;
+  padding: 11px 9px;
+  border: 1px solid var(--gc-theme-header-line);
+  text-align: center;
+  color: var(--gc-theme-panel-ink);
+}
+.gc-card-table__action {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+.gc-card-table__action:focus-visible {
+  outline: 2px solid var(--gc-theme-current);
+  outline-offset: -4px;
+}
+.gc-card-table__seats { display: contents; }
+.gc-card-table__felt {
+  grid-area: 2 / 1;
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(0, 1fr);
+  inline-size: min(100%, 100vw - 58px);
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+.gc-card-table > .gc-game-prompt { grid-area: 4 / 1; }
+
+[data-gc-card-seat] {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  direction: ltr;
+  display: grid;
+  grid-template: "avatar name" auto "avatar rack" 30px / var(--gc-player-avatar-size) minmax(0, 1fr);
+  place-items: center start;
+  gap: 3px 7px;
+  inline-size: calc(50% - 5px);
+  max-inline-size: 200px;
+  margin-block-end: var(--gc-oval-gap);
+}
+[data-gc-card-seat="west"] { justify-self: left; }
+[data-gc-card-seat="east"] {
+  justify-self: right;
+  justify-items: end;
+  grid-template-columns: minmax(0, 1fr) var(--gc-player-avatar-size);
+  grid-template-areas: "name avatar" "rack avatar";
+}
+[data-gc-card-seat="east"] :is(.gc-player-seat__caption, .gc-card-table__rack) { flex-direction: row-reverse; }
+[data-gc-card-seat="south"] {
+  grid-area: 3 / 1;
+  grid-template: "rack avatar name" auto / minmax(0, 1fr) var(--gc-player-avatar-size) minmax(0, 1fr);
+  inline-size: min(100%, 300px);
+  max-inline-size: none;
+  margin-block: var(--gc-oval-gap) 0;
+}
+[data-gc-card-seat="south"] .gc-card-table__rack { justify-self: center; }
+[data-gc-card-seat] .gc-player-turn-avatar { grid-area: avatar; }
+[data-gc-card-seat] .gc-player-seat__caption { grid-area: name; }
+[data-gc-card-seat] .gc-player-seat__caption :is(.gc-player-name bdi, .gc-player-value) { padding-inline: 3px; }
+.gc-card-table__rack {
+  grid-area: rack;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.gc-card-table__fan { display: flex; padding-inline: 5px; }
+.gc-card-table__fan > * {
+  flex: none;
+  inline-size: var(--gc-fan-width);
+  block-size: calc(var(--gc-fan-width) * 1.37);
+  border-radius: 4px;
+  rotate: var(--gc-fan-angle);
+  transform-origin: center bottom;
+}
+.gc-card-table__fan > * + * { margin-inline-start: calc(4px - var(--gc-fan-width)); }
+.gc-card-table__back {
+  background: var(--card-back-pattern) var(--card-back-color);
+  border: 1px solid var(--card-back-edge);
+}
+
+/* Reserve space for the actual hand and controls on a short phone. */
+@media (max-width: 370px), (orientation: landscape) and (max-height: 520px) {
+  .gc-card-table {
+    --gc-player-avatar-size: 44px;
+    --gc-fan-width: 16px;
+    --gc-oval-gap: 8px;
+    padding: 7px;
+  }
+  [data-gc-card-seat]:not([data-gc-card-seat="south"]) {
+    grid-template-rows: auto 23px;
+    gap: 1px 5px;
+  }
+  .gc-card-table__rack { gap: 2px; }
+  .gc-card-table__fan { padding-inline: 3px; }
+  .gc-card-table__fan > * + * { margin-inline-start: calc(3px - var(--gc-fan-width)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-gc-page-fullscreen] .gc-card-table__felt { inline-size: min(100%, min(46vw - 30px, 42vw - 17px)); }
+  [data-gc-page-fullscreen] .gc-card-table {
+    --gc-oval-height: clamp(48px, 100dvh - 250px, 184px);
+    --gc-oval-gap: 6px;
+    padding: 4px 6px;
+  }
+}
+
+/* Full exchanges can temporarily use the seat rows. Keep the prompt and
+   the table action available throughout the reveal. */
+.gc-card-table[data-gc-card-reveal="large"] .gc-card-table__felt { grid-row: 1 / 4; }
+.gc-card-table[data-gc-card-reveal="large"] [data-gc-card-seat] { visibility: hidden; }
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-gc-page-fullscreen] .gc-card-table[data-gc-card-reveal] .gc-card-table__felt { grid-row: 1 / 4; }
+  [data-gc-page-fullscreen] .gc-card-table[data-gc-card-reveal] [data-gc-card-seat] { visibility: hidden; }
+}
+
+@media (orientation: landscape) and (max-height: 350px) {
+  [data-gc-page-fullscreen] .gc-card-table { padding-block: 3px 1px; }
+  [data-gc-page-fullscreen] .gc-card-table > .gc-game-prompt { padding: 1px 3px; }
+}

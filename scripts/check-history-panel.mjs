@@ -136,7 +136,7 @@ async function check(browser, origin, language, theme, palette = theme) {
       const felt = await page.locator('.trick-felt').boundingBox();
       const player = await page.locator('#human .gc-player-turn-avatar').boundingBox();
       const opponentsBottom = await page.locator('#opponents').evaluate(opponents => {
-        const parts = opponents.querySelectorAll('.gc-player-turn-avatar, .gc-player-seat__caption, .mini-back, .trick-count, .gc-player-seat__badge');
+        const parts = opponents.querySelectorAll('.gc-player-turn-avatar, .gc-player-seat__caption, .gc-card-table__back, .mini-back, .trick-count, .gc-player-seat__badge');
         return Math.max(...Array.from(parts, part => part.getBoundingClientRect().bottom));
       });
       assert.ok(felt.y > opponentsBottom, 'opponent portraits and cards clear the playing surface');
@@ -331,7 +331,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.equal(await pageWidth(), 568);
     const checkShortScreen = async () => {
       const rail = await scoreButton.boundingBox();
-      for (const selector of ['#hand', '#table-hint', '#human']) {
+      for (const selector of ['#hand', '#table-hint', '#human .seat']) {
         const area = await page.locator(selector).boundingBox();
         assert.ok(area.y + area.height <= rail.y + 1, selector + ' clears the bar');
       }

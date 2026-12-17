@@ -53,6 +53,6 @@ W pełnym ekranie panel gry przylega do Punktacji, a belka przejmuje jego dolne 
 
 ## Gracze przy stole
 
-Portret, imię i wartość renderuje `createPlayerSeat` z modułu `players` biblioteki UI. Podpis i stawka zajmują jeden wiersz. Gra przekazuje dodatkowy licznik bomb oraz wskazuje zwycięzcę lewy. Położenie graczy, karty i sukno pozostają w siatce gry.
+Stół korzysta z modułu `card-table` od Games Chest UI 0.82.0. Funkcja `createCardTableSeat` rozstawia portrety, podpisy i wachlarze kart wokół sukna. Gra przekazuje stawki, liczniki bomb, stosy zdobytych lew i karty gracza. Przy dwóch graczach przeciwnik zajmuje środek górnego rzędu.
 
 Wskazówka pod graczem korzysta z `game-prompt` w panelu rozgrywki. Pusty wiersz zachowuje miejsce podczas tury komputera. Dotknięcie komunikatu nadal obsługuje przycisk stołu.

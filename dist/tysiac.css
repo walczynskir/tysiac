@@ -76,29 +76,9 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
   padding-block: 12px 8px;
 }
 .trick:not(.gc-card-trick) { position: relative; display: flex; align-items: start; justify-content: center; gap: 3px; }
-.trick.gc-card-trick:has(> .musik-stack) {
-  display: flex; justify-content: center; align-items: center; gap: 6%; direction: inherit;
-}
-.trick > .musik-stack {
-  --musik-card-width: min(27cqw, 74px);
-  --musik-overlap: calc(-.17 * var(--musik-card-width));
-  direction: ltr;
-}
-.trick:has(> .musik-stack + .musik-stack) > .musik-stack { --musik-card-width: min(22cqw, 64px); }
-.trick:has(> .musik-stack:nth-child(2) > :nth-child(3)) > .musik-stack { --musik-card-width: min(16cqw, 56px); }
-/* Only two seats leave the side lanes free for both piles. */
-.trick.gc-card-trick[data-seats="2"]:has(> .musik-stack) {
-  inline-size: max(100%, min(92cqw, 206px));
-}
-.musik-stack {
-  display: flex; align-items: center; min-block-size: 44px;
-}
-button.musik-stack { position: relative; z-index: 2; padding: 0; border: 0; background: transparent; color: inherit; }
-button.musik-stack:is(:hover, :focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
-.musik-stack > .gc-playing-card { --gc-card-size: var(--musik-card-width); flex: none; }
-.musik-stack > * + * { margin-inline-start: var(--musik-overlap); }
+.musik-reserve > * + * { margin-inline-start: -10px; }
 .musik-reserve {
-  --musik-overlap: -10px;
+  display: flex; align-items: center;
   position: absolute; inset-block-start: 5%; inset-inline-end: 6%;
   min-block-size: 0; pointer-events: none;
 }
@@ -222,7 +202,7 @@ dialog::backdrop { background: #061a16a0; }
 }
 
 @media (orientation: landscape) and (max-height: 350px) and (max-width: 520px) {
-  .focus-game .table:has(.trick .musik-stack) #table-hint { min-block-size: calc(2.4em + 4px); }
+  .focus-game .table:has(#musiks:not([hidden])) #table-hint { min-block-size: calc(2.4em + 4px); }
 }
 
 :root { --muted: var(--palette-muted, #566860); --radius: 12px; }

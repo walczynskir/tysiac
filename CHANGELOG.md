@@ -1,3 +1,7 @@
+## 1.16.3
+
+- Przy wyborze musika karty zachowują położenie po odkryciu. Na wąskim suknie dwa musiki układają się jeden nad drugim, również w wariancie Pagat.
+
 ## 1.16.2
 
 - Symbole atu i otrzymanej karty dostosowują się do tła motywu oraz wysokiego kontrastu. Na jasnych kartach pozostaje ciemny nadruk.

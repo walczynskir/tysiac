@@ -62,3 +62,7 @@ Wskazówka pod graczem korzysta z `game-prompt` w panelu rozgrywki. Pusty wiersz
 ## Kolory kart
 
 Symbole atu i otrzymanej karty dostosowują się do tła motywu oraz wysokiego kontrastu. Na jasnych kartach pozostaje ciemny nadruk. Barwy symboli dobiera Games Chest UI 0.88.0. Testy rozdań uruchom przez `npm run test:suits -- chromium` i `npm run test:suits -- webkit`.
+
+## Wybór musika
+
+Wspólny `card-reveal` pokazuje jeden lub dwa musiki. Przed odkryciem otrzymuje tylko liczbę zakrytych kart, etykietę i dostępną akcję. Odkryty stos zostaje na swoim miejscu. Gra obsługuje wybór, przekazuje fokus na stół i pokazuje małą rezerwę po zabraniu musika. Testy w obu orientacjach z A+ i RTL uruchom przez `npm run test:card-reveal -- chromium` i `npm run test:card-reveal -- webkit`.

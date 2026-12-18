@@ -461,7 +461,7 @@ async function check(browser, origin, language, theme, palette = theme) {
       history.scrollRestoration = 'manual';
     }, { key: gameKey, wonBid });
     await page.reload();
-    const musiks = page.locator('#trick .musik-stack');
+    const musiks = page.locator('#musiks .gc-card-reveal__row');
     const stackGeometry = () => musiks.evaluateAll(stacks => stacks.map(stack => Array.from(stack.children, card => {
       const { x, y, width, height } = card.getBoundingClientRect();
       return [x, y + scrollY, width, height].map(Math.round);

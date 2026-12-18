@@ -8,10 +8,14 @@
   direction: ltr;
   isolation: isolate;
 }
-.gc-card-trick > .gc-playing-card {
-  /* Scale the face and the offsets together, leaving room around the trick. */
+/* Both layouts measure against the same felt. The row can shrink further
+   when a second pile or the exchange description needs space. */
+.gc-card-trick > .gc-playing-card, .gc-card-reveal__row {
   --gc-trick-scale: .81;
-  width: calc(var(--gc-trick-scale) * min(74px, 35cqw, 29cqh));
+  --gc-table-card-width: calc(var(--gc-trick-scale) * min(74px, 35cqw, 29cqh));
+}
+.gc-card-trick > .gc-playing-card {
+  width: var(--gc-table-card-width);
   --gc-mark-size: min(.9rem, 6cqh);
   position: absolute;
   left: 50%;
@@ -19,16 +23,19 @@
   transform: translate(calc(-50% + var(--seat-x, 0%)), calc(-50% + var(--seat-y, 0%))) rotate(var(--angle));
 }
 /* Enlarge the two corners within the smaller face, keeping them clear of the art. */
-.gc-card-trick .gc-pc-corner {
+:is(.gc-card-trick, .gc-card-reveal) .gc-pc-corner {
   transform: translate(var(--corner-x, 0px), var(--corner-y, 0px)) scale(var(--corner-scale, 1.22));
 }
-.gc-card-trick .gc-pc-art { transform: translate(9px, 9px) scale(.82, .878); }
+:is(.gc-card-trick, .gc-card-reveal) .gc-pc-art { transform: translate(9px, 9px) scale(.82, .878); }
 .gc-card-trick [data-place="north"] { --seat-y: -53%; --angle: -4deg; }
 .gc-card-trick [data-place="south"] { --seat-y: 53%; --angle: 4deg; }
 .gc-card-trick [data-place="west"] { --seat-x: -75%; --angle: -9deg; }
 .gc-card-trick [data-place="east"] { --seat-x: 75%; --angle: 9deg; }
+.gc-card-trick:is([data-seats="2"], [data-seats="3"]) > .gc-playing-card,
+.gc-card-reveal:is([data-seats="2"], [data-seats="3"]) .gc-card-reveal__row {
+  --gc-table-card-width: calc(var(--gc-trick-scale) * min(80px, 43cqw, 36cqh));
+}
 .gc-card-trick:is([data-seats="2"], [data-seats="3"]) > .gc-playing-card {
-  width: calc(var(--gc-trick-scale) * min(80px, 43cqw, 36cqh));
   --gc-mark-size: min(1rem, 7cqh);
 }
 .gc-card-trick[data-seats="3"] [data-place="west"] { --seat-x: -46%; --seat-y: -28%; }
@@ -76,8 +83,11 @@
 /* Shallow felt leaves room for a single row. Keep the physical west/east order. */
 .gc-pc-trick > .gc-pc-index { display: none; }
 @container gc-trick (height < 110px) {
+  .gc-card-trick:is([data-seats="2"], [data-seats="3"]) > .gc-playing-card,
+  .gc-card-reveal:is([data-seats="2"], [data-seats="3"]) .gc-card-reveal__row {
+    --gc-table-card-width: calc(var(--gc-trick-scale) * min(29cqw, 62cqh));
+  }
   .gc-card-trick:is([data-seats="2"], [data-seats="3"]) > .gc-playing-card {
-    width: calc(var(--gc-trick-scale) * min(29cqw, 62cqh));
     --gc-mark-size: min(.8rem, 12cqh);
     --seat-y: 0%;
     --angle: 0deg;

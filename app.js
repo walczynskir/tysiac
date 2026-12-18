@@ -408,41 +408,25 @@ function reserveBacks(count) {
   return Array.from({ length: count }, () => make('span', null, 'mini-back'));
 }
 
-function musikStack(cards, index, revealed) {
-  const label = game.musiks.length === 1 ? t('musik') : `${t('musik')} ${index + 1}`;
-  if (revealed) {
-    const stack = make('div', null, 'musik-stack');
-    stack.setAttribute('role', 'group');
-    stack.setAttribute('aria-label', t('shown'));
-    stack.append(...cards.map(card => GamesChestPlayingCard.face(describeCard(card), 'trick')));
-    return stack;
-  }
-  const canChoose = game.phase === 'musik' && game.turn === 0;
-  const stack = canChoose ? button(null, () => {
-    act({ type: 'musik', index });
-    tableAction.focus({ preventScroll: true });
-  }, 'musik-stack') : make('div', null, 'musik-stack');
-  if (canChoose) stack.setAttribute('aria-label', label);
-  else stack.setAttribute('aria-hidden', 'true');
-  stack.append(...cards.map(() => {
-    const back = GamesChestPlayingCard.face({}, 'back');
-    back.setAttribute('aria-hidden', 'true');
-    return back;
-  }));
-  return stack;
-}
-
 function renderMusiks() {
   const { phase, players, musiks, shownMusik } = game;
-  if (phase === 'musik' || phase === 'musik-revealed') {
-    const revealedIndex = phase === 'musik-revealed' ? (game.shownMusikIndex ?? 0) : -1;
-    const piles = musiks.slice();
-    if (revealedIndex >= 0) piles.splice(revealedIndex, 0, shownMusik);
-    const trick = $('trick');
-    trick.classList.add('gc-card-trick');
-    trick.dataset.seats = players;
-    trick.append(...piles.map((cards, index) => musikStack(cards, index, index === revealedIndex)));
-  }
+  const choosing = phase === 'musik' && game.turn === 0;
+  const revealedIndex = phase === 'musik-revealed' ? (game.shownMusikIndex ?? 0) : -1;
+  const piles = phase === 'musik' || revealedIndex >= 0 ? musiks.slice() : [];
+  if (revealedIndex >= 0) piles.splice(revealedIndex, 0, shownMusik);
+  $('trick').hidden = piles.length > 0;
+  GamesChestCardReveal.render($('musiks'), piles.map((cards, index) => {
+    if (index === revealedIndex) return { cards: cards.map(describeCard), label: t('shown') };
+    return {
+      count: cards.length,
+      label: piles.length === 1 ? t('musik') : t('musik') + ' ' + (index + 1),
+      onChoose: choosing ? () => {
+        act({ type: 'musik', index });
+        tableAction.focus({ preventScroll: true });
+      } : undefined
+    };
+  }), { seats: players });
+
   const reserve = $('musik-reserve');
   const afterTaking = ['exchange', 'received-card', 'contract', 'contract-confirmed', 'play', 'trick'].includes(phase);
   const cards = players === 3 ? shownMusik : musiks[0];

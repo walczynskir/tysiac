@@ -1,4 +1,4 @@
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.85.1';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
@@ -7,7 +7,7 @@ import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?
 
 import { languages, translate } from './locale.js?v=1.15.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.14.0';
+import { bindCollection } from './collection-ui.js?v=1.16.2';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.14.0';
 
 const load = (key, fallback) => {
@@ -628,8 +628,8 @@ function render() {
   if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
   const trump = make('span', game.trump ? null : t('noTrump'), 'round-trump');
   if (game.trump) {
-    const symbol = make('span', game.trump, 'trump-symbol');
-    symbol.classList.toggle('red', ['♥', '♦'].includes(game.trump));
+    const symbol = make('strong', game.trump);
+    symbol.dataset.gcSuit = game.trump;
     trump.append(t('trump') + ' · ', symbol, ' ' + t(game.trump));
   }
   const dealer = make('span', null, 'round-dealer');
@@ -670,7 +670,7 @@ function render() {
     const card = cardLabel(game.receivedCard);
     if (received.textContent !== label + ' · ' + card) {
       const value = make('strong', card);
-      if (['♥', '♦'].includes(suitOf(game.receivedCard))) value.classList.add('red');
+      value.dataset.gcSuit = suitOf(game.receivedCard);
       received.replaceChildren(label + ' · ', value);
     }
   } else received.textContent = '';

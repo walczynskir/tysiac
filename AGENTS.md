@@ -99,3 +99,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 - Zachowuj rozwinięte rozdania w DOM. Przekazuj stabilne identyfikatory rozdań i lew w `data-gc-history-anchor`. Przed wydaniem sprawdzaj dotyk, zmianę rozmiaru, powrót fokusu i zapis przez `npm run test:history-panel`. W WebKit dodaj `-- webkit`.
 
 - W pionowym pełnym ekranie belka zajmuje szerokość dostępną w głównym panelu. Odstępy boczne ustawia `game-page`. Nie dodawaj poziomego dopełnienia belki. W siatce z jedną kolumną stosuj `minmax(0, 1fr)`. Od UI 0.85.2 `check:ui` sprawdza pola dotykowe, przedwczesne „…” i szerokość po obrocie z A+ w LTR i RTL.
+
+- Od Games Chest UI 0.88.0 do oznaczenia atu w nagłówku rozdania używaj `data-gc-suit` z wartością ♣, ♦, ♠ lub ♥ na elemencie z symbolem. Wspólne palety dobierają kolory dla nagłówka i `trump-picker` oraz osobno dla jasnych awersów `playing-card`. Nie nadpisuj barw w grze. Sprawdzaj ciemne motywy i wysoki kontrast.

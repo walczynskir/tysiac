@@ -302,10 +302,10 @@
 }
 [data-gc-card-shape="square"] [data-gc-move="card"] .gc-player-seat__status {
   direction: ltr;
-  color: #172820;
+  color: var(--palette-card-black);
   background: #fffefa;
 }
-[data-gc-card-shape="square"] [data-gc-move="card"][data-gc-red] .gc-player-seat__status { color: #bd1b36; }
+[data-gc-card-shape="square"] [data-gc-move="card"][data-gc-red] .gc-player-seat__status { color: var(--palette-card-red); }
 
 /* All side captions live in bounded, independent tracks. No content measurement
    or localized text can move a portrait or resize the table. */
@@ -443,5 +443,43 @@
   [data-gc-card-shape="square"] .gc-card-trick[data-seats="3"] [data-note]::before {
     padding-inline: 1px;
     font-size: .68rem;
+  }
+}
+
+/* A move can disclose its individual cards without changing seat geometry. */
+[data-gc-card-shape="square"] button.gc-player-seat__status {
+  pointer-events: auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding-block: 0;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+/* On a low pile table, leave the corners to the side seats. The count takes the
+   place of the decorative backs on the top and bottom seats. */
+@container gc-places (height < 246px) {
+  [data-gc-card-shape="square"]:has(.gc-card-pile) :is([data-gc-card-seat="west"], [data-gc-card-seat="east"]) {
+    --gc-offset: calc((100cqw - var(--gc-side)) / 2);
+  }
+  [data-gc-card-shape="square"]:has(.gc-card-pile) :is([data-gc-card-seat="north"], [data-gc-card-seat="south"]) {
+    grid-template: "rack avatar name" 21px "rack avatar move" 21px / minmax(0,1fr) var(--gc-player-avatar-size) minmax(0,1fr);
+    gap: 2px 6px;
+  }
+  [data-gc-card-shape="square"]:has(.gc-card-pile) :is([data-gc-card-seat="north"], [data-gc-card-seat="south"]) .gc-card-table__rack {
+    display: none;
+  }
+  [data-gc-card-shape="square"]:has(.gc-card-pile) :is([data-gc-card-seat="north"], [data-gc-card-seat="south"]) .gc-player-seat__caption {
+    display: contents;
+  }
+  [data-gc-card-shape="square"]:has(.gc-card-pile) :is([data-gc-card-seat="north"], [data-gc-card-seat="south"]) .gc-player-value {
+    grid-area: rack;
+    justify-self: end;
+  }
+  [data-gc-card-shape="square"]:has(.gc-card-pile) :is([data-gc-card-seat="north"], [data-gc-card-seat="south"]) :is(.gc-player-name, .gc-player-seat__status) {
+    justify-self: start;
+    max-inline-size: max(42px, 100% - var(--gc-side) - 2px);
   }
 }

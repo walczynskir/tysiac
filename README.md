@@ -58,3 +58,7 @@ Stół korzysta z modułu `card-table` od Games Chest UI 0.82.0. Funkcja `create
 Od Games Chest UI 0.85.1 kwadratowy stół używa `data-gc-card-shape="square"` i `data-gc-split-toolbar` na panelu rozgrywki. W niskim pełnym ekranie belka znajduje się nad ręką. Miejsca S, W i E pozostają stałe w RTL. We dwoje używamy S i N. Po wyborze musika karty odkrywają się w miejscu wybranego stosu.
 
 Wskazówka pod graczem korzysta z `game-prompt` w panelu rozgrywki. Pusty wiersz zachowuje miejsce podczas tury komputera. Dotknięcie komunikatu nadal obsługuje przycisk stołu.
+
+## Kolory kart
+
+Symbole atu i otrzymanej karty dostosowują się do tła motywu oraz wysokiego kontrastu. Na jasnych kartach pozostaje ciemny nadruk. Barwy symboli dobiera Games Chest UI 0.88.0. Testy rozdań uruchom przez `npm run test:suits -- chromium` i `npm run test:suits -- webkit`.

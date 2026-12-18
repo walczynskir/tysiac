@@ -14,6 +14,20 @@ export function createCardTableSeat({ place, cards = 0, pile, showCount = false,
     shortName: Array.from(player.name || '')[0],
     ...player, layout: 'grid', captionLayout: 'inline'
   }));
+  if (move?.onInspect) {
+    const status = seat.querySelector('.gc-player-seat__status');
+    const caption = status.parentElement;
+    caption.removeAttribute('aria-hidden');
+    for (const child of caption.children) child.setAttribute('aria-hidden', 'true');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = status.className;
+    button.textContent = move.label;
+    button.setAttribute('aria-label', move.inspectLabel || move.label);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.onclick = move.onInspect;
+    status.replaceWith(button);
+  }
   const rack = document.createElement('div');
   rack.className = 'gc-card-table__rack';
   const fan = document.createElement('div');

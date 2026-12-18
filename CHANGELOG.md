@@ -1,3 +1,7 @@
+## 1.16.2
+
+- Symbole atu i otrzymanej karty dostosowują się do tła motywu oraz wysokiego kontrastu. Na jasnych kartach pozostaje ciemny nadruk.
+
 ## 1.16.1
 
 - Po obrocie telefonu i zwężeniu ekranu belka mieści się w oknie również z włączonymi przyciskami Cofnij i Przywróć.

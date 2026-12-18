@@ -71,8 +71,7 @@
   width: 62%;
 }
 .gc-card-hand .gc-hand-slot:disabled { opacity: 1; cursor: default; }
-.gc-hand-slot:disabled .gc-playing-card { color: #53584f; background: #e6e3d8; }
-.gc-hand-slot:disabled .gc-pc-red { color: #704650; }
+.gc-hand-slot:disabled .gc-playing-card { background: #e6e3d8; }
 .gc-hand-slot[data-highlight] .gc-playing-card {
   background: #def1e4;
   box-shadow: inset 0 0 0 2px #187750;

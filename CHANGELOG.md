@@ -1,3 +1,7 @@
+## 1.17.0
+
+- W „Nowej grze” obok wyboru obsady i wariantu Pagat znajdziesz trzy poziomy komputera. Szybki start powtarza zatwierdzony wybór. Wznowienie i import kopii zachowują poziom trwającej gry.
+
 ## 1.16.3
 
 - Przy wyborze musika karty zachowują położenie po odkryciu. Na wąskim suknie dwa musiki układają się jeden nad drugim, również w wariancie Pagat.

@@ -19,7 +19,7 @@ globalThis.GamesChestPlayingCard = (() => {
     8: [...six,[50,49],[50,99]], 9: [...eight,[50,74]], 10: [...eight,[50,41],[50,107]]
   };
 
-  function face({ rank, suit, index = rank, label, state }, format = 'full', { exposed = false, band } = {}) {
+  function face({ rank, suit, index = rank, label, state }, format = 'full', { exposed = false, band, edge = 'center' } = {}) {
     if (Object.hasOwn(suitNames, suit)) suit = suitNames[suit];
     if (format !== 'back' && !Object.hasOwn(shapes, suit)) throw new TypeError('Unknown card suit');
     const node = document.createElement('span');
@@ -40,9 +40,16 @@ globalThis.GamesChestPlayingCard = (() => {
       node.append(strip);
       return node;
     }
-    if (format === 'mini') {
-      node.innerHTML = '<b></b><svg viewBox="-50 -50 100 100">' + pip(0,0,100) + '</svg>';
-      node.firstChild.textContent = index;
+    if (format === 'mini' || format === 'solitaire') {
+      const mark = format === 'mini' ? node : document.createElement('span');
+      if (mark !== node) {
+        if (!['center', 'left', 'right', 'top'].includes(edge)) throw new TypeError('Unknown exposed card edge');
+        mark.className = 'gc-pc-mark';
+        node.dataset.gcEdge = edge;
+        node.append(mark);
+      }
+      mark.innerHTML = '<b></b><svg viewBox="-50 -50 100 100">' + pip(0,0,100) + '</svg>';
+      mark.firstChild.textContent = index;
       return node;
     }
 

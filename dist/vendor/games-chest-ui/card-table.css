@@ -23,6 +23,7 @@
   color: var(--gc-theme-panel-ink);
 }
 .gc-card-table__action {
+  -webkit-tap-highlight-color: transparent;
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -415,25 +416,25 @@
 }
 
 /* On short screens reserve the top of the control column for the toolbar.
-   This gives the seats the full height down to the shared score rail. */
+   Use the page orientation too. WebKit can retain the landscape grid after rotation. */
 @media (orientation: landscape) and (min-width: 540px) and (max-height: 420px) {
-  .gc-game-page[data-gc-page-fullscreen] :is(.gc-game-page__main, [data-gc-page-rail]):has(> .gc-card-panel[data-gc-split-toolbar]) {
+  .gc-game-page[data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"])) :is(.gc-game-page__main, [data-gc-page-rail]):has(> .gc-card-panel[data-gc-split-toolbar]) {
     --gc-controls-width: max(288px, 52%);
     grid-template-rows: minmax(0, 1fr);
   }
-  [data-gc-page-fullscreen] [data-gc-page-part="toolbar"]:has(+ .gc-card-panel[data-gc-split-toolbar]) {
+  [data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"])) [data-gc-page-part="toolbar"]:has(+ .gc-card-panel[data-gc-split-toolbar]) {
     grid-area: 1 / 1;
     place-self: start end;
     width: var(--gc-controls-width);
     margin: 3px 6px;
     z-index: 3;
   }
-  [data-gc-page-fullscreen] .gc-card-panel[data-gc-split-toolbar] {
+  [data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"])) .gc-card-panel[data-gc-split-toolbar] {
     grid-area: 1 / 1;
     grid-template-columns: minmax(0, 1fr) var(--gc-controls-width);
     gap: 3px;
   }
-  [data-gc-page-fullscreen] .gc-card-panel[data-gc-split-toolbar] .gc-card-panel__header {
+  [data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"])) .gc-card-panel[data-gc-split-toolbar] .gc-card-panel__header {
     padding-block-start: 51px;
   }
 }

@@ -35,7 +35,7 @@ Po 10 000 rozdań dla każdej obsady i każdej strategii, z tymi samymi ziarnami
 
 W 0.2.2 komputer wymaga zapasu przed podbiciem (12 pkt we dwoje, 20 we troje). Po musiku na ogół pozostaje przy wygranej kwocie lub podnosi ją o 10 pkt. Wyższe podbicie może służyć wygraniu całej partii. W porównaniu na 10 000 rozdań dla każdej obsady, tym razem przeciwko stałym botom 0.2.1, udział udanych dobrowolnych podbić deklaracji po musiku wzrósł z 54,0% do 68,1% we dwoje i z 38,4% do 48,8% we troje. Saldo wszystkich kontraktów na 100 rozdań zmieniło się z +617 na +1658 i z −629 na +73.
 
-W 0.13.0 poziom trudności wybiera się w Opcjach przed rozpoczęciem nowej partii. Łatwy ma prostszą licytację i zagrania, Średni zachowuje dotychczasową strategię, a Trudny losuje możliwe układy niewidocznych kart i rozgrywa symulacje przy wyborze deklaracji i karty. Poziomy Średni i Trudny używają tej samej licytacji przed musikiem.
+W „Nowej grze” obok wyboru obsady i wariantu Pagat znajdziesz trzy poziomy komputera. Strzałka otwiera wybór, a główny przycisk powtarza zapisaną konfigurację. Poziom zmienia się dopiero po rozpoczęciu nowej gry. Anulowanie i import kopii zachowują poziom bieżącej rozgrywki. Łatwy ma prostszą licytację i zagrania, Średni zachowuje dotychczasową strategię, a Trudny losuje możliwe układy niewidocznych kart i rozgrywa symulacje przy wyborze deklaracji i karty. Poziomy Średni i Trudny używają tej samej licytacji przed musikiem.
 
 W porównaniu na 100 wspólnych rozdaniach na każdą obsadę przeciwko Średniemu saldo wszystkich rozdań Łatwego, Średniego i Trudnego wyniosło odpowiednio +1830, +4860 i +7480 we dwoje oraz −1150, +2390 i +3170 we troje. Bomby wyłączono w porównaniu.
 

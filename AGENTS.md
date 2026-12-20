@@ -104,3 +104,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 - Od Games Chest UI 0.89.0 musiki w Tysiącu i 3–5–8 oraz wymianę w 3–5–8 wyświetlaj przez `card-reveal`. Gra ustala kolejność, widoczność i akcje. Dla zakrytego stosu przekaż liczbę kart bez ich wartości. Biblioteka korzysta z rozmiaru kart lewy i dopasowuje indeksy do miejsca na stole. Mała rezerwa w Tysiącu pozostaje osobna. Sprawdź `npm run test:card-reveal -- chromium` i `npm run test:card-reveal -- webkit` w obu grach.
 
 - Od Games Chest UI 0.95.0 wybór poziomu przeciwnika w „Nowej grze” realizuj przez moduł `level-slider`. Przekazuj identyfikatory i przetłumaczone nazwy w kolejności od najłatwiejszego poziomu. Zatwierdzaj wybór przy udanym starcie. Zachowuj trudność rozpoczętej partii lub całej serii po wznowieniu i imporcie. Sprawdzaj klawiaturę, dotyk, powrót do poprzedniego wyboru po anulowaniu, A+ i RTL po obrocie.
+
+- W manifestach PWA zachowaj `display: fullscreen`. Obsługę ⛶ prowadź przez `bindGamePageFullscreen` z `game-page`. Start z ikony pokazuje pełną stronę. W PWA zmieniaj tylko widok gry. Sprawdź `npm run check:ui` z A+ i RTL po obrocie.

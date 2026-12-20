@@ -2,7 +2,7 @@
   "name": "games-chest-tysiac",
   "private": true,
   "type": "module",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "scripts": {
     "test": "node --test",
     "sync:ui": "node node_modules/@games-chest/ui/bin/game-ui.mjs sync",
@@ -25,7 +25,7 @@
     "footer": {}
   },
   "devDependencies": {
-    "@games-chest/ui": "github:walczynskir/games-chest-ui#55d1ff9ea81d52e06b0a2f2e3aadd63f13bec4be",
+    "@games-chest/ui": "github:walczynskir/games-chest-ui#0ecb3e3dd8f7511f0788e1d136b0b85d65562dcf",
     "playwright": "1.58.2"
   }
 }

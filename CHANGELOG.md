@@ -1,3 +1,7 @@
+## 1.18.0
+
+- Na obsługiwanych urządzeniach gra uruchomiona z ikony korzysta z całego ekranu. Przycisk ⛶ przełącza między stroną gry a samą rozgrywką.
+
 ## 1.17.0
 
 - W „Nowej grze” obok wyboru obsady i wariantu Pagat znajdziesz trzy poziomy komputera. Szybki start powtarza zatwierdzony wybór. Wznowienie i import kopii zachowują poziom trwającej gry.

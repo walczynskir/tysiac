@@ -1,3 +1,4 @@
+import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
@@ -736,12 +737,14 @@ function renderFullscreen() {
   $('fullscreen-label').textContent = label;
   refreshToolbar();
 }
-$('fullscreen').onclick = () => {
-  const fullscreen = document.body.classList.toggle('focus-game');
-  document.body.toggleAttribute('data-gc-page-fullscreen', fullscreen);
-  if (document.body.classList.contains('focus-game')) window.scrollTo(0, 0);
-  renderFullscreen();
-};
+bindGamePageFullscreen(document.body, {
+  useNative: () => false,
+  onChange(active) {
+    document.body.classList.toggle('focus-game', active);
+    if (active) window.scrollTo(0, 0);
+    renderFullscreen();
+  },
+});
 const renderHelp = GamesChestHelpDialog.mount($('help'), {
   opener: $('help-button'),
   beforeOpen: () => {

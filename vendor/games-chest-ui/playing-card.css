@@ -1,3 +1,4 @@
+:root { --gc-card-radius: 10% / 7%; }
 .gc-playing-card {
   position: relative;
   display: block;
@@ -6,7 +7,7 @@
   direction: ltr;
   color: var(--palette-card-black);
   background: linear-gradient(155deg, #fffefa, #faf7ee);
-  border-radius: 7% / 5%;
+  border-radius: var(--gc-card-radius);
   box-shadow: inset 0 0 0 1px #23201a33, 0 1px 2px #07191140, 0 3px 6px #07191124;
   font: 800 1rem/1 Arial, sans-serif;
   box-sizing: border-box;
@@ -86,3 +87,39 @@
 }
 [data-gc-band="bottom"] .gc-pc-band { top: auto; bottom: 0; }
 [data-gc-band="center"] .gc-pc-band { top: 39.5%; }
+
+/* The visible strip has physical edges, independent of the page language.
+   Size both marks from the actual free space, including on a ten. */
+.gc-pc-solitaire {
+  --gc-pc-scale: 1;
+  background: var(--palette-paper);
+  color: var(--palette-suit-black);
+}
+.gc-pc-solitaire.gc-pc-red { color: var(--palette-suit-red); }
+:is(html.large, body.large, [data-large-text]) .gc-pc-solitaire { --gc-pc-scale: 1.12; }
+.gc-pc-mark {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.gc-pc-solitaire[data-gc-edge="left"] .gc-pc-mark { right: auto; width: min(100%, var(--gc-card-exposed, 50%)); }
+.gc-pc-solitaire[data-gc-edge="right"] .gc-pc-mark { left: auto; width: min(100%, var(--gc-card-exposed, 50%)); }
+.gc-pc-solitaire[data-gc-edge="top"] .gc-pc-mark {
+  bottom: auto;
+  height: min(100%, var(--gc-card-exposed, 25%));
+  flex-direction: row;
+}
+.gc-pc-mark b {
+  font-weight: 800;
+  font-size: min(88cqw, 43cqh * var(--gc-pc-scale), 30px * var(--gc-pc-scale));
+  letter-spacing: -.05em;
+  padding-right: .05em;
+}
+.gc-pc-mark svg { width: min(89cqw, 43cqh * var(--gc-pc-scale), 32px * var(--gc-pc-scale)); }
+.gc-pc-solitaire[data-gc-edge="top"] b { font-size: min(42cqw, 90cqh, 26px * var(--gc-pc-scale)); }
+.gc-pc-solitaire[data-gc-edge="top"] svg { width: min(41cqw, 90cqh, 26px * var(--gc-pc-scale)); }

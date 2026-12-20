@@ -37,7 +37,7 @@
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   transform-origin: center bottom;
-  border-radius: 7% / 5%;
+  border-radius: var(--gc-card-radius);
   transform: translateY(calc(var(--rise) * var(--gc-rise))) rotate(var(--gc-angle));
 }
 .gc-hand-slot .gc-playing-card { --gc-card-size: 100%; }

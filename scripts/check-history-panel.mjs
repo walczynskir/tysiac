@@ -412,6 +412,7 @@ async function check(browser, origin, language, theme, palette = theme) {
       { key: gameKey, count: match.tricks.length + 1 });
     assert.ok(await history.isVisible());
     assert.ok(await oldDeal.evaluate(deal => deal.open));
+    await waitForAnchorOffset(previousOffset);
     assert.ok(Math.abs(await anchorOffset() - previousOffset) <= 2);
     const latestTrick = history.locator(`[data-gc-history-anchor="trick-${match.round}-${match.tricks.length + 1}"]`);
     const openingCard = latestTrick.locator('.history-trick-cards > li').nth(match.trick[0].player);

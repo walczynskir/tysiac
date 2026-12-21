@@ -1,5 +1,5 @@
 import { featuredThemes, rewardProgress, rewards, themes } from './themes.js?v=1.4.5';
-import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=1.20.0';
+import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts } from './profile.js?v=1.21.0';
 
 const $ = id => document.getElementById(id);
 const themeSlot = id => ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id;
@@ -163,7 +163,6 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
       preferences.handLayout ??= prefs.handLayout;
       preferences.pace ??= prefs.pace;
       preferences.showAvatars ??= prefs.showAvatars;
-      preferences.avatarEditingLocked ??= prefs.avatarEditingLocked;
       const saved = saveProfile(preferences, merged);
       if (saved) render();
       report(saved ? [transfers()[4], skipped && errors()[skipped === 'locked' ? 6 : 7]].filter(Boolean).join(' ')

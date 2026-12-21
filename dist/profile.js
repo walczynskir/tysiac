@@ -8,7 +8,7 @@ const outcomes = ['win', 'loss', 'draw', 'abandoned'];
 export const profileKey = 'games-chest-tysiac.profile.v1';
 export const matchVariants = { 'three-player': 'threePlayers', 'two-player': 'twoPlayers', pagat: 'pagatVariant' };
 
-export const backupSchema = {
+const lockedBackupSchema = {
   game: 'tysiac',
   languages,
   options: {
@@ -39,16 +39,19 @@ export const backupSchema = {
         typeof variant === 'string' && Object.hasOwn(matchVariants, variant)))
 };
 
-const { showAvatars, ...beforeAvatars } = backupSchema.options;
+const { avatarEditingLocked, ...options } = lockedBackupSchema.options;
+export const backupSchema = { ...lockedBackupSchema, options };
+const { showAvatars, ...beforeAvatars } = lockedBackupSchema.options;
 const { pace, ...beforePace } = beforeAvatars;
 const { handLayout, ...beforeHandLayout } = beforePace;
-const { avatarEditingLocked, ...previousOptions } = beforeHandLayout;
+const { avatarEditingLocked: ignored, ...previousOptions } = beforeHandLayout;
 const { bombBidLimit, ...legacyOptions } = previousOptions;
 
 export function parseBackup(text, backup) {
-  for (const options of [backupSchema.options, beforeAvatars, beforePace, beforeHandLayout, previousOptions, legacyOptions]) {
+  for (const options of [backupSchema.options, lockedBackupSchema.options, beforeAvatars, beforePace, beforeHandLayout, previousOptions, legacyOptions]) {
     try {
       const restored = backup.parse(text, { ...backupSchema, options });
+      delete restored.preferences.avatarEditingLocked;
       restored.preferences.bombBidLimit ??= null;
       return restored;
     } catch (error) {

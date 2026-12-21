@@ -76,6 +76,9 @@ test('backups without a bomb limit restore the default and new backups preserve 
   const previous = JSON.parse(newBackup);
   assert.equal(parseBackup(newBackup, backup).preferences.pace, 'slow');
   assert.equal(parseBackup(newBackup, backup).preferences.showAvatars, false);
+  assert.ok(!Object.hasOwn(previous.configuration.options, 'avatarEditingLocked'));
+  previous.configuration.options.avatarEditingLocked = true;
+  assert.ok(!Object.hasOwn(parseBackup(JSON.stringify(previous), backup).preferences, 'avatarEditingLocked'));
   previous.configuration.options.showAvatars = 'invalid';
   assert.throws(() => parseBackup(JSON.stringify(previous), backup), { code: 'invalid' });
   delete previous.configuration.options.showAvatars;
@@ -90,7 +93,6 @@ test('backups without a bomb limit restore the default and new backups preserve 
   previous.configuration.options.handLayout = 'invalid';
   assert.throws(() => parseBackup(JSON.stringify(previous), backup), { code: 'invalid' });
   assert.equal(parseBackup(newBackup, backup).preferences.bombBidLimit, 120);
-  assert.equal(parseBackup(newBackup, backup).preferences.avatarEditingLocked, true);
   exported.configuration.options.bombBidLimit = 110;
   assert.throws(() => parseBackup(JSON.stringify(exported), backup), { code: 'invalid' });
 });

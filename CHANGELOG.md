@@ -1,3 +1,7 @@
+## 1.21.0
+
+- Imiona i awatary można zawsze zmienić w Ustawieniach, także po ukryciu portretów i wczytaniu starszej kopii z blokadą edycji. Usunęliśmy blokadę z Ustawień i z edytora.
+
 ## 1.20.0
 
 - Stół jest większy, a portrety graczy mają 24 px. W Ustawieniach możesz wyłączyć „Pokazuj awatary przy stole”. Imiona i wyniki pozostają widoczne.

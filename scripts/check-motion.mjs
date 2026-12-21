@@ -27,7 +27,19 @@ await page.addInitScript(key => {
       if (!layer.classList?.contains('gc-card-motion')) continue;
       const cards = [...layer.querySelectorAll('.gc-card-flight')];
       const saved = JSON.parse(localStorage.getItem(key));
+      let landed;
+      if (layer.dataset.motion === 'collect') {
+        const winner = saved.tricks.at(-1).winner;
+        const place = (saved.players === 2 ? ['south', 'north'] : ['south', 'west', 'east'])[winner];
+        const counter = document.querySelector(`[data-gc-card-seat="${place}"][data-gc-count] .gc-player-value`);
+        const rect = counter?.getBoundingClientRect();
+        // Flights are positioned at the destination and transformed from the source.
+        landed = !!rect && cards.every(({ style }) =>
+          Math.abs(parseFloat(style.left) + parseFloat(style.width) / 2 - rect.left - rect.width / 2) < 1 &&
+          Math.abs(parseFloat(style.top) + parseFloat(style.height) / 2 - rect.top - rect.height / 2) < 1);
+      }
       window.batches.push({
+        landed,
         phase: saved.phase, mode: layer.dataset.motion, count: cards.length,
         faces: cards.filter(card => card.querySelector('.gc-playing-card:not(.gc-pc-back)')).length,
         animated: cards.every(card => card.getAnimations().length > 0),
@@ -68,7 +80,23 @@ async function expectFlight(mode, count, phase) {
   const last = (await batches()).at(-1);
   assert.ok(last?.animated && last.safe, JSON.stringify({ last, errors }));
   assert.deepEqual([last.mode, last.count, last.phase], [mode, count, phase]);
+  if (mode === 'collect') assert.ok(last.landed, 'all cards land at the winner’s counter');
   return last;
+}
+async function checkCounters(game) {
+  const places = game.players === 2 ? ['south', 'north'] : ['south', 'west', 'east'];
+  for (const [i, place] of places.entries()) {
+    const seat = page.locator(`[data-gc-card-seat="${place}"][data-gc-count]`);
+    const value = seat.locator('.gc-player-seat__caption .gc-player-value');
+    assert.equal(await value.textContent(), String(game.tricksWon[i]));
+    assert.ok((await seat.locator('.gc-player-seat__player').getAttribute('aria-label')).endsWith(': ' + game.tricksWon[i]));
+    assert.ok(await value.evaluate(node => {
+      const r = node.getBoundingClientRect();
+      const p = node.closest('.gc-player-seat__player').getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.left >= p.left - 1 && r.right <= p.right + 1 &&
+        r.top >= p.top - 1 && r.bottom <= p.bottom + 1 && getComputedStyle(node, '::before').content !== 'none';
+    }), 'visible counter inside ' + place);
+  }
 }
 async function run(players, pagat, language, width, height) {
   console.log({ players, pagat, language, width, height });
@@ -79,6 +107,7 @@ async function run(players, pagat, language, width, height) {
   await tap('#new');
   const dealt = await state();
   const deal = await expectFlight('deal', 24, 'bid');
+  assert.equal(await page.locator('[data-gc-count]').count(), 0, 'bids have no trick icon');
   assert.equal(deal.faces, dealt.hands[0].length);
   assert.deepEqual((await state()).hands, dealt.hands);
 
@@ -105,6 +134,7 @@ async function run(players, pagat, language, width, height) {
   await table();
   const before = await state();
   assert.equal(before.phase, 'play');
+  await checkCounters(before);
   const offset = (await batches()).length;
   await choose();
   if (await page.locator('#actions button').count()) await page.locator('#actions button').first().tap();
@@ -124,9 +154,11 @@ async function run(players, pagat, language, width, height) {
   await table();
   await expectFlight('collect', players, 'play');
   assert.equal((await state()).tricks.length, 1);
+  await checkCounters(await state());
   await tap('#undo');
   await expectFlight('undo', players, 'trick');
   assert.deepEqual((await state()).trick, trick.trick);
+  await checkCounters(trick);
   assert.deepEqual(errors, []);
 }
 async function interrupts() {
@@ -153,6 +185,7 @@ async function interrupts() {
   await open(game, 'pl', 394, 780);
   await table();
   await expectFlight('collect', 3, 'round');
+  await checkCounters(await state());
   await table();
   const next = await state();
   assert.equal(next.round, game.round + 1);

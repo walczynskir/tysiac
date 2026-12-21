@@ -1,3 +1,7 @@
+## 1.22.2
+
+- Liczba zdobytych lew jest widoczna przy imieniu gracza, obok ikony kart. Po zebraniu lewy karty trafiają do licznika zwycięzcy, a cofnięcie ruchu przywraca je na stół.
+
 ## 1.22.1
 
 - Gra sprawdza manifest instalacji w sieci. Bez dostępu do sieci korzysta z ostatniej poprawnej kopii.

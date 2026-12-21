@@ -40,25 +40,11 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
   display: grid; place-items: center; border-radius: 50%;
   inline-size: 48px; block-size: 48px;
 }
-.trick-count {
-  position: absolute; inset-inline-end: -5px; inset-block-end: -2px; z-index: 2;
-  min-inline-size: 18px; padding-inline: 3px; border-radius: 6px;
-  border: 1px solid var(--gc-theme-panel-line, #aac8b4); background: var(--paper); color: var(--ink);
-  font-size: .72rem; font-weight: 750; pointer-events: none;
-}
 .theme-preview .hand-fan { display: flex; justify-content: center; align-items: center; }
 .mini-back { display: block; flex: none; inline-size: 19px; block-size: 26px; border-radius: 4px; }
 .mini-back { background: var(--card-back-pattern) var(--card-back-color); border: 1px solid var(--card-back-edge); }
 .theme-preview .hand-fan > span { rotate: var(--angle); transform-origin: center bottom; }
 .theme-preview .hand-fan > span + span { margin-inline-start: -15px; }
-.trick-stack:empty { display: none; }
-.trick-stack { position: relative; flex: none; inline-size: 36px; block-size: 25px; }
-.trick-stack .mini-back { position: absolute; inset-inline-start: var(--stack-offset); inset-block-start: 3px; inline-size: 27px; block-size: 19px; }
-@media (max-width: 370px), (orientation: landscape) and (max-height: 520px) {
-  .trick-stack { inline-size: 25px; }
-  .trick-stack .mini-back { inline-size: 20px; block-size: 15px; }
-  .trick-count { inset-inline-end: 0; }
-}
 @media (max-width: 360px) {
   .gc-game-page { --gc-page-inline-inset: 6px; }
 }

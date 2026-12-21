@@ -203,7 +203,7 @@ function cardZones(state) {
   zones.push({ id: 'table', cards: state.trick.map(play => play.card), nodes: () => $('trick').children });
   state.tricks.forEach(({ winner, cards }, index) => zones.push({
     id: 'trick-' + index, cards: cards.map(play => play.card), back: true, stack: true,
-    nodes: () => [...playerSeat(winner).querySelectorAll('.trick-stack .mini-back')].slice(-1)
+    nodes: () => playerSeat(winner).querySelectorAll('.gc-player-value')
   }));
   return zones;
 }
@@ -266,7 +266,8 @@ function placeFor(player) {
 }
 
 function seat(player) {
-  let value;
+  const showCount = game.phase === 'play' || game.phase === 'trick' || game.tricks.length > 0;
+  let value = showCount ? game.tricksWon[player] : undefined;
   if (inAuction()) {
     const last = game.bidLog?.findLast(entry => entry.player === player);
     value = game.passed.includes(player) ? t('pass') : last?.amount ?? (player === game.bidder ? game.bid : '–');
@@ -280,23 +281,11 @@ function seat(player) {
     badge.setAttribute('aria-label', badge.title);
   }
   const cards = player ? Math.min(game.hands[player].length, 8) : 0;
-  const stack = make('div', null, 'trick-stack');
-  const won = game.tricksWon[player];
-  if (won) {
-    stack.setAttribute('role', 'img');
-    stack.setAttribute('aria-label', `${t('tricks')}: ${won}`);
-    stack.title = `${t('tricks')}: ${won}`;
-    for (let i = 0; i < Math.min(won, 5); i++) {
-      const back = make('span', null, 'mini-back');
-      back.style.setProperty('--stack-offset', i * 2 + 'px');
-      stack.append(back);
-    }
-    stack.append(make('span', won, 'trick-count gc-player-value'));
-  }
   const node = createCardTableSeat({
     avatar: avatar.thumbnail(player), name: name(player), value, badge,
     place: placeFor(player),
-    cards, pile: stack,
+    cards, showCount,
+    valueLabel: showCount ? `${t('tricks')}: ${value}` : undefined,
     active: game.turn === player && !['trick', 'round', 'finished'].includes(game.phase),
     winner: game.turn === player && game.phase === 'trick'
   });

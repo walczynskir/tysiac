@@ -140,7 +140,7 @@ async function check(browser, origin, language, theme, palette = theme) {
       const player = await page.locator('#human .player-avatar-thumbnail').boundingBox();
       assert.ok(Math.abs(felt.width - felt.height) <= 1 && felt.width > 0, 'square felt');
       const places = await page.locator('[data-gc-card-seat]').evaluateAll(seats => seats.map(seat => {
-        const parts = seat.querySelectorAll('.player-avatar-thumbnail, .gc-player-name, .gc-player-value, .gc-card-table__back, .mini-back, .trick-count');
+        const parts = seat.querySelectorAll('.player-avatar-thumbnail, .gc-player-name, .gc-player-value, .gc-card-table__back, .gc-player-seat__badge');
         const rects = Array.from(parts, part => part.getBoundingClientRect()).filter(rect => rect.width);
         return [seat.dataset.gcCardSeat, ...rects.map(({ left, top, bottom, right }) => ({ left, top, bottom, right }))];
       }));

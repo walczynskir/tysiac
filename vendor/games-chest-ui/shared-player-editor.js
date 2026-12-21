@@ -271,28 +271,41 @@ export function createAvatarEditor({
     windowView.open();
   }
 
+  // Computer turns can redraw the table while Settings is open. Keep the
+  // same buttons (and keyboard focus) when the player list hasn't changed.
+  const renderedPlayers = new WeakMap();
   const editor = {
     open, label,
     renderSettings(host, players) {
       host.hidden = isLocked();
       host.classList.add('gc-player-editors');
-      host.replaceChildren(...(host.hidden ? [] : players.map(player => {
+      const rows = host.hidden ? [] : players.map(player => ({
+        player, name: playerName(player), title: label(player), photo: photos[player], lang: language()
+      }));
+      const previous = renderedPlayers.get(host);
+      if (previous?.length === rows.length && rows.every((row, i) => {
+        const old = previous[i];
+        return row.player === old.player && row.name === old.name && row.title === old.title &&
+          row.photo === old.photo && row.lang === old.lang;
+      })) return;
+      host.replaceChildren(...rows.map(({ player, name: displayName, title }) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.id = buttonPrefix + 'settings-' + player;
         button.className = 'gc-dialog-button';
-        button.setAttribute('aria-label', label(player));
+        button.setAttribute('aria-label', title);
         button.setAttribute('aria-haspopup', 'dialog');
         button.setAttribute('aria-controls', dialog.id);
         const name = document.createElement('bdi');
-        name.textContent = playerName(player);
+        name.textContent = displayName;
         const edit = document.createElement('span');
         edit.setAttribute('aria-hidden', 'true');
         edit.textContent = '✎';
         button.append(editor.thumbnail(player), name, edit);
         button.onclick = () => open(player, '#' + button.id);
         return button;
-      })));
+      }));
+      renderedPlayers.set(host, rows);
     },
     avatar(player) {
       if (!isLocked()) return editor.button(player);

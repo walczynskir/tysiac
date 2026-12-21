@@ -1,15 +1,15 @@
 import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.108.0';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.106.0';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.107.0';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.108.0';
 
 import { languages, translate } from './locale.js?v=1.15.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.20.0';
-import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.20.0';
+import { bindCollection } from './collection-ui.js?v=1.21.0';
+import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.21.0';
 
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -20,7 +20,7 @@ const save = (key, value) => {
 const gameKey = 'games-chest-tysiac.match.v1';
 const legacyPrefs = load('games-chest-tysiac.prefs.v1', {});
 const { prefs: storedPrefs = legacyPrefs, progress: storedProgress } = load(profileKey, {});
-const { bombEnabled, ...settings } = storedPrefs;
+const { bombEnabled, avatarEditingLocked, ...settings } = storedPrefs;
 const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, limitBidding: true, difficulty: 'medium',
   bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true, handLayout: 'fan', pace: 'normal', showAvatars: true, avatarEditingLocked: false,
   names: ['', '', ''], ...settings };
@@ -111,14 +111,10 @@ let tablePress = null;
 const avatar = createAvatarEditor({
   storageKey: 'games-chest-tysiac.avatar.v1', playerName: name, defaultName,
   language: () => prefs.language, translate: t, getName: player => prefs.names[player] ?? '',
-  editing: {
-    isLocked: () => prefs.avatarEditingLocked,
-    save(player, { name, locked }) {
-      const names = prefs.names.slice();
-      names[player] = Array.from(name.trim()).slice(0, 16).join('');
-      return saveProfile({ ...prefs, names, avatarEditingLocked: locked });
-    },
-    focusWhenLocked: '#lock-avatar-editing'
+  saveName(player, name) {
+    const names = prefs.names.slice();
+    names[player] = Array.from(name.trim()).slice(0, 16).join('');
+    return saveProfile({ ...prefs, names });
   },
   onOpen: stopComputer, onSave: render, onClose: schedule
 });
@@ -756,8 +752,7 @@ const renderHelp = GamesChestHelpDialog.mount($('help'), {
 $('help').addEventListener('close', schedule);
 const seatSettings = mountSeatSettings($('settings'), {
   table: document.querySelector('.gc-card-panel > .gc-card-table'), editor: avatar, avatarEditingText,
-  onVisible: value => updatePref('showAvatars', value),
-  onLocked: value => updatePref('avatarEditingLocked', value)
+  onVisible: value => updatePref('showAvatars', value)
 });
 const cardSettings = mountCardSettings($('settings'), {
   onLayout: value => updatePref('handLayout', value),

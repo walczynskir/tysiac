@@ -607,7 +607,7 @@
     & .gc-player-seat__caption { flex-direction: column; gap: 1px; inline-size: 100%; }
     & .gc-player-name { inline-size: 100%; }
     /* Show the beginning of a long name instead of repeating the initial. */
-    & .gc-player-name[data-short] bdi:first-child { visibility: visible; }
+    & .gc-player-name[data-short] bdi:first-child { visibility: inherit; }
     & .gc-player-name[data-short] bdi + bdi { visibility: hidden; }
     & .gc-player-seat__status { max-inline-size: calc(100% + 4px); }
     & .gc-card-table__rack { align-self: center; order: 1; }

@@ -4,12 +4,12 @@ import { applyAction, computerAction, legalActions, marriages, startMatch, suitO
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
 import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.106.0';
-import { mountCardSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.106.0';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.107.0';
 
 import { languages, translate } from './locale.js?v=1.15.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.19.0';
-import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.19.0';
+import { bindCollection } from './collection-ui.js?v=1.20.0';
+import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.20.0';
 
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -22,7 +22,7 @@ const legacyPrefs = load('games-chest-tysiac.prefs.v1', {});
 const { prefs: storedPrefs = legacyPrefs, progress: storedProgress } = load(profileKey, {});
 const { bombEnabled, ...settings } = storedPrefs;
 const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, limitBidding: true, difficulty: 'medium',
-  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true, handLayout: 'fan', pace: 'normal', avatarEditingLocked: false,
+  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true, handLayout: 'fan', pace: 'normal', showAvatars: true, avatarEditingLocked: false,
   names: ['', '', ''], ...settings };
 if (!backupSchema.options.difficulty(prefs.difficulty)) prefs.difficulty = 'medium';
 if (!backupSchema.options.pace(prefs.pace)) prefs.pace = 'normal';
@@ -118,7 +118,7 @@ const avatar = createAvatarEditor({
       names[player] = Array.from(name.trim()).slice(0, 16).join('');
       return saveProfile({ ...prefs, names, avatarEditingLocked: locked });
     },
-    focusWhenLocked: '#settings-button:not([data-gc-folded]), #gc-toolbar-more'
+    focusWhenLocked: '#lock-avatar-editing'
   },
   onOpen: stopComputer, onSave: render, onClose: schedule
 });
@@ -284,7 +284,7 @@ function seat(player) {
     stack.append(make('span', won, 'trick-count gc-player-value'));
   }
   const node = createCardTableSeat({
-    avatar: avatar.avatar(player), name: name(player), value, badge,
+    avatar: avatar.thumbnail(player), name: name(player), value, badge,
     place: placeFor(player),
     cards, pile: stack,
     active: game.turn === player && !['trick', 'round', 'finished'].includes(game.phase),
@@ -574,7 +574,6 @@ function renderTrickHistory() {
 }
 
 function render() {
-  const focusedAvatar = document.activeElement?.closest('.table .player-avatar-button');
   gameSettings.render(prefs.language);
   cardSettings.render({
     language: prefs.language, handLayout: prefs.handLayout, pace: prefs.pace,
@@ -605,9 +604,7 @@ function render() {
   $('bomb-bid-limit').value = prefs.bombBidLimit ?? '';
   $('trick-history-enabled').checked = prefs.trickHistory;
   $('newest-scores').checked = prefs.newestScores;
-  $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
-  $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
-  $('lock-avatar-editing-note').textContent = avatarEditingText('detail', prefs.language);
+  seatSettings.render(prefs, game.hands.map((_, player) => player));
   $('undo').hidden = $('redo').hidden = !prefs.undoRedo;
   $('undo').disabled = !past.length || game.phase === 'finished';
   $('redo').disabled = !future.length || game.phase === 'finished';
@@ -617,7 +614,6 @@ function render() {
   });
   $('opponents').replaceChildren(...game.hands.slice(1).map((_, i) => seat(i + 1)));
   $('human').replaceChildren(seat(0));
-  if (focusedAvatar) $(focusedAvatar.id)?.focus({ preventScroll: true });
   const trump = make('span', game.trump ? null : t('noTrump'), 'round-trump');
   if (game.trump) {
     const symbol = make('strong', game.trump);
@@ -702,7 +698,6 @@ $('must-trump').onchange = event => updatePref('mustTrump', event.target.checked
 $('must-overtake').onchange = event => updatePref('mustOvertake', event.target.checked);
 $('limit-bidding').onchange = event => updatePref('limitBidding', event.target.checked);
 $('history-enabled').onchange = event => updatePref('undoRedo', event.target.checked);
-$('lock-avatar-editing').onchange = event => updatePref('avatarEditingLocked', event.target.checked);
 $('bomb-mode').onchange = event => updatePref('bombMode', event.target.value);
 $('bomb-bid-limit').onchange = event => updatePref('bombBidLimit', event.target.value === '' ? null : Number(event.target.value));
 $('trick-history-enabled').onchange = event => updatePref('trickHistory', event.target.checked);
@@ -759,6 +754,11 @@ const renderHelp = GamesChestHelpDialog.mount($('help'), {
   restoreFocus: () => GamesChestToolbar.focus($('help-button')),
 });
 $('help').addEventListener('close', schedule);
+const seatSettings = mountSeatSettings($('settings'), {
+  table: document.querySelector('.gc-card-panel > .gc-card-table'), editor: avatar, avatarEditingText,
+  onVisible: value => updatePref('showAvatars', value),
+  onLocked: value => updatePref('avatarEditingLocked', value)
+});
 const cardSettings = mountCardSettings($('settings'), {
   onLayout: value => updatePref('handLayout', value),
   onPace: value => updatePref('pace', value)

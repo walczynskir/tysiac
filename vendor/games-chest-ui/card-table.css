@@ -522,6 +522,13 @@
     --gc-distance: calc(var(--gc-edge) / 2 + clamp(var(--gc-end-space) / 2, (100cqh - var(--gc-edge)) / 4, 36px));
     --gc-offset: min((var(--gc-edge) + var(--gc-side)) / 2, (100cqw - var(--gc-side)) / 2 - 3px);
   }
+  /* Some games group players in display:contents wrappers. Use the same
+     offsets as direct children instead of reverting to full portrait seats. */
+  & > .gc-card-table__players > [data-gc-card-seat] {
+    --gc-offset: inherit;
+    --gc-distance: inherit;
+  }
+  & .gc-player-seat__badge { position: static; flex: none; }
   & [data-gc-card-seat] {
     display: flex;
     justify-content: center;
@@ -605,6 +612,16 @@
     & .gc-player-seat__status { max-inline-size: calc(100% + 4px); }
     & .gc-card-table__rack { align-self: center; order: 1; }
     & .gc-player-seat__status { order: 2; }
+  }
+}
+
+/* On very low split screens the empty north seat can be used by the felt.
+   Keep the south label inside the table, with clearance on both edges. */
+@container gc-places (height < 218px) {
+  [data-gc-split-toolbar] [data-gc-seat-style] .gc-card-table__seats:not(:has([data-gc-card-seat="north"])) > * {
+    --gc-edge: min(100cqw - 2 * var(--gc-gutter), 100cqh - var(--gc-end-space) - 8px);
+    --gc-origin: calc((6px - var(--gc-end-space)) / 2);
+    --gc-distance: calc((var(--gc-edge) + var(--gc-end-space)) / 2);
   }
 }
 

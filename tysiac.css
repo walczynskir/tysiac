@@ -85,7 +85,6 @@ html:has([data-gc-page-fullscreen] #game-history) { scroll-padding-block-end: ca
 .gc-card-table__seats:has([data-gc-card-seat="west"]) .musik-reserve { inset-block: auto 5%; }
 .musik-reserve > .mini-back { inline-size: 15px; block-size: 22px; }
 .musik-reserve[data-side="start"] { inset-inline: 6% auto; }
-.flying-card { position: fixed; z-index: 10; pointer-events: none; }
 .actions .chosen { outline: 2px solid var(--accent); }
 #actions > .bid-pass:enabled { font-weight: 700; border-color: currentColor; }
 .bid-spin { display: inline-flex; align-items: stretch; direction: ltr; }

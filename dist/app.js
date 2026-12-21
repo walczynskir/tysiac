@@ -104,7 +104,6 @@ let chosen = null;
 const discardSelection = new Set();
 let timer;
 let computerWorker;
-const cardFlightDuration = 290;
 const tableAction = $('table-action');
 let revealingTrick = null;
 let tablePress = null;
@@ -171,13 +170,66 @@ function searchComputerPlay(position, delay, play) {
   }
 }
 
+// The engine owns card identity and turn order. Only visible nodes are
+// sampled by card-motion. Opponents and won tricks always use backs.
+const motion = GamesChestCardMotion.mount(document.querySelector('.gc-card-panel'));
+const playerSeat = player => document.querySelector('[data-gc-card-seat="' + placeFor(player) + '"]');
+
+function musikPiles(state) {
+  if (!['bid', 'musik', 'musik-revealed'].includes(state.phase)) return [];
+  const piles = state.musiks.slice();
+  if (state.phase === 'musik-revealed') piles.splice(state.shownMusikIndex ?? 0, 0, state.shownMusik);
+  return piles;
+}
+
+function cardZones(state) {
+  const zones = [];
+  for (let i = 1; i <= state.players; i++) {
+    const p = (state.dealer + i) % state.players;
+    zones.push({
+      id: 'hand-' + p, cards: state.hands[p], back: p !== 0,
+      nodes: () => p ? playerSeat(p).querySelectorAll('.gc-card-table__back') : $('hand').querySelectorAll('.gc-pc-hand')
+    });
+  }
+  const piles = musikPiles(state);
+  piles.forEach((cards, index) => zones.push({
+    id: 'musik-' + index, cards, back: cards !== state.shownMusik,
+    nodes: () => $('musiks').querySelectorAll('.gc-card-reveal__group')[index].querySelectorAll('.gc-playing-card')
+  }));
+  if (!piles.length) zones.push({
+    id: 'reserve', cards: [...state.musiks.flat(), ...state.buried], back: true, stack: true,
+    nodes: () => $('musik-reserve').children
+  });
+  zones.push({ id: 'table', cards: state.trick.map(play => play.card), nodes: () => $('trick').children });
+  state.tricks.forEach(({ winner, cards }, index) => zones.push({
+    id: 'trick-' + index, cards: cards.map(play => play.card), back: true, stack: true,
+    nodes: () => [...playerSeat(winner).querySelectorAll('.trick-stack .mini-back')].slice(-1)
+  }));
+  return zones;
+}
+
+function renderChange(previous, mode) {
+  const position = game;
+  const deal = mode === 'deal' || (mode === 'redo' && previous.round < game.round);
+  // A new shuffle assigns the same 24 identities to unrelated positions.
+  if (!deal && previous.round !== game.round) return render();
+  if (mode === 'move' && game.phase === 'trick') revealingTrick = position;
+  const finished = motion.transition(deal ? [] : cardZones(previous), cardZones(game), paint, {
+    mode: deal ? 'deal' : mode,
+    dealer: deal ? () => playerSeat(position.dealer).querySelector('.gc-player-seat__player') : null
+  });
+  finished.finally(() => {
+    if (game !== position) return;
+    if (revealingTrick === position) {
+      revealingTrick = null;
+      tableAction.disabled = false;
+    }
+    schedule();
+  });
+}
+
 function act(action, human = true) {
-  const player = game.turn;
-  const previousCards = [...$('trick').querySelectorAll('.gc-pc-trick')];
-  const source = action.type === 'play' && (player === 0
-    ? [...$('hand').querySelectorAll('[data-card]')].find(node => node.dataset.card === action.card)
-    : $('opponents').children[player - 1]?.querySelector('.gc-card-table__fan'));
-  const origin = source && source.getBoundingClientRect();
+  const previous = game;
   const next = applyAction(game, action, Math.random, bombMode);
   if (human) {
     past.push(game);
@@ -186,61 +238,23 @@ function act(action, human = true) {
   }
   game = next;
   hasStarted = true;
-  if (action.type === 'play' && game.phase === 'trick') {
-    // Keep the table inert while the last card arrives, even if a tap lands
-    // on the newly exposed table action as the layout changes.
-    revealingTrick = next;
-    setTimeout(() => {
-      if (revealingTrick !== next) return;
-      revealingTrick = null;
-      if (game === next) tableAction.disabled = false;
-    }, cardFlightDuration);
-  }
   chosen = null;
   discardSelection.clear();
   if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
-  // Keep the old positions before render replaces the current trick.
-  const collected = action.type === 'collect' ? previousCards.map(node =>
-    ({ node, origin: node.getBoundingClientRect() })) : [];
-  render();
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) return;
-  if (origin) {
-    const card = $('trick').lastElementChild;
-    flyCard(card, origin, card.getBoundingClientRect());
-  }
-  if (collected.length) {
-    const target = (player === 0 ? $('human').firstElementChild : $('opponents').children[player - 1])
-      .querySelector('.trick-stack').getBoundingClientRect();
-    for (const { node, origin: start } of collected) {
-      node.classList.add('flying-card');
-      node.setAttribute('aria-hidden', 'true');
-      Object.assign(node.style, { left: start.left + 'px', top: start.top + 'px', width: start.width + 'px', height: start.height + 'px' });
-      document.body.append(node);
-      flyCard(node, start, target, true);
-    }
-  }
-}
-
-function flyCard(node, start, end, collecting = false) {
-  const x = end.left + end.width / 2 - start.left - start.width / 2;
-  const y = end.top + end.height / 2 - start.top - start.height / 2;
-  const frames = collecting
-    ? [{ transform: 'none' }, { transform: `translate(${x}px,${y}px) scale(.38)`, opacity: .2 }]
-    : [{ translate: `${-x}px ${-y}px`, scale: .55 }, { translate: '0px 0px', scale: 1 }];
-  const animation = node.animate(frames, { duration: cardFlightDuration, easing: 'cubic-bezier(.2,.75,.3,1)' });
-  if (collecting) animation.finished.then(() => node.remove(), () => node.remove());
+  const mode = { next: 'deal', musik: 'flip', collect: 'collect' }[action.type] || 'move';
+  renderChange(previous, mode);
 }
 
 function restore(from, to) {
   if (!prefs.undoRedo || !from.length || game.phase === 'finished') return;
   stopComputer();
+  const previous = game;
   to.push(game);
   game = { ...from.pop(), difficulty: game.difficulty };
   chosen = null;
   discardSelection.clear();
   saveMatch();
-  render();
+  renderChange(previous, from === past ? 'undo' : 'redo');
 }
 
 function inAuction() {
@@ -414,8 +428,7 @@ function renderMusiks() {
   const { phase, players, musiks, shownMusik } = game;
   const choosing = phase === 'musik' && game.turn === 0;
   const revealedIndex = phase === 'musik-revealed' ? (game.shownMusikIndex ?? 0) : -1;
-  const piles = phase === 'musik' || revealedIndex >= 0 ? musiks.slice() : [];
-  if (revealedIndex >= 0) piles.splice(revealedIndex, 0, shownMusik);
+  const piles = musikPiles(game);
   $('trick').hidden = piles.length > 0;
   GamesChestCardReveal.render($('musiks'), piles.map((cards, index) => {
     if (index === revealedIndex) return { cards: cards.map(describeCard), label: t('shown') };
@@ -570,6 +583,12 @@ function renderTrickHistory() {
 }
 
 function render() {
+  motion.cancel();
+  paint();
+  schedule();
+}
+
+function paint() {
   gameSettings.render(prefs.language);
   cardSettings.render({
     language: prefs.language, handLayout: prefs.handLayout, pace: prefs.pace,
@@ -674,7 +693,6 @@ function render() {
     game.celebrated = true;
     saveMatch();
   }
-  schedule();
 }
 
 function updatePref(key, value) {
@@ -804,7 +822,7 @@ function beginMatch(variant, difficulty = prefs.difficulty) {
   historyPanel.reset();
   $('trick-history-list').replaceChildren();
   saveMatch();
-  render();
+  renderChange(null, 'deal');
 }
 $('new').onclick = () => matchResult(game, hasStarted) === 'abandoned' ? openNewGame(false, $('new'))
   : beginMatch(game.pagat ? 'pagat' : game.players);
@@ -823,4 +841,5 @@ const { renderThemeControl, renderProgress, renderBackup } = bindCollection({
 $('game-picker').addEventListener('close', schedule);
 $('game-picker-button').addEventListener('click', stopComputer);
 if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
-render();
+if (savedGame.hands || document.querySelector('dialog[open]')) render();
+else renderChange(null, 'deal');

@@ -74,3 +74,9 @@ Wspólny `card-reveal` pokazuje jeden lub dwa musiki. Przed odkryciem otrzymuje 
 W Ustawieniach wybierz „Wachlarz” lub „Dwa rzędy”. Suwak „Tempo gry” reguluje przerwy między ruchami komputerów. Normalne tempo zachowuje dotychczasowe przerwy między ruchami.
 
 W niskim poziomym pełnym ekranie opcja „Sterowanie w poziomie” przenosi rękę i górną belkę na wybraną stronę. Stół zajmuje drugą stronę. Po zmianie języka gra zachowuje wybraną stronę na tym urządzeniu.
+
+### Animacje stołu
+
+Rozdawanie, odkrycie i odbiór musika, wymianę, zagranie, zebranie lewy oraz cofanie i przywracanie ruchów obsługuje wspólny moduł `card-motion`. Zakryte musiki widać od rozdania. Wybór staje się dostępny po licytacji. Obrót ekranu przerywa przelot i pokazuje zapisany układ. Wznowienie partii nie powtarza rozdawania. Gra respektuje systemowe ograniczenie animacji.
+
+Testy `npm run test:motion -- chromium` i `npm run test:motion -- webkit` obejmują obie orientacje z A+, polski i arabski, wachlarz i dwa rzędy we wszystkich trzech wariantach gry.

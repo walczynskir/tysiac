@@ -20,6 +20,7 @@ export const backupSchema = {
     difficulty: value => ['easy', 'medium', 'hard'].includes(value),
     bombMode: value => ['off', 'first-free', 'single-paid'].includes(value),
     bombBidLimit: value => [null, 100, 120].includes(value),
+    pace: value => ['slow', 'normal', 'fast'].includes(value),
     handLayout: value => ['fan', 'rows'].includes(value),
     trickHistory: isBoolean,
     avatarEditingLocked: value => typeof value === 'boolean',
@@ -37,12 +38,13 @@ export const backupSchema = {
         typeof variant === 'string' && Object.hasOwn(matchVariants, variant)))
 };
 
-const { handLayout, ...beforeHandLayout } = backupSchema.options;
+const { pace, ...beforePace } = backupSchema.options;
+const { handLayout, ...beforeHandLayout } = beforePace;
 const { avatarEditingLocked, ...previousOptions } = beforeHandLayout;
 const { bombBidLimit, ...legacyOptions } = previousOptions;
 
 export function parseBackup(text, backup) {
-  for (const options of [backupSchema.options, beforeHandLayout, previousOptions, legacyOptions]) {
+  for (const options of [backupSchema.options, beforePace, beforeHandLayout, previousOptions, legacyOptions]) {
     try {
       const restored = backup.parse(text, { ...backupSchema, options });
       restored.preferences.bombBidLimit ??= null;

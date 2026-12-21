@@ -47,7 +47,7 @@ Gotowa gra w `dist/` zawiera galerię, palety i ilustracje z pakietu `@games-che
 
 Pod stołem wykres otwiera punktację, a zegar pokazuje panel „Historia lew”. Historię można włączyć w Opcjach. Gdy jest wyłączona, punktacja zajmuje całą belkę.
 
-Dotknij wybranej części belki lub przeciągnij ją w górę. Panel dopasuje się do treści. W niskim poziomym pełnym ekranie otworzy się z boku. Dotknij uchwytu, pociągnij go w dół lub naciśnij Escape, żeby wrócić do gry.
+Dotknij wybranej części belki lub przeciągnij ją w górę. Panel dopasuje się do treści. W poziomie również wysuwa się w górę od dolnej belki. Dotknij uchwytu, pociągnij go w dół lub naciśnij Escape, żeby wrócić do gry.
 
 W pełnym ekranie panel gry przylega do Punktacji, a belka przejmuje jego dolne narożniki zgodnie z motywem.
 
@@ -66,3 +66,9 @@ Symbole atu i otrzymanej karty dostosowują się do tła motywu oraz wysokiego k
 ## Wybór musika
 
 Wspólny `card-reveal` pokazuje jeden lub dwa musiki. Przed odkryciem otrzymuje tylko liczbę zakrytych kart, etykietę i dostępną akcję. Odkryty stos zostaje na swoim miejscu. Gra obsługuje wybór, przekazuje fokus na stół i pokazuje małą rezerwę po zabraniu musika. Testy w obu orientacjach z A+ i RTL uruchom przez `npm run test:card-reveal -- chromium` i `npm run test:card-reveal -- webkit`.
+
+## Karty i sterowanie
+
+W Ustawieniach wybierz „Wachlarz” lub „Dwa rzędy”. Suwak „Tempo gry” reguluje przerwy między ruchami komputerów. Normalne tempo zachowuje dotychczasowe przerwy między ruchami.
+
+W niskim poziomym pełnym ekranie opcja „Sterowanie w poziomie” przenosi rękę i górną belkę na wybraną stronę. Stół zajmuje drugą stronę. Po zmianie języka gra zachowuje wybraną stronę na tym urządzeniu.

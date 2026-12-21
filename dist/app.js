@@ -1,15 +1,15 @@
-import { bindGamePageFullscreen } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=0.99.0';
 import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=0.88.0';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=0.106.0';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=0.79.1';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.78.2';
-import { mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.58.2';
+import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=0.106.0';
+import { mountCardSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=0.106.0';
 
 import { languages, translate } from './locale.js?v=1.15.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.16.2';
-import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.14.0';
+import { bindCollection } from './collection-ui.js?v=1.19.0';
+import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.19.0';
 
 const load = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -22,9 +22,10 @@ const legacyPrefs = load('games-chest-tysiac.prefs.v1', {});
 const { prefs: storedPrefs = legacyPrefs, progress: storedProgress } = load(profileKey, {});
 const { bombEnabled, ...settings } = storedPrefs;
 const prefs = { language: 'pl', theme: 'classic', contrast: false, large: false, threshold: 900, undoRedo: false, mustTrump: true, mustOvertake: true, limitBidding: true, difficulty: 'medium',
-  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true, handLayout: 'fan', avatarEditingLocked: false,
+  bombMode: bombEnabled === false ? 'off' : 'first-free', bombBidLimit: null, trickHistory: false, newestScores: true, handLayout: 'fan', pace: 'normal', avatarEditingLocked: false,
   names: ['', '', ''], ...settings };
 if (!backupSchema.options.difficulty(prefs.difficulty)) prefs.difficulty = 'medium';
+if (!backupSchema.options.pace(prefs.pace)) prefs.pace = 'normal';
 if (!backupSchema.options.handLayout(prefs.handLayout)) prefs.handLayout = 'fan';
 if (!languages.includes(prefs.language)) prefs.language = 'pl';
 if (!themes.includes(prefs.theme)) prefs.theme = 'classic';
@@ -138,7 +139,8 @@ function schedule() {
   if (game.turn === 0 || !['bid', 'musik', 'exchange', 'contract', 'play'].includes(game.phase) ||
       document.querySelector('dialog[open]')) return;
   const position = game;
-  const delay = inAuction() ? 1250 : 550;
+  const factor = { slow: 1.6, normal: 1, fast: 0.5 }[prefs.pace];
+  const delay = Math.round((inAuction() ? 1250 : 550) * factor);
   const play = action => {
     if (game === position && !document.querySelector('dialog[open]')) act(action, false);
   };
@@ -574,6 +576,10 @@ function renderTrickHistory() {
 function render() {
   const focusedAvatar = document.activeElement?.closest('.table .player-avatar-button');
   gameSettings.render(prefs.language);
+  cardSettings.render({
+    language: prefs.language, handLayout: prefs.handLayout, pace: prefs.pace,
+    handHelp: t('handLayoutDetail')
+  });
   const root = document.documentElement;
   root.lang = prefs.language;
   root.dir = prefs.language === 'ar' ? 'rtl' : 'ltr';
@@ -598,7 +604,6 @@ function render() {
   $('bomb-mode').value = prefs.bombMode;
   $('bomb-bid-limit').value = prefs.bombBidLimit ?? '';
   $('trick-history-enabled').checked = prefs.trickHistory;
-  $('hand-layout').value = prefs.handLayout;
   $('newest-scores').checked = prefs.newestScores;
   $('lock-avatar-editing').checked = prefs.avatarEditingLocked === true;
   $('lock-avatar-editing-label').textContent = avatarEditingText('label', prefs.language);
@@ -701,7 +706,6 @@ $('lock-avatar-editing').onchange = event => updatePref('avatarEditingLocked', e
 $('bomb-mode').onchange = event => updatePref('bombMode', event.target.value);
 $('bomb-bid-limit').onchange = event => updatePref('bombBidLimit', event.target.value === '' ? null : Number(event.target.value));
 $('trick-history-enabled').onchange = event => updatePref('trickHistory', event.target.checked);
-$('hand-layout').onchange = event => updatePref('handLayout', event.target.value);
 $('newest-scores').onchange = event => updatePref('newestScores', event.target.checked);
 const openBombConfirmation = GamesChestDialogWindow.mountConfirmation($('bomb-dialog'), {
   restoreFocus(opener) {
@@ -737,6 +741,7 @@ function renderFullscreen() {
   $('fullscreen-label').textContent = label;
   refreshToolbar();
 }
+bindGamePageOrientation(document.body);
 bindGamePageFullscreen(document.body, {
   useNative: () => false,
   onChange(active) {
@@ -754,6 +759,10 @@ const renderHelp = GamesChestHelpDialog.mount($('help'), {
   restoreFocus: () => GamesChestToolbar.focus($('help-button')),
 });
 $('help').addEventListener('close', schedule);
+const cardSettings = mountCardSettings($('settings'), {
+  onLayout: value => updatePref('handLayout', value),
+  onPace: value => updatePref('pace', value)
+});
 const gameSettings = mountSettingsDialog($('settings'), {
   sharedWindow: true,
   opener: $('settings-button'),

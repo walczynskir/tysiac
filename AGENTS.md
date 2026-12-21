@@ -95,7 +95,7 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 - Od UI 0.77.4 moduł `history-panel` steruje cieniem i przyciemnieniem planszy. Sprawdź oba panele po obrocie z A+ i RTL, także przy częściowym wysunięciu i po cofnięciu gestu.
 
 - Wspólny `history-panel` rysuje wykres dla `data-gc-history-trigger="score"` i zegar dla `data-gc-history-trigger="history"`. Gra przekazuje tłumaczenia „Punktacja” i „Historia lew”. Pola są równe i mają co najmniej 44 px wysokości. Gdy historia jest wyłączona, punktacja wypełnia belkę.
-- Belka przewija się ze stołem, a w pełnym ekranie przylega do dołu. Układaj karty wewnątrz dostępnej przestrzeni nad belką. Panel wysuwa się nad belką, a w niskim poziomym pełnym ekranie z boku. Zostaw tylko uchwyt nad treścią i zachowaj obsługę gestów oraz powrót fokusu.
+- Belka przewija się ze stołem, a w pełnym ekranie przylega do dołu. Układaj karty wewnątrz dostępnej przestrzeni nad belką. Panel wysuwa się w górę od dolnej belki również w niskim poziomym pełnym ekranie. Zostaw tylko uchwyt nad treścią i zachowaj obsługę gestów oraz powrót fokusu.
 - Zachowuj rozwinięte rozdania w DOM. Przekazuj stabilne identyfikatory rozdań i lew w `data-gc-history-anchor`. Przed wydaniem sprawdzaj dotyk, zmianę rozmiaru, powrót fokusu i zapis przez `npm run test:history-panel`. W WebKit dodaj `-- webkit`.
 
 - W pionowym pełnym ekranie belka zajmuje szerokość dostępną w głównym panelu. Odstępy boczne ustawia `game-page`. Nie dodawaj poziomego dopełnienia belki. W siatce z jedną kolumną stosuj `minmax(0, 1fr)`. Od UI 0.85.2 `check:ui` sprawdza pola dotykowe, przedwczesne „…” i szerokość po obrocie z A+ w LTR i RTL.
@@ -106,3 +106,5 @@ Obowiązują [wspólne zasady Games Chest](../projekt/AGENTS.md). Reguły podgl�
 - Od Games Chest UI 0.95.0 wybór poziomu przeciwnika w „Nowej grze” realizuj przez moduł `level-slider`. Przekazuj identyfikatory i przetłumaczone nazwy w kolejności od najłatwiejszego poziomu. Zatwierdzaj wybór przy udanym starcie. Zachowuj trudność rozpoczętej partii lub całej serii po wznowieniu i imporcie. Sprawdzaj klawiaturę, dotyk, powrót do poprzedniego wyboru po anulowaniu, A+ i RTL po obrocie.
 
 - W manifestach PWA zachowaj `display: fullscreen`. Obsługę ⛶ prowadź przez `bindGamePageFullscreen` z `game-page`. Start z ikony pokazuje pełną stronę. W PWA zmieniaj tylko widok gry. Sprawdź `npm run check:ui` z A+ i RTL po obrocie.
+
+- Od Games Chest UI 0.106.0 w grach z ręką i stołem używaj `mountCardSettings` z modułu `settings` przed `mountSettingsDialog`. Załaduj `level-slider`. Zachowaj identyfikatory układu `fan` i `rows` oraz tempa `slow`, `normal` i `fast`. Podłącz `bindGamePageOrientation(document.body)` i dodaj `data-gc-settings-side` w Ustawieniach. Przy `data-gc-split-toolbar` w niskim pełnym ekranie ręka i górna belka zmieniają stronę razem. Sprawdź obie strony po obrocie z A+ i RTL, odtworzenie zapisu oraz dostęp do kart.

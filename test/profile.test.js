@@ -70,10 +70,16 @@ test('backups without a bomb limit restore the default and new backups preserve 
   assert.equal(restored.preferences.bombBidLimit, null);
   assert.equal(restored.preferences.bombMode, 'single-paid');
   assert.deepEqual(restored.progress, exported.progress);
-  const prefs = { ...restored.preferences, bombBidLimit: 120, avatarEditingLocked: true, handLayout: 'rows' };
+  const prefs = { ...restored.preferences, bombBidLimit: 120, avatarEditingLocked: true, handLayout: 'rows', pace: 'slow' };
   const newBackup = backup.stringify(prefs, restored.progress, backupSchema);
   assert.equal(parseBackup(newBackup, backup).preferences.handLayout, 'rows');
   const previous = JSON.parse(newBackup);
+  assert.equal(parseBackup(newBackup, backup).preferences.pace, 'slow');
+  previous.configuration.options.pace = 'invalid';
+  assert.throws(() => parseBackup(JSON.stringify(previous), backup), { code: 'invalid' });
+  delete previous.configuration.options.pace;
+  assert.equal(parseBackup(JSON.stringify(previous), backup).preferences.pace, undefined);
+  assert.equal(parseBackup(JSON.stringify(previous), backup).preferences.handLayout, 'rows');
   delete previous.configuration.options.handLayout;
   assert.equal(parseBackup(JSON.stringify(previous), backup).preferences.handLayout, undefined);
   previous.configuration.options.handLayout = 'invalid';

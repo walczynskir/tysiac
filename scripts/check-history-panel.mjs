@@ -581,7 +581,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await checkTableClearance();
     assert.equal(await page.locator('#hand').getAttribute('data-layout'), 'fan');
     await toolbarAction(page, 'settings-button');
-    await page.locator('#hand-layout').selectOption('rows');
+    await page.locator('#hand-layout input[value="rows"]').check();
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 568, height: 300 });
     await page.waitForFunction(() => window.innerHeight === 300);

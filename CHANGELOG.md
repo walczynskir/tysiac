@@ -1,3 +1,8 @@
+## 1.20.0
+
+- Stół jest większy, a portrety graczy mają 24 px. W Ustawieniach możesz wyłączyć „Pokazuj awatary przy stole”. Imiona i wyniki pozostają widoczne.
+- W Ustawieniach możesz też zmienić imiona i zdjęcia graczy, nawet po ukryciu portretów. Kopia zapisuje wybrany widok.
+
 ## 1.19.0
 
 - W Ustawieniach wybierzesz wachlarz lub dwa rzędy kart i ustawisz tempo gry suwakiem. Normalne tempo zachowuje dotychczasowe przerwy między ruchami.

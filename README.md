@@ -53,6 +53,8 @@ W pełnym ekranie panel gry przylega do Punktacji, a belka przejmuje jego dolne 
 
 ## Gracze przy stole
 
+W Ustawieniach opcja „Pokazuj awatary przy stole” przełącza między portretami 24 px i samymi podpisami. Aby zmienić imię lub zdjęcie, wybierz gracza w Ustawieniach. Ukrycie portretów zachowuje zdjęcia i dostęp do edycji. Blokadę edycji można włączyć osobno.
+
 Stół korzysta z modułu `card-table` od Games Chest UI 0.82.0. Funkcja `createCardTableSeat` rozstawia portrety, podpisy i wachlarze kart wokół sukna. Gra przekazuje stawki, liczniki bomb, stosy zdobytych lew i karty gracza. Przy dwóch graczach przeciwnik zajmuje środek górnego rzędu.
 
 Od Games Chest UI 0.85.1 kwadratowy stół używa `data-gc-card-shape="square"` i `data-gc-split-toolbar` na panelu rozgrywki. W niskim pełnym ekranie belka znajduje się nad ręką. Miejsca S, W i E pozostają stałe w RTL. We dwoje używamy S i N. Po wyborze musika karty odkrywają się w miejscu wybranego stosu.

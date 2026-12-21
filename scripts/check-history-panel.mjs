@@ -130,17 +130,17 @@ async function check(browser, origin, language, theme, palette = theme) {
     });
     const checkTableClearance = async () => {
       const hint = await page.locator('.gc-game-prompt[role=status]').boundingBox();
-      const portrait = await page.locator('#human .gc-player-turn-avatar').boundingBox();
+      const portrait = await page.locator('#human .player-avatar-thumbnail').boundingBox();
       const { width, height } = page.viewportSize();
       const clearance = width > height && height <= 520 ? 6 : 8;
       assert.ok(hint.y - (portrait.y + portrait.height + 4) >= clearance - .5,
         'prompt clears the active portrait ring');
       assert.ok(hint.x >= 0 && hint.x + hint.width <= width + 1);
       const felt = await page.locator('.trick-felt').boundingBox();
-      const player = await page.locator('#human .gc-player-turn-avatar').boundingBox();
+      const player = await page.locator('#human .player-avatar-thumbnail').boundingBox();
       assert.ok(Math.abs(felt.width - felt.height) <= 1 && felt.width > 0, 'square felt');
       const places = await page.locator('[data-gc-card-seat]').evaluateAll(seats => seats.map(seat => {
-        const parts = seat.querySelectorAll('.gc-player-turn-avatar, .gc-player-name, .gc-player-value, .gc-card-table__back, .mini-back, .trick-count');
+        const parts = seat.querySelectorAll('.player-avatar-thumbnail, .gc-player-name, .gc-player-value, .gc-card-table__back, .mini-back, .trick-count');
         const rects = Array.from(parts, part => part.getBoundingClientRect()).filter(rect => rect.width);
         return [seat.dataset.gcCardSeat, ...rects.map(({ left, top, bottom, right }) => ({ left, top, bottom, right }))];
       }));
@@ -148,9 +148,11 @@ async function check(browser, origin, language, theme, palette = theme) {
         places.length === 2 ? ['north', 'south'] : ['east', 'south', 'west']);
       for (const [position, ...rects] of places) {
         for (const rect of rects) {
+          // Compact seats can cover the rim, but the centre 87% is for cards.
+          const rim = felt.width * .065 + 1;
           const clear = { north: rect.bottom <= felt.y, south: rect.top >= felt.y + felt.height,
-            west: rect.right <= felt.x, east: rect.left >= felt.x + felt.width };
-          assert.ok(clear[position], position + ' player and cards clear the square');
+            west: rect.right <= felt.x + rim, east: rect.left >= felt.x + felt.width - rim };
+          assert.ok(clear[position], position + ' player and cards clear the playing area');
         }
       }
       assert.ok(player.y >= felt.y + felt.height + 4, 'the player portrait clears the playing surface');
@@ -336,7 +338,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await page.waitForFunction(() => document.body.hasAttribute('data-gc-page-fullscreen'));
     const fullFelt = await portraitFelt.boundingBox();
     const available = await page.locator('.gc-card-table__seats').evaluate(el =>
-      el.clientHeight - 2 * el.querySelector('.gc-player-turn-avatar').offsetHeight - 18);
+      el.clientHeight - 2 * parseFloat(getComputedStyle(el).getPropertyValue('--gc-end-space')));
     assert.ok(Math.abs(fullFelt.height - Math.min(normalFelt.height, available)) <= 1,
       'preserve the square unless the two portraits need the space in full screen');
     await checkTableClearance();

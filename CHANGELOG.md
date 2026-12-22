@@ -1,3 +1,7 @@
+## 1.22.4
+
+- Opisy pod ⓘ rozwijają się po kliknięciu lub dotknięciu i zachowują wysokość okna.
+
 ## 1.22.3
 
 - Wspólna obsługa objaśnień opcji pod ⓘ i zwijanie ich przy zamykaniu okna.

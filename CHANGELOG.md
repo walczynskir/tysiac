@@ -1,3 +1,7 @@
+## 1.23.1
+
+- Ujednolicono zwroty do gracza w zasadach, ustawieniach i komunikatach gry. Ujednolicono nazwy gier w menu „Inne gry” także przy pierwszym otwarciu offline.
+
 ## 1.23.0
 
 - Belka gry w pełnym ekranie domyślnie chowa się w poziomie. Przycisk ☰ udostępnia akcje gry. Widoczność belki można zmienić w Ustawieniach.

@@ -422,7 +422,7 @@
     --gc-controls-width: max(288px, 52%);
     grid-template-rows: minmax(0, 1fr);
   }
-  [data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"])) [data-gc-page-part="toolbar"]:has(+ .gc-card-panel[data-gc-split-toolbar]) {
+  [data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"], [data-gc-toolbar-floating])) [data-gc-page-part="toolbar"]:has(+ .gc-card-panel[data-gc-split-toolbar]) {
     grid-area: 1 / 1;
     place-self: start end;
     width: var(--gc-controls-width);
@@ -435,7 +435,7 @@
     gap: 3px;
   }
   [data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"])) .gc-card-panel[data-gc-split-toolbar] .gc-card-panel__header {
-    padding-block-start: 51px;
+    padding-block-start: var(--gc-pinned-tools-height, 51px);
   }
 }
 
@@ -451,7 +451,7 @@
 }
 @media (orientation: landscape) and (min-width: 540px) and (max-height: 420px) {
   :root:is([data-gc-landscape-controls="left"]:dir(ltr), [data-gc-landscape-controls="right"]:dir(rtl))
-    [data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"]))
+    [data-gc-page-fullscreen]:where(:not([data-gc-page-orientation="portrait"], [data-gc-toolbar-floating]))
     [data-gc-page-part="toolbar"]:has(+ .gc-card-panel[data-gc-split-toolbar]) {
     justify-self: start;
   }
@@ -633,7 +633,7 @@
     --table-column: 2;
     --hand-align: start;
     --history-margin: 0 auto;
-    & > :is([data-gc-page-part="toolbar"], .gc-card-panel[data-gc-split-hand]) {
+    & > :is([data-gc-page-part="toolbar"]:where(:not([data-gc-toolbar-floating] *)), .gc-card-panel[data-gc-split-hand]) {
       justify-self: var(--hand-align);
       width: 50%;
       max-width: none;
@@ -648,7 +648,7 @@
     }
     & > .gc-card-panel > .gc-card-table {
       grid-column: var(--table-column);
-      margin-block: -44px calc(1px - var(--gc-history-bar-size, 44px));
+      margin-block: var(--gc-table-offset, -44px) calc(1px - var(--gc-history-bar-size, 44px));
     }
     & :is(.gc-card-panel__header, .gc-card-panel__controls) { grid-column: var(--hand-column); }
     & > .gc-history-panel {
@@ -664,4 +664,10 @@
     --hand-align: end;
     --history-margin: auto 0;
   }
+}
+
+/* The floating menu shares the deal header instead of reserving a row. */
+[data-gc-toolbar-floating] .gc-card-panel {
+  --gc-pinned-tools-height: 0px;
+  --gc-table-offset: 0px;
 }

@@ -124,3 +124,5 @@ Od Games Chest UI 1.11.1 opisy pod ⓘ w Ustawieniach i Nowej grze otwierają si
 - Od Games Chest UI 1.14.0 zachowaj typografię z `game-page`. Dłuższe podpowiedzi oznacz `data-gc-page-copy`. Do belki dołącz `shell`. Style lokalnych akcji ogranicz do ich kontenera. Z włączonym `gamesChestUI.pageLayout` uruchom `npm run check:ui` dla kontroli tekstu, ikon belki i edytowalnych awatarów.
 
 - Od Games Chest UI 1.18.0 zachowaj `data-gc-settings-toolbar="tysiac"`, `data-gc-toolbar-default="auto"` i stały kontener `data-gc-toolbar-anchor`. Wspólna biblioteka obsługuje ☰, ⓘ, zapis trybu i powrót fokusu. Sprawdź `npm run check:ui`, dostęp do planszy po obrocie z A+ i RTL, zmianę trybu oraz ponowne otwarcie offline.
+
+- Od Games Chest UI 1.18.2 przypięta belka w pionowym pełnym ekranie korzysta z tła, tekstu i narożników aktywnej palety. Pola motywu i języka używają powierzchni z biblioteki. Sprawdzaj `npm run check:ui` po zmianie motywu i obrocie z A+ oraz RTL.

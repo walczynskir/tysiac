@@ -1,3 +1,7 @@
+## 1.23.2
+
+- Zastosowano wspólne kolory wyboru motywu oraz kształt i tło przypiętej belki w pionowym pełnym ekranie.
+
 ## 1.23.1
 
 - Ujednolicono zwroty do gracza w zasadach, ustawieniach i komunikatach gry. Ujednolicono nazwy gier w menu „Inne gry” także przy pierwszym otwarciu offline.

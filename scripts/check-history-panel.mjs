@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from 'playwright';
-import { applyAction, legalActions, startMatch } from '../dist/engine.js';
+import { applyAction, legalActions, marriages, startMatch, suitOf } from '../dist/engine.js';
 import { translate } from '../dist/locale.js';
 import { profileKey } from '../dist/profile.js';
 
@@ -35,19 +35,29 @@ for (let i = 0; i < 500; i++) {
     const played = applyAction(match, legalActions(match, 'off')[0], random, 'off');
     if (played.turn === 1) break;
   }
-  match = applyAction(match, legalActions(match, 'off')[0], random, 'off');
+  const actions = legalActions(match, 'off');
+  const meld = match.round === 1 && actions.find(action => action.meld);
+  match = applyAction(match, meld || actions[0], random, 'off');
 }
 assert.ok(match.round >= 3);
 assert.equal(match.phase, 'play');
 assert.ok(match.history[0].tricks.length >= 9);
+assert.ok(match.history[0].tricks.some(trick => trick.cards.some(play => play.meld)));
 assert.equal(match.turn, 0);
 assert.equal(match.trick.length, 1);
 
 async function toolbarAction(page, id) {
+  // Rotation can move the action between the toolbar, its drawer and overflow.
   const button = page.locator('#' + id);
+  const drawer = page.locator('.gc-toolbar-toggle[aria-expanded="false"]');
+  const more = page.locator('#gc-toolbar-more');
+  await page.waitForFunction(id => [document.getElementById(id),
+    document.querySelector('.gc-toolbar-toggle[aria-expanded="false"]'),
+    document.querySelector('#gc-toolbar-more')].some(el => el?.getClientRects().length), id);
+  if (await drawer.isVisible()) await drawer.tap();
   if (await button.isVisible()) return button.tap();
   const label = await button.getAttribute('aria-label');
-  await page.locator('#gc-toolbar-more').tap();
+  await more.tap();
   return page.getByRole('button', { name: label, exact: true }).tap();
 }
 
@@ -298,21 +308,32 @@ async function check(browser, origin, language, theme, palette = theme) {
     assert.ok(Math.abs((await history.boundingBox()).y - expanded.y + 24) <= 1);
     assert.ok(Math.abs((await historyButton.boundingBox()).y - second.y + dockScroll + 24) <= 1);
     await scrollPage(dockScroll);
+    const savedTricks = match.history[0].tricks.slice().reverse();
+    const checkPlayOrder = async () => {
+      const plays = await oldDeal.locator('.gc-history-trick').evaluateAll(rows => rows.map(row =>
+        Array.from(row.children, item => {
+          const card = item.querySelector('.gc-pc-mini');
+          const rect = card.getBoundingClientRect();
+          const cell = item.getBoundingClientRect();
+          return {
+            player: Number(item.dataset.player), won: card.dataset.state === 'winner',
+            x: rect.x, fits: rect.left >= cell.left - 1 && rect.right <= cell.right + 1,
+            bonus: item.children[2]?.textContent
+          };
+        })));
+      assert.equal(plays.length, savedTricks.length);
+      for (const [i, trick] of savedTricks.entries()) {
+        assert.deepEqual(plays[i].map(play => play.player), trick.cards.map(play => play.player));
+        assert.deepEqual(plays[i].filter(play => play.won).map(play => play.player), [trick.winner]);
+        assert.ok(plays[i].every((play, j) => play.fits &&
+          (!j || (language === 'ar' ? play.x < plays[i][j - 1].x : play.x > plays[i][j - 1].x))), JSON.stringify(plays[i]));
+        assert.deepEqual(plays[i].map(play => play.bonus), trick.cards.map(play =>
+          play.meld ? '+' + marriages[suitOf(play.card)] : undefined));
+      }
+    };
     await oldDeal.locator('summary').tap();
     await anchor.waitFor();
-    const savedTricks = match.history[0].tricks.slice().reverse();
-    const markers = await oldDeal.locator('.history-tricks > li').evaluateAll(rows => rows.map(row => {
-      const seats = [...row.querySelectorAll('.history-trick-cards > li')];
-      return {
-        leaders: seats.flatMap((seat, player) => [...seat.querySelectorAll('.history-trick-lead')]
-          .map(marker => [player, marker.textContent, marker.previousElementSibling.matches('.gc-pc-mini')])),
-        winner: seats.findIndex(seat => seat.querySelector('.gc-pc-mini[data-state="winner"]'))
-      };
-    }));
-    assert.deepEqual(markers, savedTricks.map(trick => ({
-      leaders: [[trick.cards[0].player, translate('trickLead', language), true]],
-      winner: trick.winner
-    })));
+    await checkPlayOrder();
     await anchor.evaluate(async row => {
       const area = row.closest('[data-gc-history-scroll]');
       area.scrollTop += row.getBoundingClientRect().top - area.getBoundingClientRect().top + 8;
@@ -354,6 +375,7 @@ async function check(browser, origin, language, theme, palette = theme) {
     await checkTableClearance();
     await waitForAnchorOffset(previousOffset);
     assert.ok(await oldDeal.evaluate(deal => deal.open));
+    await checkPlayOrder();
     const box = await history.boundingBox();
     const landscapeBoard = await page.locator('.game-panel').boundingBox();
     const sideOffset = language === 'ar' ? landscapeBoard.x + landscapeBoard.width - box.x - box.width : box.x - landscapeBoard.x;
@@ -415,9 +437,8 @@ async function check(browser, origin, language, theme, palette = theme) {
     await waitForAnchorOffset(previousOffset);
     assert.ok(Math.abs(await anchorOffset() - previousOffset) <= 2);
     const latestTrick = history.locator(`[data-gc-history-anchor="trick-${match.round}-${match.tricks.length + 1}"]`);
-    const openingCard = latestTrick.locator('.history-trick-cards > li').nth(match.trick[0].player);
-    assert.equal(await openingCard.locator('.history-trick-lead').textContent(), translate('trickLead', language));
-    assert.equal(await latestTrick.locator('.history-trick-lead').count(), 1);
+    const openingCard = latestTrick.locator('.gc-history-trick > li').first();
+    assert.equal(await openingCard.getAttribute('data-player'), String(match.trick[0].player));
 
     await toolbarAction(page, 'settings-button');
     await page.locator('#trick-history-enabled').uncheck();

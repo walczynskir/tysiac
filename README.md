@@ -14,7 +14,7 @@ Wzorzec reguł: [Kurnik](https://www.kurnik.pl/tysiac/zasady.phtml). Opis pomocy
 
 ## Publikacja
 
-[Procedura wydania](docs/RELEASES.md). GitHub Pages publikuje zawartość `dist/` z głównego katalogu gałęzi `gh-pages`.
+[Procedura wydania](docs/RELEASES.md). GitHub Pages publikuje zawartość `dist/` z gałęzi `main` repozytorium `thousand-pages`.
 
 ## Uruchomienie
 
@@ -44,6 +44,8 @@ W porównaniu na 100 wspólnych rozdaniach na każdą obsadę przeciwko Średnie
 Gotowa gra w `dist/` zawiera galerię, palety i ilustracje z pakietu `@games-chest/ui`. Komplet tych plików generuje `npm run sync:ui` do świeżego katalogu `dist/vendor/games-chest-ui`. Przypięty commit pakietu zapisują `package.json`, `package-lock.json` i manifest publikacji. Pobrany pakiet można sprawdzić poleceniem `npm run check:ui`. `npm run test:gallery` uruchamia test przeglądarkowy po zainstalowaniu przeglądarki poleceniem `npx playwright install chromium`.
 
 ## Punktacja i historia
+
+W historii każda lewa zaczyna się od osoby, która wyszła. Kolejne karty widać w kolejności zagrań, od prawej w językach RTL. Nad kartą jest imię gracza, a ✓ oznacza zwycięzcę. Pod kartą meldunku widać również jego wartość.
 
 Pod stołem wykres otwiera punktację, a zegar pokazuje panel „Historia lew”. Historię można włączyć w Opcjach. Gdy jest wyłączona, punktacja zajmuje całą belkę.
 

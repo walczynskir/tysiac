@@ -1,3 +1,7 @@
+## 1.24.0
+
+- W historii każda lewa zaczyna się od osoby, która wyszła. Kolejne karty widać w kolejności zagrań, od prawej w językach RTL. Nad kartą jest imię gracza, a ✓ oznacza zwycięzcę. Pod kartą meldunku widać również jego wartość.
+
 ## 1.23.5
 
 - Dodano do `check:ui` test wolnej i przerwanej aktualizacji, ponowienia oraz odtworzenia zapisu offline.

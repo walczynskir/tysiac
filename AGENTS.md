@@ -126,3 +126,5 @@ Od Games Chest UI 1.11.1 opisy pod ⓘ w Ustawieniach i Nowej grze otwierają si
 - Od Games Chest UI 1.18.0 zachowaj `data-gc-settings-toolbar="tysiac"`, `data-gc-toolbar-default="auto"` i stały kontener `data-gc-toolbar-anchor`. Wspólna biblioteka obsługuje ☰, ⓘ, zapis trybu i powrót fokusu. Sprawdź `npm run check:ui`, dostęp do planszy po obrocie z A+ i RTL, zmianę trybu oraz ponowne otwarcie offline.
 
 - Od Games Chest UI 1.18.3 przypięta belka w pionowym pełnym ekranie ma przezroczyste tło. Jej przyciski używają wypełnienia, obramowania i narożników aktywnej palety. Pola motywu i języka używają powierzchni z biblioteki. Sprawdzaj `npm run check:ui` po zmianie motywu i obrocie z A+ oraz RTL.
+
+- Od Games Chest UI 1.21.2 aktualizacje PWA prowadzi wspólny moduł `pwa`. Zachowaj `game-update-activate`, `game-update-version` oraz `clients.claim()`. Aktywuj oczekującą aktualizację na żądanie. Pozostaw wygląd, ponowienie i przeładowanie bibliotece. Sprawdź aktualizację z poprzedniego wydania, kolejną z wolnym pobieraniem, ponowienie po błędzie, zapis partii i start offline.

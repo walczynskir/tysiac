@@ -2,7 +2,7 @@
   "name": "games-chest-tysiac",
   "private": true,
   "type": "module",
-  "version": "1.23.4",
+  "version": "1.23.5",
   "scripts": {
     "test": "node --test",
     "sync:ui": "node node_modules/@games-chest/ui/bin/game-ui.mjs sync",
@@ -21,12 +21,16 @@
     "modules": "theme-gallery,contrast-control,game-toolbar,new-game-dialog,level-slider,game-panel,game-prompt,card-table,card-hand,card-trick,card-reveal,card-motion,game-header,pwa,welcome,settings,players,scorecard,footer,game-page,credits-page,credits-notices,victory,backup,progress-overview,help-dialog,catalog,history-panel",
     "pageLayout": {
       "fullscreenGap": 5,
-      "checkProgressGap": true
+      "checkProgressGap": true,
+      "pwaUpdate": {
+        "saveKey": "games-chest-tysiac.match.v1",
+        "settleMs": 9500
+      }
     },
     "footer": {}
   },
   "devDependencies": {
-    "@games-chest/ui": "github:walczynskir/games-chest-ui#03e1919a93a5bb512358d1f5bedf20d8d02e40b4",
+    "@games-chest/ui": "github:walczynskir/games-chest-ui#f903801fd7fa1705c8191918033e35922359f688",
     "playwright": "1.58.2"
   }
 }

@@ -54,6 +54,11 @@ const state = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), 
 const batches = () => page.evaluate(() => window.batches);
 const settled = () => page.waitForFunction(() => !document.querySelector('.gc-card-motion,[data-gc-motion-pending]'));
 const tap = selector => page.locator(selector).tap();
+async function toolbarAction(selector) {
+  const menu = page.locator('.gc-toolbar-toggle[aria-expanded="false"]');
+  if (await menu.isVisible()) await menu.tap();
+  await tap(selector);
+}
 const table = () => tap('#table-action');
 async function open(game, language, width, height) {
   await page.setViewportSize({ width, height });
@@ -104,7 +109,7 @@ async function run(players, pagat, language, width, height) {
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
   let game = startMatch(players, 900, random, true, true, 'easy', players - 2, pagat);
   await open(game, language, width, height);
-  await tap('#new');
+  await toolbarAction('#new');
   const dealt = await state();
   const deal = await expectFlight('deal', 24, 'bid');
   assert.equal(await page.locator('[data-gc-count]').count(), 0, 'bids have no trick icon');
@@ -145,27 +150,56 @@ async function run(players, pagat, language, width, height) {
   assert.equal(plays.length, players);
   assert.ok(plays.every(b => b.mode === 'move' && b.count === 1 && b.faces === 1));
   assert.ok(plays.at(-1).blocked);
-  await tap('#undo');
+  await toolbarAction('#undo');
   await expectFlight('undo', players, 'play');
   assert.deepEqual((await state()).hands, before.hands);
-  await tap('#redo');
+  await toolbarAction('#redo');
   await expectFlight('redo', players, 'trick');
   assert.deepEqual((await state()).trick, trick.trick);
   await table();
   await expectFlight('collect', players, 'play');
   assert.equal((await state()).tricks.length, 1);
   await checkCounters(await state());
-  await tap('#undo');
-  await expectFlight('undo', players, 'trick');
+  // Undo includes any leads the computer played after collection. Wait for
+  // the human turn so opening a collapsed toolbar cannot race the computer.
+  await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).turn === 0, key);
+  await settled();
+  const leads = (await state()).trick.length;
+  await toolbarAction('#undo');
+  await expectFlight('undo', players + leads, 'trick');
   assert.deepEqual((await state()).trick, trick.trick);
   await checkCounters(trick);
   assert.deepEqual(errors, []);
 }
+async function shortHands(language, width, height) {
+  // The human closes each of the last four tricks in this deal.
+  let seed = 14;
+  const draw = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  let game = startMatch(3, 900, draw, true, true, 'easy', 2);
+  for (const n of [4, 3, 2]) {
+    while (game.phase !== 'play' || game.turn !== 0 || game.hands[0].length !== n) {
+      assert.equal(game.round, 1);
+      game = applyAction(game, legalActions(game, 'off')[0], draw, 'off');
+    }
+    assert.equal(game.trick.length, 2);
+    await open(game, language, width, height);
+    const faces = page.locator('#hand .gc-pc-full');
+    assert.equal(await faces.count(), n === 4 ? 0 : n);
+    await page.locator('#hand button:enabled').last().tap();
+    assert.equal((await expectFlight('move', 1, 'trick')).faces, 1);
+    assert.equal(await faces.count(), n === 2 ? 0 : n - 1);
+    await toolbarAction('#undo');
+    await expectFlight('undo', 1, 'play');
+    assert.deepEqual((await state()).hands, game.hands);
+    assert.equal(await faces.count(), n === 4 ? 0 : n);
+  }
+}
+
 async function interrupts() {
   const random = () => .35;
   let game = startMatch(3, 900, random, true, true, 'easy', 2);
   await open(game, 'ar', 320, 640);
-  await tap('#new');
+  await toolbarAction('#new');
   const dealt = await state();
   assert.equal((await batches())[0].mode, 'deal');
   await page.setViewportSize({ width: 640, height: 320 });
@@ -189,16 +223,16 @@ async function interrupts() {
   await table();
   const next = await state();
   assert.equal(next.round, game.round + 1);
-  await tap('#undo');
+  await toolbarAction('#undo');
   await settled();
   assert.equal((await state()).phase, 'round');
-  await tap('#redo');
+  await toolbarAction('#redo');
   await expectFlight('deal', 24, 'bid');
   assert.deepEqual((await state()).hands, next.hands);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(startMatch(2, 900, random), 'ar', 568, 300);
-  await tap('#new');
+  await toolbarAction('#new');
   assert.deepEqual(await batches(), []);
   assert.equal((await state()).phase, 'bid');
   assert.deepEqual(errors, []);
@@ -208,6 +242,7 @@ try {
   await interrupts();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   for (const [language, width, height] of [['pl',394,780], ['ar',568,300], ['ar',320,640], ['pl',852,394]]) {
+    await shortHands(language, width, height);
     for (const [players, pagat] of [[2,false],[2,true],[3,false]]) await run(players, pagat, language, width, height);
   }
   console.log(engine, 'Tysiąc motion OK');

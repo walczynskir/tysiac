@@ -53,16 +53,21 @@ globalThis.GamesChestCardHand = (() => {
     }, true);
   }
 
-  function render(holder, cards, {layout = 'fan', onChoose, focusId, capacity = cards.length} = {}) {
+  function render(holder, cards, {layout = 'fan', face = 'hand', onChoose, focusId, capacity = cards.length} = {}) {
     holder.classList.add('gc-card-hand');
     if (!bound.has(holder)) bind(holder);
     // Keep the selected number of tracks through the last trick and between deals.
     // Empty rows reserve the same responsive space without creating any controls.
     const two = layout === 'rows';
+    const shortHand = face === 'auto' && (cards.length === 2 || cards.length === 3);
+    const full = face === 'full' || shortHand;
+    holder.toggleAttribute('data-gc-full-faces', full);
     holder.dataset.layout = two ? 'rows' : 'fan';
     const split = Math.ceil(cards.length / 2);
     const groups = two ? [cards.slice(0,split),cards.slice(split)] : [cards];
-    const max = Math.max(2, groups[0].length, two ? Math.ceil(capacity / 2) : capacity);
+    // A fixed deal capacity would cover the pips on the last few cards.
+    const reserved = two ? Math.ceil(capacity / 2) : capacity;
+    const max = Math.max(2, groups[0].length, shortHand ? 0 : reserved);
     holder.style.setProperty('--gc-gaps',max - 1);
     let focus;
     holder.replaceChildren(...groups.map(group => {
@@ -82,7 +87,7 @@ globalThis.GamesChestCardHand = (() => {
           if (card.id === focusId) focus = slot;
         }
         if (card.highlight) slot.setAttribute('data-highlight','');
-        slot.append(GamesChestPlayingCard.face(card, 'hand', { exposed: i === group.length - 1 }));
+        slot.append(GamesChestPlayingCard.face(card, full ? 'full' : 'hand', { exposed: i === group.length - 1 }));
         const offset = i - (group.length - 1) / 2;
         const t = 2 * offset / (max - 1);
         slot.style.setProperty('--gc-offset', offset);

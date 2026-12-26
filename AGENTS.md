@@ -132,3 +132,5 @@ Od Games Chest UI 1.11.1 opisy pod ⓘ w Ustawieniach i Nowej grze otwierają si
 - Od Games Chest UI 1.22.0 zachowaj test aktualizacji PWA w `npm run check:ui`. W `gamesChestUI.pageLayout.pwaUpdate` lub w opcjach `verifyGamePage` podaj `saveKey` zapisu JSON, opcjonalne pole `field`, ruchy `moves` i czas na odpowiedź komputera `settleMs`. Sprawdź też aktualizację z prawdziwej poprzedniej wersji i starszą kopię.
 
 - Od UI 1.23.0 w historii lew używaj `createTrickHistoryCards(plays, winner)` z `history-panel` i modułu `playing-card`. Zachowaj kolejność zagrań z zapisu. Pierwszą kartę pokazuj od lewej w LTR i od prawej w RTL. Zwycięzcę wyróżnia ✓. Przy obrocie z A+ sprawdź kolejność, pozycję przewijania i otwarte rozdanie.
+
+- Od UI 1.25.0 przekazuj `face: 'auto'` do `GamesChestCardHand.render`. W strefie ruchu ręki używaj `.gc-hand-slot .gc-playing-card`. Sprawdź zmianę awersów przy 4, 3, 2 i 1 karcie, także przy cofaniu.

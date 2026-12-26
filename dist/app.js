@@ -1,12 +1,12 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.23.0-ba5bb0c3d61c';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.23.0-ba5bb0c3d61c';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.25.0-a25e1c8dd196';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.25.0-a25e1c8dd196';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.23.0-ba5bb0c3d61c';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.23.0-ba5bb0c3d61c';
-import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.23.0-ba5bb0c3d61c';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.23.0-ba5bb0c3d61c';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.25.0-a25e1c8dd196';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.25.0-a25e1c8dd196';
+import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.25.0-a25e1c8dd196';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.25.0-a25e1c8dd196';
 
-import { languages, translate } from './locale.js?v=1.24.0';
+import { languages, translate } from './locale.js?v=1.25.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
 import { bindCollection } from './collection-ui.js?v=1.21.0';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.21.0';
@@ -188,7 +188,7 @@ function cardZones(state) {
     const p = (state.dealer + i) % state.players;
     zones.push({
       id: 'hand-' + p, cards: state.hands[p], back: p !== 0,
-      nodes: () => p ? playerSeat(p).querySelectorAll('.gc-card-table__back') : $('hand').querySelectorAll('.gc-pc-hand')
+      nodes: () => p ? playerSeat(p).querySelectorAll('.gc-card-table__back') : $('hand').querySelectorAll('.gc-hand-slot .gc-playing-card')
     });
   }
   const piles = musikPiles(state);
@@ -329,7 +329,7 @@ function renderActions(focusId) {
       highlight: game.phase === 'received-card' && game.receivedCard === card
     };
   }), {
-    layout: prefs.handLayout, focusId,
+    layout: prefs.handLayout, face: 'auto', focusId,
     onChoose(card) {
       const options = optionsFor(card);
       if (choosingDiscards) {

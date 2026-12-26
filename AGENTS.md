@@ -136,3 +136,5 @@ Od Games Chest UI 1.11.1 opisy pod ⓘ w Ustawieniach i Nowej grze otwierają si
 - Od UI 1.25.0 przekazuj `face: 'auto'` do `GamesChestCardHand.render`. W strefie ruchu ręki używaj `.gc-hand-slot .gc-playing-card`. Sprawdź zmianę awersów przy 4, 3, 2 i 1 karcie, także przy cofaniu.
 
 - W edytorze gracza zachowaj `defaultPortraits: true` z Games Chest UI 1.26.0, język gry i dotychczasowy klucz awatarów. Sprawdź obie kolekcje, wczytanie starszego zdjęcia, ilustracji i inicjału oraz dostęp do `avatars/portraits.jpg` offline.
+
+- Od Games Chest UI 1.27.1 filtry „Inne gry” dostarcza moduł `catalog`. Zachowaj `data-game`, pełny katalog z ikonami offline i stały rozmiar okna przy zmianie kategorii. Sprawdź A+, RTL i obrót także bez sieci.

@@ -1,3 +1,7 @@
+## 1.27.0
+
+- W oknie „Inne gry” można filtrować gry według kategorii także offline. Zmiana kategorii zachowuje rozmiar okna.
+
 ## 1.26.0
 
 - W edytorze gracza dostępne są portrety i ilustracje. Domyślny portret otrzymują miejsca bez zapisu. Dotychczasowe ilustracje, zdjęcia i inicjały pozostają bez zmian.

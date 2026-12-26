@@ -1,3 +1,7 @@
+## 1.28.0
+
+- Gra pobiera aktualizacje w tle. Po zamknięciu wszystkich kart gry kolejne uruchomienie wczyta gotowe wydanie i zapis partii. Powrót z tła nie przerywa gry.
+
 ## 1.27.0
 
 - W oknie „Inne gry” można filtrować gry według kategorii także offline. Zmiana kategorii zachowuje rozmiar okna.

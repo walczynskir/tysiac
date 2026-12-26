@@ -134,3 +134,5 @@ Od Games Chest UI 1.11.1 opisy pod ⓘ w Ustawieniach i Nowej grze otwierają si
 - Od UI 1.23.0 w historii lew używaj `createTrickHistoryCards(plays, winner)` z `history-panel` i modułu `playing-card`. Zachowaj kolejność zagrań z zapisu. Pierwszą kartę pokazuj od lewej w LTR i od prawej w RTL. Zwycięzcę wyróżnia ✓. Przy obrocie z A+ sprawdź kolejność, pozycję przewijania i otwarte rozdanie.
 
 - Od UI 1.25.0 przekazuj `face: 'auto'` do `GamesChestCardHand.render`. W strefie ruchu ręki używaj `.gc-hand-slot .gc-playing-card`. Sprawdź zmianę awersów przy 4, 3, 2 i 1 karcie, także przy cofaniu.
+
+- W edytorze gracza zachowaj `defaultPortraits: true` z Games Chest UI 1.26.0, język gry i dotychczasowy klucz awatarów. Sprawdź obie kolekcje, wczytanie starszego zdjęcia, ilustracji i inicjału oraz dostęp do `avatars/portraits.jpg` offline.

@@ -1,10 +1,10 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.25.0-a25e1c8dd196';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.25.0-a25e1c8dd196';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.26.0-174fc5413ca7';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.26.0-174fc5413ca7';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.25.0-a25e1c8dd196';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.25.0-a25e1c8dd196';
-import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.25.0-a25e1c8dd196';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.25.0-a25e1c8dd196';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.26.0-174fc5413ca7';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.26.0-174fc5413ca7';
+import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.26.0-174fc5413ca7';
+import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.26.0-174fc5413ca7';
 
 import { languages, translate } from './locale.js?v=1.25.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
@@ -108,6 +108,7 @@ const tableAction = $('table-action');
 let revealingTrick = null;
 let tablePress = null;
 const avatar = createAvatarEditor({
+  defaultPortraits: true,
   storageKey: 'games-chest-tysiac.avatar.v1', playerName: name, defaultName,
   language: () => prefs.language, translate: t, getName: player => prefs.names[player] ?? '',
   saveName(player, name) {

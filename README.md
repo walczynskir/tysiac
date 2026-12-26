@@ -55,7 +55,7 @@ W pełnym ekranie panel gry przylega do Punktacji, a belka przejmuje jego dolne 
 
 ## Gracze przy stole
 
-W Ustawieniach opcja „Pokazuj awatary przy stole” przełącza między portretami 24 px i samymi podpisami. Aby zmienić imię lub zdjęcie, wybierz gracza w Ustawieniach. Ukrycie portretów zachowuje zdjęcia i dostęp do edycji.
+W Ustawieniach opcja „Pokazuj awatary przy stole” przełącza między portretami 24 px i samymi podpisami. Aby zmienić imię lub awatar, wybierz gracza w Ustawieniach. Domyślnie widzisz portrety. Możesz wybrać jeden z dziewięciu portretów lub sześciu rysunków, wczytać zdjęcie albo przywrócić inicjał. Ukrycie portretów zachowuje zdjęcia i dostęp do edycji.
 
 Stół korzysta z modułu `card-table` od Games Chest UI 0.82.0. Funkcja `createCardTableSeat` rozstawia portrety, podpisy i wachlarze kart wokół sukna. Gra przekazuje stawki, liczniki bomb, liczbę zdobytych lew i karty gracza. W trakcie gry ustawiaj `showCount` i przekazuj `value` oraz przetłumaczone `valueLabel`. Licznik zwycięzcy jest celem animacji zbierania lewy i początkiem jej cofania. Przy dwóch graczach przeciwnik zajmuje środek górnego rzędu.
 

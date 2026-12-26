@@ -1,3 +1,7 @@
+## 1.26.0
+
+- W edytorze gracza dostępne są portrety i ilustracje. Domyślny portret otrzymują miejsca bez zapisu. Dotychczasowe ilustracje, zdjęcia i inicjały pozostają bez zmian.
+
 ## 1.25.0
 
 - Gdy zostają dwie lub trzy karty, na każdej widać pełny awers. Działa to w wachlarzu i w dwóch rzędach, również po cofnięciu ruchu.

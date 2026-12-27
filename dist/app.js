@@ -4,9 +4,9 @@ import { applyAction, computerAction, legalActions, marriages, startMatch, suitO
 import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.31.0-b7191fcdcd10';
 import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.31.0-b7191fcdcd10';
 import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.31.0-b7191fcdcd10';
-import { mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
+import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
 
-import { languages, translate } from './locale.js?v=1.25.0';
+import { languages, translate } from './locale.js?v=1.30.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
 import { bindCollection } from './collection-ui.js?v=1.21.0';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.21.0';
@@ -90,10 +90,12 @@ function saveProfile(settings = prefs, nextProgress = progress) {
   return true;
 }
 
-function recordResult(outcome) {
+function recordResult(outcome, nextSettings) {
   const previous = progress.results[id];
-  if (!outcome || previous && (previous !== outcome || progress.variants?.[id])) return true;
-  progressSaveFailed = !saveProfile(prefs, {
+  if (!outcome || previous && (previous !== outcome || progress.variants?.[id])) {
+    return nextSettings ? saveProfile(nextSettings) : true;
+  }
+  progressSaveFailed = !saveProfile(nextSettings ?? prefs, {
     results: { ...progress.results, [id]: outcome },
     variants: { ...progress.variants, [id]: matchVariant(game) },
     unlocked: progress.unlocked
@@ -589,13 +591,7 @@ function paint() {
   renderBackup();
   $('credits-link').href = './credits.html?lang=' + prefs.language;
   $('save-note').textContent = matchSaveFailed || progressSaveFailed ? t('saveMatchError') : '';
-  $('threshold').value = prefs.threshold;
-  $('must-trump').checked = prefs.mustTrump;
-  $('must-overtake').checked = prefs.mustOvertake;
-  $('limit-bidding').checked = prefs.limitBidding;
   $('history-enabled').checked = prefs.undoRedo;
-  $('bomb-mode').value = prefs.bombMode;
-  $('bomb-bid-limit').value = prefs.bombBidLimit ?? '';
   $('trick-history-enabled').checked = prefs.trickHistory;
   $('newest-scores').checked = prefs.newestScores;
   seatSettings.render(prefs, game.hands.map((_, player) => player));
@@ -603,7 +599,7 @@ function paint() {
   $('undo').disabled = !past.length || game.phase === 'finished';
   $('redo').disabled = !future.length || game.phase === 'finished';
   updateNewGame({
-    label: t('new'), optionsLabel: t('newOptions'),
+    label: t('new'), optionsLabel: [t('new'), t('rules')].join(' · '),
     confirmStart: matchResult(game, hasStarted) === 'abandoned'
   });
   $('opponents').replaceChildren(...game.hands.slice(1).map((_, i) => seat(i + 1)));
@@ -676,23 +672,13 @@ function paint() {
 
 function updatePref(key, value) {
   const saved = saveProfile({ ...prefs, [key]: value });
-  if (saved && key === 'bombMode') {
-    bombMode = value;
-    saveMatch();
-  }
   gameSettings.showSaveResult(saved, { scroll: false });
   render();
 }
 $('contrast').onclick = () => updatePref('contrast', !prefs.contrast);
 $('large').onchange = event => updatePref('large', event.target.checked);
 $('language').onchange = event => updatePref('language', event.target.value);
-$('threshold').onchange = event => updatePref('threshold', Number(event.target.value));
-$('must-trump').onchange = event => updatePref('mustTrump', event.target.checked);
-$('must-overtake').onchange = event => updatePref('mustOvertake', event.target.checked);
-$('limit-bidding').onchange = event => updatePref('limitBidding', event.target.checked);
 $('history-enabled').onchange = event => updatePref('undoRedo', event.target.checked);
-$('bomb-mode').onchange = event => updatePref('bombMode', event.target.value);
-$('bomb-bid-limit').onchange = event => updatePref('bombBidLimit', event.target.value === '' ? null : Number(event.target.value));
 $('trick-history-enabled').onchange = event => updatePref('trickHistory', event.target.checked);
 $('newest-scores').onchange = event => updatePref('newestScores', event.target.checked);
 const openBombConfirmation = GamesChestDialogWindow.mountConfirmation($('bomb-dialog'), {
@@ -765,11 +751,31 @@ $('settings').addEventListener('close', schedule);
 
 const difficultySlider = GamesChestLevelSlider.mount($('difficulty-field'), { id: 'difficulty' });
 const showNewGameDialog = GamesChestNewGameDialog.mount($('new-dialog'), { sharedWindow: true });
+const fields = $('new-form').elements;
+const bombOptions = fields.namedItem('bomb-mode');
+const bombLimit = fields.namedItem('bomb-bid-limit');
+function showBombRules() {
+  const pagat = fields.players.value === 'pagat';
+  $('bomb-mode-field').hidden = pagat;
+  $('bomb-bid-limit-field').hidden = pagat || bombOptions.value === 'off';
+}
+$('new-form').addEventListener('change', showBombRules);
+bindSettingsInfo($('new-dialog'));
 function openNewGame(choosePlayers, opener) {
   stopComputer();
   $('new-form').elements.players.value = game.pagat ? 'pagat' : String(game.players);
   $('new-form').querySelector('.player-options').hidden = !choosePlayers;
   $('difficulty-field').hidden = !choosePlayers;
+  $('match-rules').hidden = !choosePlayers;
+  if (choosePlayers) {
+    fields.threshold.value = String(prefs.threshold);
+    $('must-trump').checked = prefs.mustTrump;
+    $('must-overtake').checked = prefs.mustOvertake;
+    $('limit-bidding').checked = prefs.limitBidding;
+    bombOptions.value = prefs.bombMode;
+    bombLimit.value = String(prefs.bombBidLimit ?? 'any');
+    showBombRules();
+  }
   if (choosePlayers) difficultySlider.set({
     label: t('difficulty'), value: prefs.difficulty, help: t('helpDifficulty'), helpLabel: t('info'),
     levels: ['easy', 'medium', 'hard'].map(value => ({ value, label: t(value) }))
@@ -781,26 +787,36 @@ function openNewGame(choosePlayers, opener) {
   });
 }
 
-function beginMatch(variant, difficulty = prefs.difficulty) {
+function beginMatch(variant, next = prefs) {
   stopComputer();
-  if (!recordResult(matchResult(game, hasStarted))) {
+  const pagat = variant === 'pagat';
+  const nextId = newId();
+  const nextGame = startMatch(pagat ? 2 : Number(variant), next.threshold, Math.random,
+    next.mustTrump, next.mustOvertake, next.difficulty, game.dealer, pagat, next.limitBidding, next.bombBidLimit);
+  // Save the old result and the new defaults in a single profile write.
+  const previous = load(gameKey, null);
+  const stored = save(gameKey, { ...nextGame, matchId: nextId, started: false,
+    matchBombMode: next.bombMode, past: [], future: [] });
+  if (!stored || !recordResult(matchResult(game, hasStarted), next)) {
+    if (stored) {
+      if (previous) save(gameKey, previous);
+      else localStorage.removeItem(gameKey);
+    }
+    matchSaveFailed = true;
     render();
+    schedule();
     return;
   }
-  const pagat = variant === 'pagat';
-  id = newId();
+  matchSaveFailed = progressSaveFailed = false;
+  id = nextId;
   hasStarted = false;
-  bombMode = prefs.bombMode;
-  game = startMatch(pagat ? 2 : Number(variant), prefs.threshold, Math.random,
-    prefs.mustTrump, prefs.mustOvertake, difficulty, game.dealer, pagat, prefs.limitBidding, prefs.bombBidLimit);
+  bombMode = next.bombMode;
+  game = nextGame;
   chosen = null;
   discardSelection.clear();
   past.length = future.length = 0;
-  prefs.difficulty = difficulty;
-  progressSaveFailed = !saveProfile();
   historyPanel.reset();
   $('trick-history-list').replaceChildren();
-  saveMatch();
   renderChange(null, 'deal');
 }
 $('new').onclick = () => matchResult(game, hasStarted) === 'abandoned' ? openNewGame(false, $('new'))
@@ -810,8 +826,15 @@ $('new-dialog').addEventListener('close', schedule);
 $('new-form').addEventListener('submit', event => {
   if (event.submitter?.value !== 'start') return;
   const variant = event.currentTarget.elements.players.value;
-  const difficulty = $('difficulty-field').hidden ? prefs.difficulty : difficultySlider.value;
-  $('new-dialog').addEventListener('close', () => beginMatch(variant, difficulty), { once: true });
+  const next = $('match-rules').hidden ? prefs : {
+    ...prefs, difficulty: difficultySlider.value, threshold: Number(fields.threshold.value),
+    mustTrump: $('must-trump').checked, mustOvertake: $('must-overtake').checked,
+    limitBidding: $('limit-bidding').checked,
+    bombMode: variant === 'pagat' ? prefs.bombMode : bombOptions.value,
+    bombBidLimit: $('bomb-bid-limit-field').hidden ? prefs.bombBidLimit :
+      bombLimit.value === 'any' ? null : Number(bombLimit.value)
+  };
+  $('new-dialog').addEventListener('close', () => beginMatch(variant, next), { once: true });
 });
 const { renderThemeControl, renderProgress, renderBackup } = bindCollection({
   prefs, t, getProgress: () => progress, saveProfile, updateTheme: value => updatePref('theme', value),

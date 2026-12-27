@@ -1,3 +1,8 @@
+## 1.30.0
+
+- W „Nowej grze” wybierasz próg punktacji, obowiązek atu i przebijania, limit licytacji oraz zasady bomb. Wariant Pagat ukrywa opcje bomb i zachowuje ostatni wybór dla gry klasycznej.
+- Wznowienie i import kopii zachowują zasady trwającej partii.
+
 ## 1.29.0
 
 - Pięć szybkich dotknięć numeru wersji w stopce pozwala sprawdzić aktualizację i uruchomić grę ponownie z gotowym wydaniem. Automatyczne aktualizacje nadal działają w tle.

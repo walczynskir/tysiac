@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-palettes.css?v=1.31.0-b7191fcdcd10"><link rel="stylesheet" href="shared-game.css">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-settings.css?v=1.31.0-b7191fcdcd10"><link rel="stylesheet" href="vendor/games-chest-ui/shared-footer.css?v=1.31.0-b7191fcdcd10">
 <link rel="stylesheet" href="vendor/games-chest-ui/shared-player-editor.css?v=1.31.0-b7191fcdcd10"><link rel="stylesheet" href="vendor/games-chest-ui/player-avatar.css?v=1.31.0-b7191fcdcd10"><link rel="stylesheet" href="vendor/games-chest-ui/player-seat.css?v=1.31.0-b7191fcdcd10"><link rel="stylesheet" href="vendor/games-chest-ui/games-chest-menu.css?v=1.31.0-b7191fcdcd10"><link rel="stylesheet" href="vendor/games-chest-ui/card-backs.css?v=1.31.0-b7191fcdcd10">
-<link rel="stylesheet" href="tysiac.css?v=1.25.0">
+<link rel="stylesheet" href="tysiac.css?v=1.30.0">
 <link rel="stylesheet" href="vendor/games-chest-ui/scorecard.css?v=1.31.0-b7191fcdcd10">
 <link rel="stylesheet" href="vendor/games-chest-ui/history-panel.css?v=1.31.0-b7191fcdcd10">
 <link rel="stylesheet" href="vendor/games-chest-ui/new-game-dialog.css?v=1.31.0-b7191fcdcd10">
@@ -45,7 +45,7 @@
   <script defer src="vendor/games-chest-ui/card-trick.js?v=1.31.0-b7191fcdcd10"></script>
   <script defer src="vendor/games-chest-ui/card-reveal.js?v=1.31.0-b7191fcdcd10"></script>
   <script defer src="vendor/games-chest-ui/card-motion.js?v=1.31.0-b7191fcdcd10"></script>
-<script type="module" src="app.js?v=1.26.0"></script>
+<script type="module" src="app.js?v=1.30.0"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4d24ffd-fa55-44e7-8c3b-dc5a5e42a2f2" data-domains="thousand.games-chest.com,walczynskir.github.io" data-tag="tysiac" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <script defer src="vendor/games-chest-ui/shared-welcome.js?v=1.31.0-b7191fcdcd10"></script>
 <script defer src="welcome-content.js"></script>
@@ -154,12 +154,65 @@
       <fieldset class="player-options">
         <legend data-copy="players"></legend>
         <div>
-          <label><input type="radio" name="players" value="2" required><span data-copy="twoPlayers"></span></label>
-          <label><input type="radio" name="players" value="3" checked><span data-copy="threePlayers"></span></label>
-          <label class="pagat-option"><input type="radio" name="players" value="pagat"><span data-copy="pagatVariant"></span></label>
+          <label class="gc-new-game-dialog__option"><input type="radio" name="players" value="2" required><span data-copy="twoPlayers"></span></label>
+          <label class="gc-new-game-dialog__option"><input type="radio" name="players" value="3" checked><span data-copy="threePlayers"></span></label>
+          <label class="pagat-option gc-new-game-dialog__option"><input type="radio" name="players" value="pagat"><span data-copy="pagatVariant"></span></label>
         </div>
       </fieldset>
       <div id="difficulty-field"></div>
+      <div id="match-rules" class="shared-settings" hidden>
+        <strong data-copy="rules"></strong>
+        <div class="setting-item" id="threshold-field">
+          <div class="setting-row" data-gc-info-for="threshold-note">
+            <span class="setting-caption" id="threshold-title"><span data-copy="threshold"></span></span>
+          </div>
+          <p class="setting-description" id="threshold-note" data-copy="helpThreshold" hidden></p>
+          <div class="gc-settings-radio__options" role="radiogroup" aria-labelledby="threshold-title">
+            <label class="gc-new-game-dialog__option"><input type="radio" name="threshold" value="800">800</label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="threshold" value="900">900</label>
+          </div>
+        </div>
+        <div class="setting-item" id="must-trump-field">
+          <div class="setting-row" data-gc-info-for="must-trump-note">
+            <label><input type="checkbox" id="must-trump"><span class="setting-caption"><span data-copy="mustTrump"></span></span></label>
+          </div>
+          <p class="setting-description" id="must-trump-note" data-copy="helpMustTrump" hidden></p>
+        </div>
+        <div class="setting-item" id="must-overtake-field">
+          <div class="setting-row" data-gc-info-for="must-overtake-note">
+            <label><input type="checkbox" id="must-overtake"><span class="setting-caption"><span data-copy="mustOvertake"></span></span></label>
+          </div>
+          <p class="setting-description" id="must-overtake-note" data-copy="helpMustOvertake" hidden></p>
+        </div>
+        <div class="setting-item" id="limit-bidding-field">
+          <div class="setting-row" data-gc-info-for="limit-bidding-note">
+            <label><input type="checkbox" id="limit-bidding"><span class="setting-caption"><span data-copy="limitBidding"></span></span></label>
+          </div>
+          <p class="setting-description" id="limit-bidding-note" data-copy="helpLimitBidding" hidden></p>
+        </div>
+        <div class="setting-item" id="bomb-mode-field">
+          <div class="setting-row" data-gc-info-for="bomb-mode-note">
+            <span class="setting-caption" id="bomb-mode-title"><span data-copy="bomb"></span></span>
+          </div>
+          <p class="setting-description" id="bomb-mode-note" data-copy="helpBomb" hidden></p>
+          <div class="gc-settings-radio__options" role="radiogroup" aria-labelledby="bomb-mode-title">
+            <label class="gc-new-game-dialog__option"><input type="radio" name="bomb-mode" value="first-free"><span data-copy="bombFirstFree"></span></label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="bomb-mode" value="single-paid"><span data-copy="bombSinglePaid"></span></label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="bomb-mode" value="off"><span data-copy="bombOff"></span></label>
+          </div>
+        </div>
+        <div class="setting-item" id="bomb-bid-limit-field">
+          <div class="setting-row" data-gc-info-for="bomb-bid-limit-note">
+            <span class="setting-caption" id="bomb-bid-limit-title"><span data-copy="bombBidLimit"></span></span>
+          </div>
+          <p class="setting-description" id="bomb-bid-limit-note" data-copy="helpBombBidLimit" hidden></p>
+          <div class="gc-settings-radio__options" role="radiogroup" aria-labelledby="bomb-bid-limit-title">
+            <label class="gc-new-game-dialog__option"><input type="radio" name="bomb-bid-limit" value="any"><span data-copy="bombAnyBid"></span></label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="bomb-bid-limit" value="100"><span data-copy="bombForced100"></span></label>
+            <label class="gc-new-game-dialog__option"><input type="radio" name="bomb-bid-limit" value="120"><span data-copy="bombUpTo120"></span></label>
+          </div>
+        </div>
+      </div>
       <p id="restart-note" data-gc-dialog-warning data-copy="restart"></p>
     </div>
     <div class="gc-new-game-dialog__footer"><div class="gc-new-game-dialog__actions"><button type="button" data-gc-dialog-cancel>Anuluj</button><button value="start" class="primary" data-copy="start"></button></div></div>
@@ -182,70 +235,8 @@
       <div class="settings-body">
         <div id="settings-save-error" class="settings-save-error" role="alert" data-copy="saveError" hidden></div>
         <fieldset class="settings-section">
-          <legend data-copy="rules"></legend>
-          <div data-gc-settings-pace></div>
-          <div class="setting-item">
-          <div class="setting-row">
-            <label for="bomb-mode"><span class="setting-caption"><span data-copy="bomb"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
-            <button type="button" class="setting-info gc-dialog-button" aria-controls="bomb-note" aria-expanded="false" data-label="info">ⓘ</button>
-          </div>
-          <div class="setting-select">
-              <select id="bomb-mode" data-gc-radio-options>
-                <option value="first-free" data-copy="bombFirstFree"></option>
-                <option value="single-paid" data-copy="bombSinglePaid"></option>
-                <option value="off" data-copy="bombOff"></option>
-              </select>
-          </div>
-          <p id="bomb-note" class="setting-description" data-copy="helpBomb" hidden></p>
-          </div>
-          <div class="setting-item">
-          <div class="setting-row">
-            <label for="bomb-bid-limit"><span class="setting-caption"><span data-copy="bombBidLimit"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
-            <button type="button" class="setting-info gc-dialog-button" aria-controls="bomb-bid-limit-note" aria-expanded="false" data-label="info">ⓘ</button>
-          </div>
-          <div class="setting-select">
-              <select id="bomb-bid-limit" data-gc-radio-options>
-                <option value="" data-copy="bombAnyBid"></option>
-                <option value="100" data-copy="bombForced100"></option>
-                <option value="120" data-copy="bombUpTo120"></option>
-              </select>
-          </div>
-          <p id="bomb-bid-limit-note" class="setting-description" data-copy="helpBombBidLimit" hidden></p>
-          </div>
-          <div class="setting-item">
-          <div class="setting-row">
-            <label for="threshold"><span class="setting-caption"><span data-copy="threshold"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
-            <button type="button" class="setting-info gc-dialog-button" aria-controls="threshold-note" aria-expanded="false" data-label="info">ⓘ</button>
-          </div>
-          <div class="setting-select">
-              <select id="threshold" data-gc-radio-options><option value="800">800</option><option value="900">900</option></select>
-          </div>
-          <p id="threshold-note" class="setting-description" data-copy="helpThreshold" hidden></p>
-          </div>
-          <div class="setting-item">
-          <div class="setting-row">
-            <label for="must-trump"><input type="checkbox" id="must-trump"><span class="setting-caption"><span data-copy="mustTrump"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
-            <button type="button" class="setting-info gc-dialog-button" aria-controls="must-trump-note" aria-expanded="false" data-label="info">ⓘ</button>
-          </div>
-          <p id="must-trump-note" class="setting-description" data-copy="helpMustTrump" hidden></p>
-          </div>
-          <div class="setting-item">
-          <div class="setting-row">
-            <label for="must-overtake"><input type="checkbox" id="must-overtake"><span class="setting-caption"><span data-copy="mustOvertake"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
-            <button type="button" class="setting-info gc-dialog-button" aria-controls="must-overtake-note" aria-expanded="false" data-label="info">ⓘ</button>
-          </div>
-          <p id="must-overtake-note" class="setting-description" data-copy="helpMustOvertake" hidden></p>
-          </div>
-          <div class="setting-item">
-          <div class="setting-row">
-            <label for="limit-bidding"><input type="checkbox" id="limit-bidding" checked><span class="setting-caption"><span data-copy="limitBidding"></span><small class="setting-timing" data-copy="nextMatch"></small></span></label>
-            <button type="button" class="setting-info gc-dialog-button" aria-controls="limit-bidding-note" aria-expanded="false" data-label="info">ⓘ</button>
-          </div>
-          <p id="limit-bidding-note" class="setting-description" data-copy="helpLimitBidding" hidden></p>
-          </div>
-        </fieldset>
-        <fieldset class="settings-section">
           <legend data-copy="display"></legend>
+          <div data-gc-settings-pace></div>
           <div class="setting-item">
             <div class="setting-row">
               <label for="newest-scores"><input type="checkbox" id="newest-scores"><span class="setting-caption"><span data-copy="newestScores"></span><small class="setting-timing" data-copy="immediate"></small></span></label>
@@ -302,7 +293,7 @@
   </section>
   <div class="footer-details">
     <a id="credits-link" href="credits.html" data-footer-copy="credits" translate="no">Autorzy i licencje</a>
-    <span id="footer-version" translate="no">v1.29.0</span>
+    <span id="footer-version" translate="no">v1.30.0</span>
     <span id="save-note" role="status" translate="no"></span>
   </div>
 </footer>

@@ -102,6 +102,10 @@ async function check(browser, origin, language, theme, palette = theme) {
   });
   const errors = [];
   try {
+    // Use the bundled catalogue. Remote icon CORS failures are unrelated to the table.
+    await context.route('https://games-chest.com/games.json*', route => route.fulfill({
+      status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, body: ''
+    }));
     await context.addInitScript(({ match, gameKey, profileKey, language, theme }) => {
       if (localStorage.getItem(gameKey)) return;
       localStorage.setItem(gameKey, JSON.stringify({ ...match, matchId: 'history-pilot', started: true, matchBombMode: 'off' }));

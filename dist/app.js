@@ -1,10 +1,10 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.31.0-b7191fcdcd10';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.31.0-b7191fcdcd10';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.34.0-93d401e7d39b';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.34.0-93d401e7d39b';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.31.0-b7191fcdcd10';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.31.0-b7191fcdcd10';
-import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.31.0-b7191fcdcd10';
-import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.31.0-b7191fcdcd10';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.34.0-93d401e7d39b';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.34.0-93d401e7d39b';
+import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.34.0-93d401e7d39b';
+import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.34.0-93d401e7d39b';
 
 import { languages, translate } from './locale.js?v=1.30.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';

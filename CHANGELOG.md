@@ -1,3 +1,7 @@
+## 1.31.0
+
+- W pełnym ekranie gra domyślnie utrzymuje włączony ekran na obsługiwanych urządzeniach. Możesz to wyłączyć w Ustawieniach.
+
 ## 1.30.0
 
 - W „Nowej grze” wybierasz próg punktacji, obowiązek atu i przebijania, limit licytacji oraz zasady bomb. Wariant Pagat ukrywa opcje bomb i zachowuje ostatni wybór dla gry klasycznej.

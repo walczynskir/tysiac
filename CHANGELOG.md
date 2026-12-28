@@ -1,3 +1,7 @@
+## 1.31.1
+
+- W poziomie edytor gracza pokazuje galerię obok danych gracza. Strzałka w stopce prowadzi do dalszych opcji, gdy nie mieszczą się na ekranie.
+
 ## 1.31.0
 
 - W pełnym ekranie gra domyślnie utrzymuje włączony ekran na obsługiwanych urządzeniach. Możesz to wyłączyć w Ustawieniach.

@@ -1,3 +1,7 @@
+## 1.31.3
+
+- W Ustawieniach łatwiej rozpoznasz graczy dzięki większym portretom i wyraźnej ikonie edycji.
+
 ## 1.31.2
 
 - Strzałka ↓ w oknie pozwala przewinąć treść i znika po dotarciu do końca.

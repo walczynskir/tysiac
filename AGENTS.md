@@ -1,5 +1,7 @@
 # Tysiąc
 
+- Od Games Chest UI 1.37.0 w Ustawieniach `editor.renderSettings(host, players)` z modułu `players` pokazuje pojedynczy profil w wierszu z portretem 40 px albo siatkę graczy z portretami 32 px. Przekaż identyfikatory edytowalnych graczy. Zachowaj wspólne style, sprawdź długie imiona, A+, RTL, obrót oraz powrót fokusu po zapisie i anulowaniu.
+
 - Od Games Chest UI 1.35.0 moduł `dialog-window` automatycznie pokazuje przycisk ↓ do przewijania, gdy poniżej pozostała treść. Przycisk mieści się w wolnym miejscu stopki lub przy tytule. Używaj wspólnego obszaru treści, a niezależnie przewijaną listę oznaczaj `data-gc-dialog-scroll`. Zachowaj widoczność akcji. Sprawdź znikanie strzałki na końcu, powrót po przewinięciu w górę, obrót, A+ i RTL.
 
 - Od Games Chest UI 1.34.0 `bindGamePageFullscreen` włącza Screen Wake Lock w widoku gry na pełnym ekranie. `mountSettingsDialog` dodaje lokalną opcję „Nie wygaszaj ekranu podczas gry” na obsługiwanych urządzeniach. Pauzę i koniec pomiaru zgłasza `game-clock`. Sprawdź zmianę opcji, pauzę, wznowienie, powrót z tła i wyjście z pełnego ekranu. Nie ponawiaj automatycznie żądania odrzuconego przez system.

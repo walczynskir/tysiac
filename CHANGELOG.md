@@ -1,3 +1,7 @@
+## 1.32.0
+
+- Nowa ikona gry w nagłówku, na karcie przeglądarki i przy instalacji na iOS i Androidzie. W oknie „Inne gry” dostępny jest pełny zestaw ikon także bez sieci.
+
 ## 1.31.3
 
 - W Ustawieniach łatwiej rozpoznasz graczy dzięki większym portretom i wyraźnej ikonie edycji.

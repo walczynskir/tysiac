@@ -1,3 +1,8 @@
+## 1.33.0
+
+- W oknie „Moje postępy” znajdziesz saldo Chest Coins (GC), zasady i pięć ostatnich operacji. Za ukończenie partii otrzymasz 200 GC, a za wygraną dodatkowe 100 GC.
+- Ramka „Szmaragd” kosztuje 500 GC, a „Północ” 1500 GC. Nocne niebo można odblokować za 1000 GC lub zdobyć za osiągnięcie w grze.
+
 ## 1.32.0
 
 - Nowa ikona gry w nagłówku, na karcie przeglądarki i przy instalacji na iOS i Androidzie. W oknie „Inne gry” dostępny jest pełny zestaw ikon także bez sieci.

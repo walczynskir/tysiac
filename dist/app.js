@@ -1,14 +1,14 @@
-import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.38.0-8b713c00dcc4';
-import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.38.0-8b713c00dcc4';
+import { bindGamePageFullscreen, bindGamePageOrientation } from './vendor/games-chest-ui/game-page.js?v=1.47.0-f63d7ffc3d5a';
+import { createCardTableSeat } from './vendor/games-chest-ui/card-table.js?v=1.47.0-f63d7ffc3d5a';
 import { applyAction, computerAction, legalActions, marriages, startMatch, suitOf } from './engine.js?v=1.16.0';
-import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.38.0-8b713c00dcc4';
-import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.38.0-8b713c00dcc4';
-import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.38.0-8b713c00dcc4';
-import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.38.0-8b713c00dcc4';
+import { avatarEditingText, createAvatarEditor } from './vendor/games-chest-ui/shared-player-editor.js?v=1.47.0-f63d7ffc3d5a';
+import { mountScorecard } from './vendor/games-chest-ui/scorecard.js?v=1.47.0-f63d7ffc3d5a';
+import { createTrickHistoryCards, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.47.0-f63d7ffc3d5a';
+import { bindSettingsInfo, mountCardSettings, mountSeatSettings, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.47.0-f63d7ffc3d5a';
 
 import { languages, translate } from './locale.js?v=1.30.0';
 import { applyTheme, rewards, themes } from './themes.js?v=1.4.5';
-import { bindCollection } from './collection-ui.js?v=1.21.0';
+import { bindCollection } from './collection-ui.js?v=1.33.0';
 import { backupSchema, matchResult, matchVariant, mergeProgress, profileKey } from './profile.js?v=1.21.0';
 
 const load = (key, fallback) => {
@@ -243,6 +243,7 @@ function act(action, human = true) {
   hasStarted = true;
   chosen = null;
   discardSelection.clear();
+  if (game.phase === 'finished') window.GamesChestCoins?.submit(id,{result:'natural',won:matchResult(game,hasStarted)==='win'});
   if (saveMatch() && game.phase === 'finished') recordResult(matchResult(game, hasStarted));
   const mode = { next: 'deal', musik: 'flip', collect: 'collect' }[action.type] || 'move';
   renderChange(previous, mode);
@@ -837,7 +838,7 @@ $('new-form').addEventListener('submit', event => {
   $('new-dialog').addEventListener('close', () => beginMatch(variant, next), { once: true });
 });
 const { renderThemeControl, renderProgress, renderBackup } = bindCollection({
-  prefs, t, getProgress: () => progress, saveProfile, updateTheme: value => updatePref('theme', value),
+  prefs, t, getProgress: () => progress, savedProgress: () => load(profileKey,{}).progress, saveProfile, updateTheme: value => updatePref('theme', value),
   pause: stopComputer, resume: schedule, render
 });
 $('game-picker').addEventListener('close', schedule);

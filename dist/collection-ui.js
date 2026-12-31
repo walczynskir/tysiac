@@ -4,7 +4,7 @@ import { backupSchema, matchVariants, mergeProgress, parseBackup, progressCounts
 const $ = id => document.getElementById(id);
 const themeSlot = id => ({ herbal: 'sage', 'night-sky': 'navy' })[id] ?? id;
 
-export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme, pause, resume, render }) {
+export function bindCollection({ prefs, t, getProgress, savedProgress, saveProfile, updateTheme, pause, resume, render }) {
   const selector = $('theme');
   const gallery = $('theme-gallery');
   const importDialog = $('confirm-import');
@@ -21,6 +21,14 @@ export function bindCollection({ prefs, t, getProgress, saveProfile, updateTheme
   const themeAvailable = theme => themes.includes(theme) &&
     (!Object.hasOwn(rewards, theme) || getProgress().unlocked.includes(theme));
   const themeName = id => GamesChestThemeGallery.catalogue.name(themeSlot(id), prefs.language);
+  window.GamesChestCoins?.configure({
+    sky:()=>({available:themeAvailable('starry-sky'),reward:{...rewardProgress('starry-sky',getProgress().results),description:t('wins')}}),
+    saved:()=>savedProgress()?.unlocked?.includes('starry-sky'),
+    grant() {
+      if (!themeAvailable('starry-sky')) { getProgress().unlocked.push('starry-sky'); saveProfile(); }
+    },
+    use:()=>updateTheme('starry-sky')
+  });
   let pending;
   const updateThemeTrigger = GamesChestThemeGallery.mountTrigger(selector, { dialog: gallery, open: openGallery });
 

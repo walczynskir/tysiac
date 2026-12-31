@@ -82,3 +82,9 @@ W niskim poziomym pełnym ekranie opcja „Sterowanie w poziomie” przenosi rę
 Rozdawanie, odkrycie i odbiór musika, wymianę, zagranie, zebranie lewy oraz cofanie i przywracanie ruchów obsługuje wspólny moduł `card-motion`. Zakryte musiki widać od rozdania. Wybór staje się dostępny po licytacji. Obrót ekranu przerywa przelot i pokazuje zapisany układ. Wznowienie partii nie powtarza rozdawania. Gra respektuje systemowe ograniczenie animacji.
 
 Testy `npm run test:motion -- chromium` i `npm run test:motion -- webkit` obejmują obie orientacje z A+, polski i arabski, wachlarz i dwa rzędy we wszystkich trzech wariantach gry.
+
+## Chest Coins
+
+W oknie „Moje postępy” znajdziesz saldo Chest Coins (GC), zasady i pięć ostatnich operacji. Za ukończenie partii otrzymasz 200 GC, a za wygraną dodatkowe 100 GC.
+
+Ramka „Szmaragd” kosztuje 500 GC, a „Północ” 1500 GC. Nocne niebo można odblokować za 1000 GC lub zdobyć za osiągnięcie w grze. Saldo jest lokalne i oddzielne dla każdej gry. Monety działają offline. Odtworzenie kopii postępów nie przyznaje monet. Wyczyszczenie danych witryny może usunąć saldo.

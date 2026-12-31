@@ -1,3 +1,7 @@
+## 1.35.0
+
+- Gdy przeglądarka na Androidzie nie proponuje instalacji, gra pokazuje instrukcję i pozwala skopiować link.
+
 ## 1.34.0
 
 - „Inne gry” korzystają z nowych, sprawdzonych adresów również offline. Zachowano historię ostatnich gier i identyfikatory zapisów.

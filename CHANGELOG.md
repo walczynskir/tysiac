@@ -1,3 +1,7 @@
+## 1.34.0
+
+- „Inne gry” korzystają z nowych, sprawdzonych adresów również offline. Zachowano historię ostatnich gier i identyfikatory zapisów.
+
 ## 1.33.0
 
 - W oknie „Moje postępy” znajdziesz saldo Chest Coins (GC), zasady i pięć ostatnich operacji. Za ukończenie partii otrzymasz 200 GC, a za wygraną dodatkowe 100 GC.

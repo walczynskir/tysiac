@@ -1,3 +1,7 @@
+## 1.36.3
+
+- W oknach „Nowa gra” i „Ustawienia” przycisk ⓘ przy nazwie grupy wyraźniej wskazuje, których opcji dotyczy opis.
+
 ## 1.36.2
 
 - Nagłówek zachowuje pełną nazwę gry i przenosi kontrolki do kolejnego wiersza, gdy brakuje miejsca.

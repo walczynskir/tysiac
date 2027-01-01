@@ -1,3 +1,7 @@
+## 1.36.2
+
+- Nagłówek zachowuje pełną nazwę gry i przenosi kontrolki do kolejnego wiersza, gdy brakuje miejsca.
+
 ## 1.36.1
 
 - Na Androidzie po przejściu z „Innych gier” można otworzyć instrukcję instalacji i skopiować adres gry również w oknie poprzedniej aplikacji.
